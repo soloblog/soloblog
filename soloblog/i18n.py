@@ -149,7 +149,7 @@ def months(full: bool = False) -> list:
                                                      "Sep", "Oct", "Nov", "Dec"]
 
 
-SCRIPT_WORDS = ("Copy", "Copied!", "Listen", "Pause", "Resume", "{field} is required", "More below")
+SCRIPT_WORDS = ("Copy", "Copied!", "Couldn't copy", "Code", "Listen", "Pause", "Resume", "{field} is required", "More below")
 
 
 def script_words() -> dict:

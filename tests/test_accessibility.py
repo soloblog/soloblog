@@ -182,3 +182,8 @@ def test_theme_choices_are_buttons():
     from soloblog.ui.nav import VisitorThemeSwitcher
     menu = to_xml(VisitorThemeSwitcher({**settings.get_all(), "visitor_theme_switching": "1"}))
     assert "<a " not in menu and 'data-set-theme=' in menu and "<button" in menu
+
+
+def test_scripts_words_include_copy_failures():
+    from soloblog import i18n
+    assert "Couldn't copy" in i18n.SCRIPT_WORDS and "Code" in i18n.SCRIPT_WORDS
