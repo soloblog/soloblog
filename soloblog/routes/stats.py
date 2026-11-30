@@ -81,7 +81,7 @@ def ViewsChart(series, range_key):
             Details(
                 Summary("Show as a table", cls="text-xs link link-hover w-fit py-1"),
                 Table(
-                    Thead(Tr(Th({"day": "Day", "week": "Week", "month": "Month"}[unit]), Th("Views", cls="text-right"))),
+                    Thead(Tr(Th({"day": "Day", "week": "Week", "month": "Month"}[unit], scope="col"), Th("Views", scope="col", cls="text-right"))),
                     Tbody(*[Tr(Td(_bucket_label(b, unit)), Td(f"{b['views']:,}", cls="text-right tabular-nums"))
                             for b in reversed(series)]),
                     cls="table table-xs mt-2"
@@ -101,7 +101,7 @@ def SourcesCard(since_day, range_label, range_key="30d"):
     rows = sources.top(since_day)
     top = max((n for _, n in rows), default=0)
     body = Table(
-        Thead(Tr(Th("Source"), Th(range_label.replace("Last ", "").capitalize(), cls="text-right"))),
+        Thead(Tr(Th("Source", scope="col"), Th(range_label.replace("Last ", "").capitalize(), scope="col", cls="text-right"))),
         Tbody(*[Tr(
             Td(Div(Div(cls="absolute inset-y-0 left-0 bg-primary/10 rounded-field", style=f"width:{n / top * 100:.1f}%"),
                    Span(src, cls="relative"), cls="relative px-2 py-0.5")),
@@ -131,8 +131,8 @@ def TopPosts(recent, range_label):
         Div(
             H2("Top posts", cls="font-semibold text-sm mb-2"),
             Div(Table(
-                Thead(Tr(Th("Post"), Th(range_label.replace("Last ", "").capitalize(), cls="text-right"), Th("All time", cls="text-right"),
-                         Th("Reactions" if emoji else "Likes", cls="text-right"), Th("Comments", cls="text-right"))),
+                Thead(Tr(Th("Post", scope="col"), Th(range_label.replace("Last ", "").capitalize(), scope="col", cls="text-right"), Th("All time", scope="col", cls="text-right"),
+                         Th("Reactions" if emoji else "Likes", scope="col", cls="text-right"), Th("Comments", scope="col", cls="text-right"))),
                 Tbody(*[Tr(
                     # a title keeps room to be read on a phone; the numbers swipe along
                     Td(A(r["title"], href=f"/post/{r['slug']}", cls="link link-hover"), cls="min-w-36"),
@@ -174,7 +174,7 @@ def LinksCard():
         body = Div(
             P(summary, " ", Span(f"Checked {_when(st['checked_at'])}.", cls="text-base-content/50"),
               cls="text-sm " + ("text-success" if not st["broken"] else "text-base-content/70")),
-            Div(Table(Thead(Tr(Th("Post"), Th("Link"), Th("Problem"))), Tbody(*rows), cls="table table-sm mt-2"),
+            Div(Table(Thead(Tr(Th("Post", scope="col"), Th("Link", scope="col"), Th("Problem", scope="col"))), Tbody(*rows), cls="table table-sm mt-2"),
                 data_scroll_x=True, cls=f"overflow-x-auto {SCROLLS_X}") if rows else None,
         )
         poll = {}

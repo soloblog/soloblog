@@ -45,3 +45,16 @@
     if (e.newState === 'closed' && e.target.removeAttribute) e.target.removeAttribute('data-hover-open');
   }, true);
 })();
+
+// the header's link to the page being read says so to a screen reader
+function markCurrentNav() {
+  var here = location.pathname.replace(/\/$/, '') || '/';
+  document.querySelectorAll('[data-site-header] a[href]').forEach(function (a) {
+    var url = new URL(a.href, location.href);
+    var path = url.pathname.replace(/\/$/, '') || '/';
+    if (url.origin === location.origin && path === here && !url.hash) a.setAttribute('aria-current', 'page');
+    else if (a.getAttribute('aria-current') === 'page') a.removeAttribute('aria-current');
+  });
+}
+document.addEventListener('DOMContentLoaded', markCurrentNav);
+document.addEventListener('htmx:afterSettle', markCurrentNav);
