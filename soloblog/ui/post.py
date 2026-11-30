@@ -1184,7 +1184,9 @@ def ScrollToTopButton():
         id="scroll-top-btn", type="button", aria_label=i18n.t("Back to top"), **on("click", "scrollToTop"),
         # above a bar pinned to the foot - the save bar while there's
         # something unsaved - as floating buttons do in every app
-        cls="btn btn-neutral btn-circle btn-sm fixed bottom-6 [html[data-sound]_&]:bottom-16 "
-            "[html[data-unsaved]_&]:bottom-20 right-6 z-20 opacity-0 "
+        cls="btn btn-neutral btn-circle btn-sm fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] "
+            "[html[data-sound]_&]:bottom-[calc(4rem+env(safe-area-inset-bottom))] "
+            "[html[data-unsaved]_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))] "
+            "right-[calc(1.5rem+env(safe-area-inset-right))] z-20 opacity-0 "
             "pointer-events-none transition-opacity tooltip tooltip-left", data_tip=i18n.t("Back to top")
     )

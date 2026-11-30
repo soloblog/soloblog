@@ -279,5 +279,5 @@ def SaveBar(save_label: str = "Save", status: str = ""):
             cls="hidden in-data-dirty:flex items-center gap-2"
         ),
         cls=f"{STATUS_ROW} min-h-8 in-data-dirty:sticky in-data-dirty:bottom-0 in-data-dirty:z-20 "
-            "in-data-dirty:bg-base-200 in-data-dirty:py-2"
+            "in-data-dirty:bg-base-200 in-data-dirty:pt-2 in-data-dirty:pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
     )
