@@ -152,6 +152,7 @@ versions may include breaking changes; they'll always be listed here.
 - Copy buttons say Couldn't copy when the browser refuses, instead of
   Copied
 - A code block too wide for the page can be scrolled with the keyboard
+- Grey text and lines no longer take a faint pink tint in some browsers
 
 ## [1.0.0-beta] - 2026-11-17
 
