@@ -153,6 +153,9 @@ versions may include breaking changes; they'll always be listed here.
   Copied
 - A code block too wide for the page can be scrolled with the keyboard
 - Grey text and lines no longer take a faint pink tint in some browsers
+- A post's cover image loads first, so the post shows sooner
+- Phones no longer capitalise or correct a post's URL or the setup token
+- Logging out clears the browser's copy of admin pages
 
 ## [1.0.0-beta] - 2026-11-17
 
