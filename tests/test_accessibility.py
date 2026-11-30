@@ -184,11 +184,6 @@ def test_theme_choices_are_buttons():
     assert "<a " not in menu and 'data-set-theme=' in menu and "<button" in menu
 
 
-def test_scripts_words_include_copy_failures():
-    from soloblog import i18n
-    assert "Couldn't copy" in i18n.SCRIPT_WORDS and "Code" in i18n.SCRIPT_WORDS
-
-
 def test_a_posts_cover_is_fetched_first(admin, client):
     slug = save_post(admin, title="Cover first post", cover_image="/uploads/cover.webp")
     html = client.get(f"/post/{slug}").text
@@ -201,3 +196,19 @@ def test_codes_and_slugs_are_not_corrected(admin):
     html = admin.get(f"/admin/edit/{slug}").text
     field = re.search(r'<input[^>]*name="new_slug"[^>]*>', html).group(0)
     assert 'autocorrect="off"' in field and 'autocapitalize="off"' in field and 'spellcheck="false"' in field
+
+
+def test_scripts_words_include_copy_failures():
+    from soloblog import i18n
+    assert "Couldn't copy" in i18n.SCRIPT_WORDS and "Code" in i18n.SCRIPT_WORDS
+
+
+def test_the_page_keeps_clear_of_a_phones_notch_and_home_bar(client):
+    """The page fills the whole screen (viewport-fit=cover), so the words
+    and the floating buttons keep inside its safe area."""
+    from soloblog.ui.base import SoundButton
+    html = client.get("/").text
+    assert "viewport-fit=cover" in html
+    body = re.search(r"<body[^>]*>", html).group(0)
+    assert "pl-[env(safe-area-inset-left)]" in body and "pr-[env(safe-area-inset-right)]" in body
+    assert "safe-area-inset-bottom" in to_xml(SoundButton("/uploads/a.mp3"))

@@ -138,7 +138,7 @@ def DemoBanner(logged_in, admin_page=False):
         cls="alert alert-info alert-soft text-sm flex flex-wrap items-center gap-x-2 gap-y-1 max-sm:py-1"),
         role="note", data_demo_note=True,
         # bottom left, above a fixed footer; in the admin, beside its rail
-        cls="fixed z-40 bottom-[calc(var(--footer-h,0px)+1rem)] left-4 right-4 sm:right-auto sm:max-w-sm "
+        cls="fixed z-40 bottom-[calc(var(--footer-h,0px)+1rem+env(safe-area-inset-bottom))] left-4 right-4 sm:right-auto sm:max-w-sm "
             "bg-base-100 rounded-box shadow-lg print:hidden [html[data-demo-note-closed]_&]:hidden"
             + (" lg:left-[17rem]" if admin_page else "")
     )

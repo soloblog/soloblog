@@ -864,8 +864,10 @@ app, rt = fast_app(
     before=[admin_guard, apply_site_config],
     exception_handlers={404: error_page, 500: error_page},
     # the theme's background on <body>: daisyUI's themes only define the
-    # colours, and nothing else paints the page (or a phone's overscroll)
-    bodykw=dict(cls="bg-base-100"),
+    # colours, and nothing else paints the page (or a phone's overscroll).
+    # The page fills the whole screen (viewport-fit=cover), so a phone
+    # held sideways keeps the words clear of its camera notch
+    bodykw=dict(cls="bg-base-100 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"),
     hdrs=(
         Meta(name="viewport",
              content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"),
