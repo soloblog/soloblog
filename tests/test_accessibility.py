@@ -187,3 +187,17 @@ def test_theme_choices_are_buttons():
 def test_scripts_words_include_copy_failures():
     from soloblog import i18n
     assert "Couldn't copy" in i18n.SCRIPT_WORDS and "Code" in i18n.SCRIPT_WORDS
+
+
+def test_a_posts_cover_is_fetched_first(admin, client):
+    slug = save_post(admin, title="Cover first post", cover_image="/uploads/cover.webp")
+    html = client.get(f"/post/{slug}").text
+    cover = re.search(r'<img[^>]*src="/uploads/cover\.webp[^"]*"[^>]*>', html)
+    assert cover and 'fetchpriority="high"' in cover.group(0)
+
+
+def test_codes_and_slugs_are_not_corrected(admin):
+    slug = save_post(admin, title="Slug field post")
+    html = admin.get(f"/admin/edit/{slug}").text
+    field = re.search(r'<input[^>]*name="new_slug"[^>]*>', html).group(0)
+    assert 'autocorrect="off"' in field and 'autocapitalize="off"' in field and 'spellcheck="false"' in field

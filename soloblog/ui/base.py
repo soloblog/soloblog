@@ -15,6 +15,9 @@ from soloblog.ui.icons import (
 # marketing-page feel.
 SECTION_GAP = "mb-6"
 FIELD_GAP = "mb-3"
+# a field holding a code or a URL slug rather than words: a phone neither
+# capitalises nor "corrects" it
+IDENTIFIER = {"autocapitalize": "off", "autocorrect": "off", "spellcheck": "false"}
 PAGE_PAD = "px-4 py-8"
 # a status in a row of buttons ("Saved", "Copied 8 images..."): it takes
 # the row's free space and its words end against the buttons, beside

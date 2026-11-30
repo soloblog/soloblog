@@ -1099,6 +1099,8 @@ def PostCover(row, s, cover_width, caption, first):
         Breakout(Img(**images.responsive(row["cover_image"], "(min-width: 768px) 48rem, 100vw"
                                           if cover_width == "column" else "100vw"),
                      alt=images.alt_text_for_url(row["cover_image"]),
+                     # opening the page, the cover is what's waited for
+                     fetchpriority="high" if first else None,
                      cls={"column": "w-full max-h-80 object-cover rounded-box",
                           "wide": "w-full max-h-96 object-cover rounded-box",
                           "full": "w-full max-h-[28rem] object-cover"}[cover_width]), cover_width, s),
@@ -1130,7 +1132,7 @@ def ScreenCover(row, s, hides, crumbs, title, edit, byline, caption):
         # filling a tall phone screen, a photo is cropped at the sides: as wide
         # as the screen is tall and a half, as a 3:2 photo is
         Img(**images.responsive(row["cover_image"], "max(100vw, 150vh)"), alt=images.alt_text_for_url(row["cover_image"]),
-            cls="absolute inset-0 w-full h-full object-cover"),
+            fetchpriority="high", cls="absolute inset-0 w-full h-full object-cover"),
         words,
         Div(NotStr(caption), cls=images.CAPTION_OVER_CLS) if caption else None,
         A(CHEVRON_DOWN_SVG, href="#read-on", aria_label=i18n.t("Continue"),

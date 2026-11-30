@@ -15,7 +15,7 @@ from soloblog import passkeys
 from soloblog import config
 from soloblog import mail
 from soloblog import notify
-from soloblog.ui import (Layout, Alert, FormField, FIELD_GAP, CHECK_SVG, LOGIN_SVG, KEY_SVG, COPY_SVG, DOWNLOAD_SVG,
+from soloblog.ui import (Layout, Alert, FormField, FIELD_GAP, IDENTIFIER, CHECK_SVG, LOGIN_SVG, KEY_SVG, COPY_SVG, DOWNLOAD_SVG,
                          RESTORE_SVG)
 
 ar = APIRouter()
@@ -207,7 +207,7 @@ def BringBackCard(error="", token="", key=""):
         HELD_WHY[why],
         Alert(error, "error") if error else None,
         Form(
-            FormField("Setup token", Input(type="text", name="token", required=True, autocomplete="off",
+            FormField("Setup token", Input(type="text", name="token", required=True, autocomplete="off", **IDENTIFIER,
                                            value=token, cls="input input-sm w-full font-mono"), help=token_help(),
                       cls=FIELD_GAP),
             FormField("Backup", Select(*[Option(backup_when(b["key"]) or b["key"], value=b["key"],
@@ -235,7 +235,7 @@ def RestoreFileCard(error="", token=""):
         "back, and you log in with your old password.",
         Alert(error, "error") if error else None,
         Form(
-            FormField("Setup token", Input(type="text", name="token", required=True, autocomplete="off",
+            FormField("Setup token", Input(type="text", name="token", required=True, autocomplete="off", **IDENTIFIER,
                                            value=token, cls="input input-sm w-full font-mono"), help=token_help(),
                       cls=FIELD_GAP),
             FormField("Backup", Input(type="file", name="backup_zip", required=True, accept=".zip,.enc",
@@ -328,7 +328,7 @@ def setup_page(hdrs=None, error: str = "", new: str = "", token: str = "", key: 
         Alert(error, "error") if error else None,
         Form(
             AccountName(),
-            FormField("Setup token", Input(type="text", name="token", required=True, autocomplete="off",
+            FormField("Setup token", Input(type="text", name="token", required=True, autocomplete="off", **IDENTIFIER,
                                            cls="input input-sm w-full font-mono"), cls=FIELD_GAP),
             *NewPasswordFields(),
             Span(data_status_slot=True, role="status", cls="text-xs block mt-2"),
@@ -726,4 +726,6 @@ def logout_page(session, hdrs=None):
 @ar.post("/logout")
 def logout(session):
     auth.log_out(session)
-    return RedirectResponse("/", status_code=303)
+    # no admin page comes back from the browser's cache afterwards; not
+    # "storage", which holds a reader's own choices (theme, consent)
+    return RedirectResponse("/", status_code=303, headers={"Clear-Site-Data": '"cache"'})
