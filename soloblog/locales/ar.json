@@ -169,6 +169,8 @@
  "That didn't work on our end. Try again in a moment.": "لم ينجح ذلك من جهتنا. حاول مجددًا بعد قليل.",
  "Copy": "نسخ",
  "Copied!": "نُسخ!",
+ "Code": "شيفرة",
+ "Couldn't copy": "تعذّر النسخ",
  "Pause": "إيقاف مؤقت",
  "Resume": "متابعة",
  "your Isso server": "خادم Isso الخاص بك",

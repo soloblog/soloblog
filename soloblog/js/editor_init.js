@@ -1290,7 +1290,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var fitFocusBar = function () {
       if (!toolFolds) return;
       var tabsBox = focusBar.querySelector('.editor-tabs') || document.querySelector('.editor-tabs');
-      toolFolds.slice().reverse().forEach(function (group) { group.forEach(function (el) { focusTools.appendChild(el); }); });
+      toolFolds.toReversed().forEach(function (group) { group.forEach(function (el) { focusTools.appendChild(el); }); });
       if (tabsBox) tabsBox.removeAttribute('data-icons');
       focusWords.removeAttribute('data-short');
       focusMiddle.removeAttribute('data-flow');

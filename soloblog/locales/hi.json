@@ -162,6 +162,8 @@
  "That didn't work on our end. Try again in a moment.": "हमारी तरफ़ से कुछ ठीक नहीं हुआ। थोड़ी देर में फिर कोशिश करें।",
  "Copy": "कॉपी करें",
  "Copied!": "कॉपी हो गया!",
+ "Code": "कोड",
+ "Couldn't copy": "कॉपी नहीं हो सका",
  "Pause": "रोकें",
  "Resume": "जारी रखें",
  "your Isso server": "आपके Isso सर्वर",

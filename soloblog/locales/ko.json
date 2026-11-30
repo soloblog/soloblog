@@ -162,6 +162,8 @@
  "That didn't work on our end. Try again in a moment.": "저희 쪽에서 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.",
  "Copy": "복사",
  "Copied!": "복사했습니다!",
+ "Code": "코드",
+ "Couldn't copy": "복사하지 못했습니다",
  "Pause": "일시정지",
  "Resume": "계속",
  "your Isso server": "내 Isso 서버",

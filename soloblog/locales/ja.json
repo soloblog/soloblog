@@ -162,6 +162,8 @@
  "That didn't work on our end. Try again in a moment.": "こちら側でうまくいきませんでした。しばらくしてからもう一度お試しください。",
  "Copy": "コピー",
  "Copied!": "コピーしました！",
+ "Code": "コード",
+ "Couldn't copy": "コピーできませんでした",
  "Pause": "一時停止",
  "Resume": "再開",
  "your Isso server": "あなたの Isso サーバー",

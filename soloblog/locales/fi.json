@@ -162,6 +162,8 @@
  "That didn't work on our end. Try again in a moment.": "Se ei onnistunut meidän päässämme. Yritä hetken päästä uudelleen.",
  "Copy": "Kopioi",
  "Copied!": "Kopioitu!",
+ "Code": "Koodi",
+ "Couldn't copy": "Kopiointi epäonnistui",
  "Pause": "Tauko",
  "Resume": "Jatka",
  "your Isso server": "Isso-palvelimeltasi",
