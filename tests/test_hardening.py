@@ -116,7 +116,9 @@ def test_logout_needs_a_post(app):
     c.post("/login", data={"password": PASSWORD})
     assert "Log out?" in c.get("/logout").text
     assert c.get("/admin/posts").status_code == 200  # a GET didn't log out
-    c.post("/logout")
+    r = c.post("/logout")
+    # the browser drops its cached admin pages too
+    assert r.headers.get("clear-site-data") == '"cache"'
     assert c.get("/admin/posts").headers["location"] == "/login"
 
 

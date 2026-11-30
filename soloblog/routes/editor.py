@@ -25,7 +25,7 @@ from soloblog import images
 from soloblog import members
 from soloblog.render import format_date, render_post
 from soloblog.actions import on, EL, VALUE
-from soloblog.ui import Tabs, TABS_CLS, LinkPickerButton
+from soloblog.ui import Tabs, TABS_CLS, LinkPickerButton, IDENTIFIER
 from soloblog.ui import IconAction, FOCUS_SVG, DOTS_SVG, PLUS_SVG, CHEVRON_DOWN_SVG, EYE_SVG, EYE_OFF_SVG, SITE_ROW_WORDS, SITE_LABEL_MAX
 from soloblog.ui import DEFAULT_TAG, SCROLLS_X, RowActions, MenuLabel, SearchBox, DRAWER_W, DRAWER_BACKDROP, TEMPLATE_SVG, SCROLLS, SEARCH_DIALOG_BOX, SEARCH_DIALOG_ACTION
 from soloblog.ui import (ListHeader, BulkButton, SearchField, FilterSelect, list_summary, RowCheck, TICK_ROW, TICK_ROW_CLS, DUPLICATE_SVG, Layout, EmptyState, FIELD_GAP, FormField, ToggleField, MediaPickerDialog, MediaPickerButton,
@@ -1259,7 +1259,7 @@ def DetailsPanel(row, start):
                 Span(posts.url_for(row)[:-len(own_slug)],
                      cls="join-item flex items-center px-2 text-xs text-base-content/60 "
                          "bg-base-200 border border-base-300 rounded-l-field"),
-                Input(name="new_slug", value=own_slug, pattern="[a-z0-9]+(-[a-z0-9]+)*",
+                Input(name="new_slug", value=own_slug, pattern="[a-z0-9]+(-[a-z0-9]+)*", **IDENTIFIER,
                       title="Lowercase letters, numbers and dashes",
                       cls="input input-sm flex-1 min-w-0 join-item font-mono"),
                 cls="join w-full"
