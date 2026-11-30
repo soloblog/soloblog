@@ -62,7 +62,7 @@ function _indexSearch(box) {
     if (heading.dataset.title === undefined) heading.dataset.title = heading.textContent;
     heading.textContent = words.length ? box.dataset.indexTitle : heading.dataset.title;
   }
-  if (!words.length) { out.hidden = true; out.innerHTML = ''; body.hidden = false; return; }
+  if (!words.length) { out.hidden = true; out.replaceChildren(); body.hidden = false; return; }
   if (!box._index) {
     box._index = fetch(box.dataset.indexSearch, {credentials: 'same-origin'}).then(function (r) { return r.json(); })
       .then(function (list) {

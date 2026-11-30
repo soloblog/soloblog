@@ -440,7 +440,7 @@ function setupSlashMenu(mde, slashOn) {
     return mode === 'insert' && search ? search.querySelector('input') : cm.getInputField();
   }
   function fill(q) {
-    listEl.innerHTML = '';
+    listEl.replaceChildren();
     shown = [];
     if (mode === 'wiki') {
       shown = titleItems(q);

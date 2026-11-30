@@ -100,16 +100,23 @@ document.addEventListener('click', function (e) {
     if (det) det.removeAttribute('open');
   }
   if ((el = t.closest('[data-copy]'))) {
-    navigator.clipboard.writeText(el.getAttribute('data-copy'));
-    if (el.hasAttribute('data-copied')) {
-      // "Copied" for a moment, in a button that keeps its width - a
-      // shorter label moved it, and whatever sat beside it
-      if (el._label === undefined) el._label = el.innerHTML;
-      el.style.minWidth = el.offsetWidth + 'px';
-      el.textContent = el.getAttribute('data-copied');
-      clearTimeout(el._copiedTimer);
-      el._copiedTimer = setTimeout(function () { el.innerHTML = el._label; el.style.minWidth = ''; }, 2000);
-    }
+    var copyBtn = el;
+    // "Copied" for a moment, in a button that keeps its width - a
+    // shorter label moved it, and whatever sat beside it. A refused copy
+    // (no permission, a site on plain http) says so instead
+    var copied = function (word) {
+      if (!copyBtn.hasAttribute('data-copied')) return;
+      if (copyBtn._label === undefined) copyBtn._label = copyBtn.innerHTML;
+      copyBtn.style.minWidth = copyBtn.offsetWidth + 'px';
+      copyBtn.textContent = word;
+      clearTimeout(copyBtn._copiedTimer);
+      copyBtn._copiedTimer = setTimeout(function () { copyBtn.innerHTML = copyBtn._label; copyBtn.style.minWidth = ''; }, 2000);
+    };
+    try {
+      navigator.clipboard.writeText(el.getAttribute('data-copy')).then(
+        function () { copied(copyBtn.getAttribute('data-copied')); },
+        function () { copied(_t("Couldn't copy")); });
+    } catch (e) { copied(_t("Couldn't copy")); }
   }
 });
 document.addEventListener('change', function (e) {

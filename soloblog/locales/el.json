@@ -162,6 +162,8 @@
  "That didn't work on our end. Try again in a moment.": "Κάτι δεν λειτούργησε από την πλευρά μας. Δοκιμάστε ξανά σε λίγο.",
  "Copy": "Αντιγραφή",
  "Copied!": "Αντιγράφηκε!",
+ "Code": "Κώδικας",
+ "Couldn't copy": "Η αντιγραφή απέτυχε",
  "Pause": "Παύση",
  "Resume": "Συνέχεια",
  "your Isso server": "τον διακομιστή Isso σας",

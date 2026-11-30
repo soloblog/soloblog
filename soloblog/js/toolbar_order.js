@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (cb.checked && order.indexOf(key) === -1) order.push(key);
     });
     order = bySection(order);
-    container.innerHTML = '';
+    container.replaceChildren();
     sections.forEach(function (name) {
       var keys = order.filter(function (key) { return groups[key] === name; });
       if (!keys.length) return;
