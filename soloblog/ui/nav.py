@@ -199,9 +199,9 @@ def _theme_swatch_preview(t):
 def VisitorThemeSwitcher(settings, fill="bg-base-100"):
     """The readers' colours menu, when it's turned on: each choice
     applies at once and is remembered in that reader's browser
-    (theme-change's data-set-theme). The choices have no href - they
-    aren't links, and "#" would jump the page; tabindex keeps them in
-    reach of the keyboard. data-act-class marks the one in use."""
+    (theme-change's data-set-theme). The choices are buttons - they
+    change the page, they don't go anywhere. data-act-class marks the
+    one in use."""
     if settings.get("visitor_theme_switching") != "1":
         return None
     # the defaults first, and named: both when the site follows each
@@ -215,20 +215,13 @@ def VisitorThemeSwitcher(settings, fill="bg-base-100"):
     themes = list(marks) + [t for t in all_choices() if t not in marks]
     # first: forget the visitor's pick - back to the site's own, following
     # their device when the site does (resetTheme, app.py)
-    items = [Li(A(i18n.t("Default"), tabindex="0", data_theme_default=True, data_prevent_default=True,
-                  **on("click", "resetTheme")),
+    items = [Li(Button(i18n.t("Default"), type="button", data_theme_default=True, **on("click", "resetTheme")),
                 cls="border-b-[length:var(--border)] border-base-200 mb-1 pb-1")] + [
-        Li(A(_theme_swatch_preview(t), theme_label(t) if t.startswith(OWN_PREFIX) else t.capitalize(),
+        Li(Button(_theme_swatch_preview(t), theme_label(t) if t.startswith(OWN_PREFIX) else t.capitalize(),
              # a badge brings its own background - grey text alone vanished
              # on the highlighted row, whose text turns neutral-content
              Span(marks[t], cls="badge badge-xs") if t in marks else None,
-             tabindex="0", data_set_theme=t, data_act_class="menu-active",
-             # FastHTML's A() defaults href to "#" when none is given,
-             # and theme-change's own click handler doesn't preventDefault
-             # - without this, every click also appended a bare # to the
-             # URL. theme-change's own logic doesn't depend on the
-             # default action, so suppressing it here is safe.
-             data_prevent_default=True))
+             type="button", data_set_theme=t, data_act_class="menu-active"))
         for t in themes
     ]
     # popover="auto", not :focus-within - see POPOVER_DROPDOWN_JS

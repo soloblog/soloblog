@@ -259,7 +259,6 @@ function toggleSound(btn) {
   if (!audio) return;
   var on = audio.paused;
   if (on) audio.play().catch(function () {}); else audio.pause();
-  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   var label = on ? btn.dataset.stop : btn.dataset.play;
   btn.setAttribute('aria-label', label);
   btn.setAttribute('data-tip', label);

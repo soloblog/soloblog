@@ -147,6 +147,8 @@ versions may include breaking changes; they'll always be listed here.
   your bucket answers
 - On the Pinned tab, what a row's button did shows beside its own group
 - A folded Settings card's summary goes when it's opened
+- Screen readers hear on/off settings as switches and which tab or page
+  you're on, and no longer read out icons or the reading bar
 
 ## [1.0.0-beta] - 2026-11-17
 

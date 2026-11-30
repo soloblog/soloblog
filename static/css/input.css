@@ -555,7 +555,7 @@ html[data-glass] .EasyMDEContainer .editor-toolbar:has(.easymde-dropdown:is(:foc
   color: var(--tx-muted-50) !important;
 }
 /* words · reading time · saved (routes/editor.py, updateStatus) */
-.EasyMDEContainer .editor-statusbar span + span::before { content: "·"; margin-right: 1em; }
+.EasyMDEContainer .editor-statusbar span + span::before { content: "·" / ""; margin-right: 1em; }
 .EasyMDEContainer .editor-statusbar .text-warning { color: var(--tx-warning); }
 
 /* a real drag handle to make the editor taller for a longer writing
