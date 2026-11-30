@@ -49,7 +49,8 @@
 // the header's link to the page being read says so to a screen reader
 function markCurrentNav() {
   var here = location.pathname.replace(/\/$/, '') || '/';
-  document.querySelectorAll('[data-site-header] a[href]').forEach(function (a) {
+  // the menu's own links, not the site's name, which leads home too
+  document.querySelectorAll('[data-site-header] li a[href]').forEach(function (a) {
     var url = new URL(a.href, location.href);
     var path = url.pathname.replace(/\/$/, '') || '/';
     if (url.origin === location.origin && path === here && !url.hash) a.setAttribute('aria-current', 'page');
