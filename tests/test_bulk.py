@@ -383,8 +383,11 @@ def test_back_to_top_stays_in_its_corner():
     assert "FloatClearance" not in soloblog_app.APP_JS
     html = to_xml(ScrollToTopButton())
     # set on <html> by the scripts (syncUnsaved, _markSound), not read with body:has()
-    assert "bottom-6" in html and "[html[data-unsaved]_&amp;]:bottom-20" in html
-    assert "[html[data-sound]_&amp;]:bottom-16" in html and "body:has(" not in html
+    # each height clears an iPhone's home bar too
+    assert "bottom-[calc(1.5rem+env(safe-area-inset-bottom))]" in html
+    assert "[html[data-unsaved]_&amp;]:bottom-[calc(5rem+env(safe-area-inset-bottom))]" in html
+    assert "[html[data-sound]_&amp;]:bottom-[calc(4rem+env(safe-area-inset-bottom))]" in html
+    assert "body:has(" not in html
     assert "function syncUnsaved()" in soloblog_app.ADMIN_JS and "data-sound" in soloblog_app.APP_JS
 
 

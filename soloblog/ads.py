@@ -111,7 +111,7 @@ def ConsentBanner(settings, glass: str):
             cls=f"card card-border {glass} shadow-lg max-w-2xl mx-auto"
         ),
         id="consent-banner", role="dialog", aria_label=i18n.t("Cookie consent"),
-        cls="hidden fixed bottom-4 inset-x-0 z-50 px-4"
+        cls="hidden fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] inset-x-0 z-50 px-4"
     )
 
 

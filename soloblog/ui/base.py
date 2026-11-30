@@ -77,7 +77,7 @@ def SoundButton(url):
         Button(Span(SPEAKER_SVG, data_sound_off=True), Span(PAUSE_SVG, data_sound_on=True, cls="hidden"),
                type="button", aria_label=play, data_tip=play, data_play=play, data_stop=stop,
                cls="btn btn-neutral btn-circle btn-sm tooltip tooltip-left", **on("click", "toggleSound", EL)),
-        id="sound-float", cls="fixed bottom-6 right-6 z-20 print:hidden"
+        id="sound-float", cls="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-[calc(1.5rem+env(safe-area-inset-right))] z-20 print:hidden"
     )
 
 
