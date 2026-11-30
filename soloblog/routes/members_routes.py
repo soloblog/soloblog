@@ -520,7 +520,7 @@ def account(session, hdrs, saved: str = "", error: str = "", paid: str = "", nex
                                 Button(i18n.t("Save"), type="submit", cls="btn join-item"), cls="join w-full"),
                             cls="flex flex-col gap-1"),
                       action="/account/name", method="post"),
-                 Form(Label(Input(type="checkbox", name="newsletter", value="1", cls="toggle toggle-sm",
+                 Form(Label(Input(type="checkbox", role="switch", name="newsletter", value="1", cls="toggle toggle-sm",
                                   checked=newsletter.is_subscribed(member["email"]), data_autosubmit=True),
                             Span(i18n.t("Email me new posts"), cls="text-sm"),
                             cls="flex items-center gap-3 cursor-pointer"),

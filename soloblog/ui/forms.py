@@ -190,7 +190,7 @@ def ToggleField(label, name, checked, help=None, cls="", custom=None, site=None)
     words = Span(Span(label, cls="block text-sm font-medium"),
                  Span(help, cls="block text-xs text-base-content/60 mt-0.5") if help else None,
                  cls="flex-1 min-w-0")
-    switch = Input(type="checkbox", name=name, value="1", checked=checked, data_site_value=site,
+    switch = Input(type="checkbox", name=name, value="1", checked=checked, role="switch", data_site_value=site,
                    cls="toggle toggle-sm shrink-0 mt-0.5")
     if custom is None:
         row = Label(words, switch, cls="flex items-start justify-between gap-4 cursor-pointer")

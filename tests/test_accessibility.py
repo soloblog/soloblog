@@ -126,3 +126,59 @@ def test_the_comment_form_says_what_happens(client, admin):
     slug = save_post(admin, title="Comment status post")
     html = client.get(f"/post/{slug}").text
     assert re.search(r'<span[^>]*role="status"[^>]*id="comment-status"|<span[^>]*id="comment-status"[^>]*role="status"', html)
+
+
+def test_icons_are_hidden_from_screen_readers():
+    from soloblog.ui import icons
+    svgs = [v for k, v in vars(icons).items() if k.endswith("_SVG") and str(v).startswith("<svg")]
+    assert len(svgs) > 40
+    for svg in svgs:
+        assert 'aria-hidden="true"' in str(svg).split(">", 1)[0], str(svg)[:80]
+
+
+def test_switches_are_announced_as_switches():
+    from soloblog.ui.forms import ToggleField
+    assert 'role="switch"' in to_xml(ToggleField("Comments", "comments", True))
+
+
+def test_the_chosen_tab_is_the_current_page(admin):
+    for path in ("/admin/comments", "/admin/media", "/admin/health"):
+        html = admin.get(path).text
+        tab = re.search(r'<a[^>]*class="[^"]*\btab-active\b[^"]*"[^>]*>', html)
+        assert tab and 'aria-current="page"' in tab.group(0), path
+
+
+def test_footer_and_tables_and_reading_bar(admin, client):
+    from soloblog import settings
+    slug = save_post(admin, title="Footer and bar post")
+    old = settings.get("footer_show_pages")
+    settings.set_many({"footer_show_pages": "1"})
+    try:
+        html = client.get(f"/post/{slug}").text
+    finally:
+        settings.set_many({"footer_show_pages": old or ""})
+    navs = _page(html).navs
+    assert all(n.get("aria-label") for n in navs), navs
+    bar = re.search(r'<progress[^>]*id="reading-progress"[^>]*>', html)
+    assert not bar or 'aria-hidden="true"' in bar.group(0)
+    stats = admin.get("/admin/stats").text
+    assert re.findall(r"<th\b(?![^>]*scope=)", stats) == []
+
+
+def test_the_sound_button_only_changes_its_words():
+    from soloblog.ui.base import SoundButton
+    html = to_xml(SoundButton("/uploads/a.mp3"))
+    assert "aria-pressed" not in html and "aria-label=" in html
+
+
+def test_a_loaded_embed_is_named_after_its_service():
+    from soloblog.render import render_post
+    html, _ = render_post("https://www.youtube.com/watch?v=dQw4w9WgXcQ\n")
+    assert 'data-embed-title="YouTube"' in html
+
+
+def test_theme_choices_are_buttons():
+    from soloblog import settings
+    from soloblog.ui.nav import VisitorThemeSwitcher
+    menu = to_xml(VisitorThemeSwitcher({**settings.get_all(), "visitor_theme_switching": "1"}))
+    assert "<a " not in menu and 'data-set-theme=' in menu and "<button" in menu

@@ -87,7 +87,8 @@ def ListenButton():
 def ReadingProgress():
     """A thin bar pinned to the top of the viewport, filled by
     READING_JS (app.py) as the reader scrolls through the article."""
-    return Progress(value="0", max="100", id="reading-progress", aria_label=i18n.t("Reading progress"),
+    # the scrollbar already says how far along a reader is
+    return Progress(value="0", max="100", id="reading-progress", aria_hidden="true",
                     cls="progress progress-primary fixed top-0 left-0 w-full h-1 rounded-none z-50 bg-transparent")
 
 
@@ -1035,7 +1036,7 @@ def SiteFooter(settings, logged_in=False, admin_page=False):
     footed = {posts.SITE_PAGES[i][0] for i in footer_pins if isinstance(i, str)}
     # ft('nav', ...) here, not Nav(...) - Nav is already this module's
     # own nav-building function, calling it directly would collide.
-    links = ft("nav", PinnedLinksRow(footer_pins, settings)) if footer_pins else None
+    links = ft("nav", PinnedLinksRow(footer_pins, settings), aria_label=i18n.t("Footer")) if footer_pins else None
     disclaimer = P(settings.get("footer_note") or f"© {settings['site_title']}",
                    cls="text-xs pointer-coarse:text-sm text-base-content/50") if settings.get("footer_show_note") == "1" else None
 
@@ -1083,7 +1084,7 @@ def SiteFooter(settings, logged_in=False, admin_page=False):
         grid = PinnedLinkColumns(footer_pins, settings) if footer_pins else None
         foot = [p for k in keys[at + 1:] if (p := piece(k, "justify-start sm:justify-end")) is not None]
         top = [Div(*side, cls="flex flex-col items-start text-left gap-3 min-w-0 lg:max-w-xs")] if side else []
-        top += [ft("nav", grid, cls="flex-1 min-w-0")] if grid else []
+        top += [ft("nav", grid, aria_label=i18n.t("Footer"), cls="flex-1 min-w-0")] if grid else []
         pieces = [Div(*top, cls="flex flex-col lg:flex-row gap-8 lg:gap-16")] if top else []
         if foot:
             pieces.append(Div(*foot, cls="flex flex-col sm:flex-row sm:flex-wrap sm:justify-between items-start "

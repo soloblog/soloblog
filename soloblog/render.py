@@ -304,7 +304,8 @@ def _embed(url: str):
             if provider == "Google Maps" and not (m.group(1) or m.group(2)):
                 continue  # a maps link with no place or position in it
             return (f'<div class="embed not-prose card card-border bg-base-100 {size} my-4 overflow-hidden '
-                    f'flex flex-col items-center justify-center gap-2 p-4 text-center" data-embed-src="{escape(src)}">'
+                    f'flex flex-col items-center justify-center gap-2 p-4 text-center" data-embed-src="{escape(src)}" '
+                    f'data-embed-title="{escape(provider)}">'
                     f'<button type="button" {on_attrs("click", "loadEmbed", EL)} class="btn btn-primary btn-sm">{_PLAY}'
                     f'<span class="ml-1">{escape(i18n.t("Load from {service}", service=provider))}</span></button>'
                     f'<span class="text-xs text-base-content/60">'

@@ -72,7 +72,7 @@ def SoundButton(url):
     return Div(
         Audio(src=url, loop=True, preload="none", id="background-sound"),
         Button(Span(SPEAKER_SVG, data_sound_off=True), Span(PAUSE_SVG, data_sound_on=True, cls="hidden"),
-               type="button", aria_label=play, aria_pressed="false", data_tip=play, data_play=play, data_stop=stop,
+               type="button", aria_label=play, data_tip=play, data_play=play, data_stop=stop,
                cls="btn btn-neutral btn-circle btn-sm tooltip tooltip-left", **on("click", "toggleSound", EL)),
         id="sound-float", cls="fixed bottom-6 right-6 z-20 print:hidden"
     )
@@ -134,6 +134,10 @@ def Tabs(*tabs, id, cls=TABS_CLS):
     (a phone), the ones that do stay - the current one always - and the
     rest go under More at the end (fitTabs, app.py), as most apps
     do. Without scripts, the row scrolls sideways instead."""
+    for t in tabs:
+        # the chosen tab is told apart by more than its look
+        if getattr(t, "tag", None) == "a" and "tab-active" in (t.attrs.get("class") or "").split():
+            t.attrs.setdefault("aria-current", "page")
     return Div(
         *tabs,
         Button("More", CHEVRON_DOWN_SVG, type="button", popovertarget=f"{id}-more", hidden=True, data_tabs_more=True,

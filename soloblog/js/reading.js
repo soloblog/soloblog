@@ -129,6 +129,7 @@ function loadEmbed(btn) {
   var box = btn.closest('.embed');
   var frame = document.createElement('iframe');
   frame.src = box.dataset.embedSrc;
+  frame.title = box.dataset.embedTitle || '';
   frame.className = 'w-full h-full border-0';
   box.classList.remove('flex', 'flex-col', 'items-center', 'justify-center', 'gap-2', 'p-4', 'text-center');
   frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';

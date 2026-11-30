@@ -139,7 +139,7 @@ def InfoTab(host=""):
                 A("Report a problem", href=f"{config.PROJECT_URL}/issues/new/choose", target="_blank",
                   rel="noopener", cls="btn btn-sm btn-ghost"), cls="flex flex-wrap gap-2"),
             cls="flex flex-wrap items-center justify-between gap-3 mb-4"),
-        *[SettingsPanel(section, Table(Tbody(*[Tr(Th(label, cls="font-normal text-base-content/60 w-40"),
+        *[SettingsPanel(section, Table(Tbody(*[Tr(Th(label, scope="row", cls="font-normal text-base-content/60 w-40"),
                                                   Td(value, cls="break-all")) for label, value in rows]),
                                        cls="table table-sm"), key=f"health-info-{section.lower()}")
           for section, rows in health.info()],
