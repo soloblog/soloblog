@@ -1,6 +1,8 @@
 """On a phone: the owner writes a post with a section from the / menu,
 and a reader finds it through the menu and search."""
-from conftest import Window, save
+from PIL import Image
+
+from conftest import Window, publish, save
 
 
 def test_write_with_a_section_and_read_on_a_phone(owner_phone, browser, site):
@@ -219,3 +221,46 @@ def test_a_menu_opens_under_its_button(owner_phone, owner_firefox):
         w.page.locator("#nav-admin-menu").wait_for(state="visible", timeout=2000)
         gap, inside, by_browser = w.page.evaluate(MENU_PLACE)
         assert 0 <= gap <= 8 and inside and by_browser == anchored
+
+
+def _sideways(w, x, y, dist):
+    """A finger drawn across the screen, as _swipe but left or right."""
+    cdp = w.context.new_cdp_session(w.page)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for i in range(1, 13):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + dist * i / 12, "y": y}]})
+        w.page.wait_for_timeout(16)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    w.page.wait_for_timeout(600)
+
+
+def test_the_lightbox_leaves_two_finger_zoom_to_the_phone(owner_phone, tmp_path):
+    """On a phone the lightbox takes only the gestures that are its own: a
+    sideways swipe goes to the next picture, and zoomed in, a finger looks
+    around it - otherwise the page can still be zoomed with two fingers."""
+    w = owner_phone
+    shot = tmp_path / "journey-lightbox.png"
+    Image.new("RGB", (800, 600), (90, 60, 140)).save(shot)
+    w.go("/admin/media")
+    w.page.set_input_files("input[name=image]", [str(shot)])
+    w.page.wait_for_load_state("networkidle")
+    src = w.page.locator("img[src*='journey-lightbox']").first.get_attribute("src").split("?")[0]
+    slug = publish(w, "Swipe through", f"```gallery\n{src} | One\n{src} | Two\n{src} | Three\n```")
+    w.go(slug)
+    w.page.locator("[data-lightbox]").first.tap()
+    stage = w.page.locator("#lightbox-stage")
+    stage.wait_for(state="visible", timeout=3000)
+    touch = "() => getComputedStyle(document.getElementById('lightbox-stage')).touchAction"
+    assert w.page.evaluate(touch) == "pan-y pinch-zoom"
+    count = w.page.locator("#lightbox-count")
+    first = count.inner_text()
+    box = stage.bounding_box()
+    _sideways(w, box["x"] + box["width"] * 0.8, box["y"] + box["height"] / 2, -150)
+    w.page.wait_for_function(f"() => document.getElementById('lightbox-count').textContent !== {first!r}", timeout=3000)
+    # zoomed in, every move is the lightbox's; zoomed out again, not
+    w.page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    w.page.wait_for_timeout(300)
+    assert w.page.evaluate(touch) == "none"
+    w.page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    w.page.wait_for_timeout(300)
+    assert w.page.evaluate(touch) == "pan-y pinch-zoom"

@@ -232,6 +232,8 @@ versions may include breaking changes; they'll always be listed here.
   it, and the keyboard goes back to the menu button
 - A site whose posts are in Arabic reads right to left, galleries and
   slides included
+- On a phone, two fingers zoom the page in the lightbox; a swipe still
+  moves to the next image
 
 ### Security
 
