@@ -175,6 +175,8 @@ versions may include breaking changes; they'll always be listed here.
 ### Security
 
 - Another site can't load the admin's pages or data into its own
+- On an HTTPS site the admin's login cookie is __Host-blog_session,
+  which only this site can set; you stay signed in through the change
 
 ## [1.0.0-beta] - 2026-11-17
 
