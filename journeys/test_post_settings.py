@@ -5,7 +5,7 @@ from conftest import Window, publish, save as _save, write as _write  # noqa: F4
 
 def _open_settings(w):
     w.page.evaluate("() => { togglePostSettings(true); document.querySelectorAll('#post-settings-panel "
-                    "details[data-panel]').forEach(d => d.open = true); }")
+                    "[data-panel]').forEach(d => setPanel(d, true)); }")
 
 
 def _field(w, name):
@@ -13,7 +13,7 @@ def _field(w, name):
 
 
 def _heading(w, key):
-    return w.page.locator(f"#post-settings-panel details[data-panel={key}] > summary").inner_text().strip()
+    return w.page.locator(f"#post-settings-panel [data-panel={key}] > summary").inner_text().strip()
 
 
 def _choose(w, name, words):

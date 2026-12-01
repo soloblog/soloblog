@@ -55,7 +55,7 @@ def _story_post(owner, tmp_path):
     assert "](https://)" not in text.split("[Start yours]")[0], text
     owner.page.evaluate("(t) => window._activeEasyMDE.value(t)", text)
     owner.page.evaluate("() => { togglePostSettings(true); document.querySelectorAll('#post-settings-panel "
-                        "details[data-panel]').forEach(d => d.open = true); }")
+                        "[data-panel]').forEach(d => setPanel(d, true)); }")
     owner.page.locator("#post-settings-panel input[name=published]").check()
     # no contents beside the post: a section stays in the column while one sits there
     owner.page.evaluate("() => { const s = document.querySelector('#post-settings-panel select[name=toc_style]'); "

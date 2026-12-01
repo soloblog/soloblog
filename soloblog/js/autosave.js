@@ -31,8 +31,8 @@ function _restore(snapshot) {
 // "Saved" goes beside what changed - in its panel's heading, on the
 // right - not in the Save bar at the page's foot
 function _autosaveSlot(form, name) {
-  var field = _fieldsNamed(form, name)[0], panel = field && field.closest('details[data-panel]');
-  var summary = panel && panel.querySelector('summary');
+  var field = _fieldsNamed(form, name)[0], panel = field && field.closest('[data-panel]');
+  var summary = panel && panel.querySelector(':scope > h2 > [data-panel-toggle], :scope > summary');
   if (!summary) return form.querySelector('#save-status');
   var slot = summary.querySelector('[data-autosave-status]');
   if (!slot) {

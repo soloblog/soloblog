@@ -213,6 +213,8 @@ versions may include breaking changes; they'll always be listed here.
   email checks, the new words show straight away
 - Help's contents list each heading's words only - not part of its
   fold button
+- Each settings panel's title is a heading for screen readers too, with
+  the button that opens and closes it inside
 
 ### Security
 

@@ -7,13 +7,13 @@ function renderCaptchas(root) {
   (root || document).querySelectorAll('[data-captcha]:not([data-widget])').forEach(function (el) {
     // a reply form waits until its popover opens - one widget per
     // comment on the page would be a lot of iframes
-    if (el.closest('details:not([open])')) return;
+    if (el.closest('details:not([open]), [data-panel]:not([data-open])')) return;
     el.setAttribute('data-widget', api.render(el, {sitekey: el.getAttribute('data-captcha')}));
   });
 }
 function captchaReady() { renderCaptchas(); }
 document.addEventListener('toggle', function (e) {
-  if (e.target.open) renderCaptchas(e.target);
+  if (e.target.open || (e.target.hasAttribute && e.target.hasAttribute('data-open'))) renderCaptchas(e.target);
 }, true);
 // the token goes out as captcha_token - capturing, so it's in place
 // before htmx (or the browser) reads the form

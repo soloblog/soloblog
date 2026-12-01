@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 import os
 
@@ -410,7 +411,7 @@ def test_accessibility_fixes_stay(admin, client):
     are out of reach, and the admin drawer opens with a real button."""
     home = client.get("/").text
     assert "<header" in home and "data-site-header" in home.split("<header", 1)[1][:200]
-    assert '<summary class="collapse-title font-semibold text-sm min-h-0 py-3"><a' not in home
+    assert not re.search(r"data-panel-toggle[^>]*>\s*<span>\s*<a\b", home)
     editor = admin.get("/admin/new").text
     tag = next(t for t in editor.split("<") if 'id="post-settings-panel"' in t)
     assert " inert" in tag.split(">")[0]

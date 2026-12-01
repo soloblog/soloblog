@@ -341,7 +341,7 @@ def test_restoring_a_bucket_backup_says_which_and_comes_into_view(monkeypatch, a
     monkeypatch.setattr(storage, "list_backups", lambda: [])
     monkeypatch.setattr(storage, "get_backup", lambda key, raw=False: data)
     html = admin.post("/admin/backup/from-bucket", data={"key": "backups/soloblog-20261119-162700.zip"}).text
-    restore = re.search(r'<details[^>]*data-panel="backup-restore"[^>]*>', html).group(0)
+    restore = re.search(r'<section[^>]*data-panel="backup-restore"[^>]*>', html).group(0)
     assert "data-arrive" in restore
     assert re.search(r"From your backup of [^<]*2026", html)
     backup.discard_staged()
@@ -502,8 +502,8 @@ def test_a_bucket_backup_from_before_the_passphrase_changed_still_restores(bucke
     monkeypatch.setattr(config, "BACKUP_PASSPHRASE", "the new one")
     html = admin.post("/admin/backup/from-bucket", data={"key": "backups/soloblog-20261119-162700.zip.enc"}).text
     assert 'name="passphrase"' in html and re.search(r"From your backup of [^<]*2026", html)
-    assert re.search(r'<details[^>]*data-panel="backup-restore"[^>]*data-arrive', html) \
-        or re.search(r'<details[^>]*data-arrive[^>]*data-panel="backup-restore"', html)
+    assert re.search(r'<section[^>]*data-panel="backup-restore"[^>]*data-arrive', html) \
+        or re.search(r'<section[^>]*data-arrive[^>]*data-panel="backup-restore"', html)
     html = admin.post("/admin/backup/unlock", data={"passphrase": "the old one", "source": "your backup",
                                                     "from_bucket": "1"}).text
     # still offers the bucket's images, as any bucket backup does

@@ -372,7 +372,8 @@ def test_contents_and_folding_choices(admin, client):
         assert '<div class="overflow-x-auto [&_:is(td,th)]:min-w-28"><table>' in html
         settings.set_many({"toc_style": "side", "heading_fold": "folded"})
         html = client.get(f"/post/{slug}").text
-        assert "data-side-panel" in html and 'open><summary class="collapse-title' not in html
+        # folded, nothing in the page opens the sections
+        assert "data-side-panel" in html and 'data-fold-toggle aria-expanded="true"' not in html
         # a post's own choice wins, and is kept in its file
         save_post(admin, slug=slug, title="Folding and contents", body=body, toc_style="off", heading_fold="off")
         html = client.get(f"/post/{slug}").text

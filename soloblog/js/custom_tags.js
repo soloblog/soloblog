@@ -36,7 +36,7 @@ function updateCustomTags(form) {
     if (box && tag) tag.classList.toggle('hidden', _isChanged(box) || box.getAttribute('data-site-value') !== '1');
   });
   form.querySelectorAll('[data-custom-count]').forEach(function (count) {
-    var panel = count.closest('details');
+    var panel = count.closest('[data-panel], details');
     var n = panel ? panel.querySelectorAll('[data-custom-field][data-changed]').length : 0;
     count.textContent = n ? ' · ' + n + ' changed' : '';
   });

@@ -1336,7 +1336,7 @@ fieldset:disabled :is(.input, .select, .textarea)::placeholder {
   :root :is(.tabs, .tabs-xs, .tabs-sm) { --tab-height: 2.75rem; }
   :root .tab { min-width: 2.75rem; }
   /* what opens a fold: a folded section's heading, a "Details" link */
-  :root summary:is(.collapse-title, .link) { min-height: 2.75rem; align-content: center; }
+  :root summary:is(.collapse-title, .link), :root [data-panel-toggle] { min-height: 2.75rem; align-content: center; }
   :root .menu :where(li:not(.menu-title) > :not(ul, menu, details, .menu-title, .btn)),
   :root .menu :where(li:not(.menu-title) > details > summary:not(.menu-title)) {
     min-height: 2.75rem; align-content: center; font-size: 1rem;

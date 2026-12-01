@@ -13,7 +13,7 @@ def _text(w):
 
 def _open_settings(w):
     w.page.evaluate("() => { togglePostSettings(true); document.querySelectorAll('#post-settings-panel "
-                    "details[data-panel]').forEach(d => d.open = true); }")
+                    "[data-panel]').forEach(d => setPanel(d, true)); }")
 
 
 def _start_from(w, name):
@@ -66,7 +66,7 @@ def test_new_posts_start_from_a_template_and_a_page_applies_one(owner):
     assert _text(w).startswith(before.rstrip()) and "Who it's for" in _text(w)
     assert _value(w, "title_style") == "hidden" and _value(w, "page_width") == "wide"
     # the Custom tags show what changed
-    assert w.page.locator("#post-settings-panel details[data-panel=page] > summary").inner_text().strip() \
+    assert w.page.locator("#post-settings-panel [data-panel=page] > h2").inner_text().strip() \
         == "Page · 4 changed"
     # Undo puts the text and the settings back
     status.get_by_role("button", name="Undo").click()
@@ -114,7 +114,7 @@ def test_a_custom_template_keeps_every_setting_and_brings_them_all_back(owner):
     _choose(w, "toc_style", "Off")
     w.page.locator("#post-settings-panel label:has(input[name=extras][value=reactions])").click()
     # Save as a template, named as the post is
-    panel = w.page.locator("#post-settings-panel details[data-panel=template]")
+    panel = w.page.locator("#post-settings-panel [data-panel=template]")
     panel.get_by_role("button", name="Save", exact=True).click()
     expect(w.page.locator("#template-status")).to_contain_text("Saved")
 
@@ -126,7 +126,7 @@ def test_a_custom_template_keeps_every_setting_and_brings_them_all_back(owner):
     assert _value(w, "page_width") == "wide" and _value(w, "toc_style") == "off" and _value(w, "title_style") == ""
     assert not _likes(w).is_checked()
     assert w.page.locator("#post-settings-panel input[name=extras][value=tags]").is_checked()
-    assert w.page.locator("#post-settings-panel details[data-panel=page] > summary").inner_text().strip() \
+    assert w.page.locator("#post-settings-panel [data-panel=page] > h2").inner_text().strip() \
         == "Page · 3 changed"
 
     # Apply it to the other post: all three set and counted, Undo puts every one back
