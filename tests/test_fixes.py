@@ -965,7 +965,8 @@ def test_setup_and_getting_started_are_two_things(admin, monkeypatch):
         assert not [where for _, _, _, where, _ in steps if where.startswith("/admin/welcome")]
         page = admin.get("/admin/settings?tab=name").text
         assert 'href="/admin/welcome" class="btn btn-sm">Run setup again' in page
-        assert 'data-open-dialog="getting-started" class="btn btn-sm">Open Getting started' in page
+        assert re.search(r'data-open-dialog="getting-started" command="show-modal" commandfor="getting-started" '
+                         r'class="btn btn-sm">Open Getting started', page)
         # the box doesn't lead to the setup once it's been finished
         box = admin.get("/admin/posts").text
         box = box[box.index('id="getting-started"'):]

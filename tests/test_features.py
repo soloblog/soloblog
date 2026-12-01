@@ -813,7 +813,7 @@ def test_a_search_box_takes_the_cursor_only_where_theres_a_keyboard():
     from soloblog.routes import editor
     js = app_module.ACTIONS_JS
     assert "function _keyboardToHand() { return matchMedia('(hover: hover)').matches; }" in js
-    assert "function showDialog(d)" in js and "if (d) showDialog(d);" in js
+    assert "function showDialog(d)" in js and "showDialog(d);" in js and "e.defaultPrevented" in js
     for script in (app_module.MEDIA_PICKER_JS, app_module.LINK_PICKER_JS):
         assert "showDialog(dlg)" in script and "showModal" not in script
     assert "if (_keyboardToHand()) search.focus();" in app_module.POPOVER_DROPDOWN_JS
