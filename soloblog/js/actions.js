@@ -114,10 +114,12 @@ document.addEventListener('click', function (e) {
     var drawer = el.closest('.drawer-side');
     var toggle = drawer && drawer.parentElement.querySelector(':scope > .drawer-toggle');
     if (d && toggle) toggle.checked = false;
-    // the button's own command= opens it where the browser knows how
-    if (d && !_COMMANDS) showDialog(d);
+    // the button's own command= opens it where the browser knows how -
+    // unless the click can't carry it out: its default cancelled, or the
+    // button made busy (busy.js) as its htmx request started
+    if (d && (!_COMMANDS || e.defaultPrevented || el.disabled)) showDialog(d);
   }
-  if ((el = t.closest('[data-close-dialog]')) && !_COMMANDS) {
+  if ((el = t.closest('[data-close-dialog]')) && (!_COMMANDS || e.defaultPrevented || el.disabled)) {
     var c = document.getElementById(el.getAttribute('data-close-dialog'));
     if (c) c.close();
   }
