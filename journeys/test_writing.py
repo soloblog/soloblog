@@ -452,3 +452,19 @@ def test_a_spelling_correction_stays_when_the_cursor_was_elsewhere(owner_firefox
     }""")
     w.page.wait_for_timeout(400)
     assert "A chain ring here" in w.page.evaluate(cm + ".getValue()")
+
+
+def test_the_toolbar_is_one_stop_for_tab(owner):
+    """The arrows go along the editor's toolbar; Tab goes on to the
+    writing instead of through every button."""
+    w = owner
+    w.go("/admin/new")
+    tb = w.page.locator(".editor-toolbar")
+    assert tb.get_attribute("role") == "toolbar"
+    first = w.page.evaluate("() => { const b = document.querySelector('.editor-toolbar button[tabindex=\"0\"]');"
+                            " b.focus(); return b.className; }")
+    w.page.keyboard.press("ArrowRight")
+    second = w.page.evaluate("() => document.activeElement.className")
+    assert second != first and w.page.evaluate("() => document.activeElement.tabIndex") == 0
+    w.page.keyboard.press("Tab")
+    assert w.page.evaluate("() => !!document.activeElement.closest('.CodeMirror')")
