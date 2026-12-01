@@ -662,3 +662,14 @@ def test_a_second_copy_on_the_same_data_is_reported(monkeypatch, tmp_path):
     health.claim_or_report()
     assert health._claim is not None and health.copies_check() is None
     health._claim.close()
+
+
+def test_the_certificate_and_the_domain_say_their_date_in_the_same_place(monkeypatch):
+    """Both put the date they run until in the title, as the domain's did."""
+    from datetime import timedelta
+    from soloblog import health_remote
+    from soloblog.tz import utcnow
+    later = utcnow() + timedelta(days=200)
+    monkeypatch.setattr(health_remote, "cert_expiry", lambda host: later)
+    r = health_remote.cert_check("blog.example")
+    assert r["title"].startswith("Your HTTPS certificate is valid until ") and "Until" not in r["why"]
