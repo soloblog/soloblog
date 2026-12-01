@@ -76,7 +76,8 @@ def test_a_story_changes_its_picture_as_the_words_scroll(owner, browser, site, t
     assert header > 0
     for n in range(3):
         _scroll_to_step(phone, n)
-        assert _opacities(phone) == [1.0 if i == n else 0.0 for i in range(3)], n
+        # the step's picture shows, over the ones before it; later ones wait
+        assert _opacities(phone) == [1.0 if i <= n else 0.0 for i in range(3)], n
         layer = phone.page.locator("[data-story] [aria-hidden=true].sticky").bounding_box()
         assert abs(layer["y"] - header) < 1 and abs(layer["height"] - (812 - header)) < 1 and layer["width"] == 375, layer
         heading = phone.page.locator("[data-story-step]").nth(n).locator("h3")
@@ -140,7 +141,7 @@ def test_a_story_changes_its_picture_as_the_words_scroll(owner, browser, site, t
     assert 0 <= gap < 120, gap
     for n in range(3):
         _scroll_to_step(wide, n)
-        assert _opacities(wide) == [1.0 if i == n else 0.0 for i in range(3)], n
+        assert _opacities(wide) == [1.0 if i <= n else 0.0 for i in range(3)], n
         held = wide.page.locator("[data-story] [aria-hidden=true].sticky").bounding_box()
         step = wide.page.locator("[data-story-step]").nth(n).bounding_box()
         # beside the words, not over them
