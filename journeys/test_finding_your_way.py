@@ -175,17 +175,17 @@ def test_a_menu_is_moved_through_with_the_arrow_keys(owner):
     assert focused() == items[0]
 
 
-def test_the_header_underlines_the_page_being_read(owner, browser, site):
+def test_the_header_marks_the_page_being_read(owner, browser, site):
+    """The menu's link to the page being read says so (aria-current), and
+    daisyUI's menu fills it - one mark, not a second underline."""
     w = Window(browser, site["base"])
     try:
         w.go("/")
         home = w.page.locator("[data-nav-menu] li a[aria-current=page]").first
-        assert home.evaluate("a => getComputedStyle(a).textDecorationLine") == "underline"
-        others = w.page.locator("[data-nav-menu] li a:not([aria-current])")
-        if others.count():
-            assert others.first.evaluate("a => getComputedStyle(a).textDecorationLine") == "none"
+        assert home.count() and home.evaluate("a => getComputedStyle(a).textDecorationLine") == "none"
     finally:
         w.close()
+
 
 
 def test_a_reader_folds_a_section_by_its_heading(owner, browser, site):
