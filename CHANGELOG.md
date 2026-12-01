@@ -164,6 +164,10 @@ versions may include breaking changes; they'll always be listed here.
   too, not only its colour
 - Browsers can fill in a commenter's name and email
 
+### Security
+
+- Another site can't load the admin's pages or data into its own
+
 ## [1.0.0-beta] - 2026-11-17
 
 The first public release: a blog and personal website for one person,
