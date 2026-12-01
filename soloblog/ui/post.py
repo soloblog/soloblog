@@ -1158,8 +1158,10 @@ def ConfirmDialog(settings):
                 # page with unsaved changes (confirmAction's onSave)
                 Button(CHECK_SVG, Span("Save", id="confirm-save-label", cls="ml-1"), id="confirm-save-btn",
                        type="button", hidden=True, cls="btn btn-sm btn-primary"),
-                # three don't fit a phone's row: full width, Save on top
-                cls="modal-action max-sm:data-[stack]:flex-col-reverse max-sm:data-[stack]:items-stretch"
+                # three don't fit a phone's row: full width, one under
+                # another in the same order as on a wide screen, so Tab
+                # goes down them as they're shown - Save last, nearest the thumb
+                cls="modal-action max-sm:data-[stack]:flex-col max-sm:data-[stack]:items-stretch"
             ),
             cls=f"modal-box {glass_fill(settings)}"
         ),
