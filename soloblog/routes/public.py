@@ -2036,6 +2036,38 @@ async def healthz():
     return JSONResponse({"status": "ok", "version": config.VERSION})
 
 
+# a report already logged today isn't logged again - every visit to a page
+# with the same blocked embed would send the same one
+_REPORTED = {}
+
+
+@ar.post("/csp-report")
+async def csp_report(req: Request):
+    """What the browser's security policy blocked (or, for Trusted Types,
+    only reported), told by the browser itself: a line in Site health >
+    Log, once a day each. Nothing about the visitor is kept."""
+    from datetime import date
+    from soloblog import csp
+    if not ratelimit.hit(ratelimit.client_ip(req), "csp-report", 60, 10):
+        return Response(status_code=204)
+    raw = await req.body()
+    if len(raw) > 64 * 1024:
+        return Response(status_code=204)
+    try:
+        data = json.loads(raw or b"null")
+    except ValueError:
+        return Response(status_code=204)
+    today = date.today().isoformat()
+    for report in data if isinstance(data, list) else [data]:
+        line = csp.report_line(report) if isinstance(report, dict) else None
+        if line and _REPORTED.get(line) != today:
+            if len(_REPORTED) > 500:
+                _REPORTED.clear()
+            _REPORTED[line] = today
+            logging.getLogger("soloblog.csp").warning(line)
+    return Response(status_code=204)
+
+
 @ar.get("/ads.txt")
 def ads_txt():
     """AdSense's authorized-seller file - only once a publisher ID is set."""

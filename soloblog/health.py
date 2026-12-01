@@ -805,7 +805,7 @@ _WHERE = {"app": "The site", "db": "Database", "mail": "Email", "storage": "Clou
           "importers": "Import", "images": "Media", "appicon": "App icon", "passkeys": "Passkeys",
           "captcha": "Spam check", "crosspost": "Sharing", "notify": "Notifications",
           "updates": "Updates", "stock": "Stock photos",
-          "formservices": "Contact form", "demo": "The demo", "posts": "Posts"}
+          "formservices": "Contact form", "demo": "The demo", "posts": "Posts", "csp": "Security policy"}
 
 
 def log_where(name: str) -> str:

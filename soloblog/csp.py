@@ -48,7 +48,45 @@ def policy(nonce: str) -> str:
         "form-action 'self' https://buttondown.com https://app.kit.com https://*.list-manage.com "
         "https://*.substack.com",
         "frame-ancestors 'self'",
+        # what the browser blocked is told to the site (report_line, below)
+        f"report-uri {REPORT_PATH}",
+        "report-to csp",
     ])
+
+
+REPORT_PATH = "/csp-report"
+# the address the browser's Reporting API sends to (Reporting-Endpoints)
+REPORTING = f'csp="{REPORT_PATH}"'.encode()
+
+
+# what each kind of rule keeps out, in the owner's words
+_KINDS = {"script": "a script", "frame": "an embed", "child": "an embed", "img": "an image", "media": "a video or sound",
+          "style": "a style", "font": "a font", "connect": "a connection", "form": "a form's sending",
+          "object": "a plugin", "base": "a base address", "worker": "a script", "manifest": "an app manifest"}
+# a browser extension's own scripts, blocked on every site - nothing the
+# site can do about them
+_NOISE = ("chrome-extension", "moz-extension", "safari-extension", "safari-web-extension", "about", "data")
+
+
+def report_line(report: dict) -> str | None:
+    """One report, from either kind a browser sends (report-uri's
+    "csp-report", or the Reporting API's "body"), as a line for Site
+    health's log - what was blocked, where it came from (its host only)
+    and on which page (its path, without anything after a ?). None for
+    what isn't worth saying."""
+    from urllib.parse import urlsplit
+    body = report.get("csp-report") or report.get("body") or {}
+    if not isinstance(body, dict):
+        return None
+    directive = str(body.get("effective-directive") or body.get("effectiveDirective")
+                    or body.get("violated-directive") or "").split(" ")[0]
+    blocked = str(body.get("blocked-uri") or body.get("blockedURL") or "")
+    page = urlsplit(str(body.get("document-uri") or body.get("documentURL") or "")).path or "/"
+    if not directive or blocked.split(":")[0] in _NOISE:
+        return None
+    kind = _KINDS.get(directive.split("-")[0], "something")
+    source = urlsplit(blocked).hostname if "://" in blocked else ("code in the page" if blocked == "inline" else blocked)
+    return f"The security policy blocked {kind}{f' from {source}' if source else ''} on {page}"[:300]
 
 
 class ContentSecurityPolicy:
@@ -84,6 +122,7 @@ class ContentSecurityPolicy:
                 headers = [(k, v) for k, v in headers if k.lower() != b"content-length"]
                 headers.append((b"content-length", str(len(body)).encode()))
             headers.append((b"content-security-policy", policy(nonce).encode()))
+            headers.append((b"reporting-endpoints", REPORTING))
             await send({**start, "headers": headers})
             await send({"type": "http.response.body", "body": body})
 

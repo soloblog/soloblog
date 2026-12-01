@@ -370,6 +370,11 @@ problem.
 The **Log** tab lists what went wrong in the last two weeks. **Details**
 on each has the technical information for whoever fixes it.
 
+**An embed or a script that doesn't show?** Your site only lets in what
+it trusts, and a visitor's browser tells it what it kept out. The **Log**
+lists each one under **Security policy** - what it was, the site it came
+from and the page it was on - once a day.
+
 **Asking someone for help?** In the **Info** tab, select **Copy for a bug
 report**. It copies what they need to know about your site, without any
 password, key or email address.
