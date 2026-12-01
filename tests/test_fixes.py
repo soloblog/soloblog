@@ -723,12 +723,14 @@ def test_a_click_outside_a_drawer_closes_it(admin):
     slug = save_post(admin, title="Drawer check")
     editor = admin.get(f"/admin/edit/{slug}").text
     media = admin.get("/admin/media").text
-    for page, backdrop in ((editor, "post-settings-backdrop"), (media, "media-details-backdrop")):
+    for page, backdrop in ((editor, "post-settings-backdrop"),):
         tag = re.search(rf'<div[^>]*id="{backdrop}"[^>]*>', page).group(0)
         assert "z-[39]" in tag and "data-onclick" in tag, tag
     # Help is a dialog in the top layer: its own backdrop is over everything
-    help_tag = re.search(r'<dialog[^>]*id="editor-help-panel"[^>]*>', editor).group(0)
-    assert "backdrop:bg-black/40" in help_tag
+    # Help and Media's details are dialogs in the top layer: their own backdrop is over everything
+    for page, dialog in ((editor, "editor-help-panel"), (media, "media-details-panel")):
+        tag = re.search(rf'<dialog[^>]*id="{dialog}"[^>]*>', page).group(0)
+        assert "backdrop:bg-black/40" in tag, dialog
     # the writing in Focus mode and its bars stay under it
     css = Path(os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "css", "input.css")).read_text()
     assert "CodeMirror-fullscreen { z-index: 35" in css and "z-index: 38" in css
