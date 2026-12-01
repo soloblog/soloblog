@@ -28,8 +28,8 @@ def test_write_publish_change_and_restore(owner, browser, site):
     reader.go("/post/journey-loaf")
     assert "A second sentence." in reader.page.content()
     w.go("/admin/edit/journey-loaf")
-    w.page.evaluate("() => { togglePostSettings(true); document.querySelectorAll('#post-settings-panel details')"
-                    ".forEach(d => d.open = true); }")
+    w.page.evaluate("() => { togglePostSettings(true); document.querySelectorAll('#post-settings-panel [data-panel]')"
+                    ".forEach(d => setPanel(d, true)); }")
     rows = w.page.locator("#history-list [aria-label=Restore]")
     assert rows.count() >= 1
     # Compare shows what changed
