@@ -283,7 +283,7 @@ function openFoldsTo(id) {
 function openFoldsAround(el) {
   var opened = false;
   for (var p = el && el.parentElement; p; p = p.parentElement) {
-    if (p.tagName === 'DETAILS' && !p.open) { p.open = true; opened = true; }
+    if ((p.tagName === 'DETAILS' || p.hasAttribute('data-panel')) && !panelOpen(p)) { setPanel(p, true); opened = true; }
     if (p.hasAttribute('data-fold-body') && p.hidden) {
       p.hidden = false;
       var btn = document.querySelector('[aria-controls="' + p.id + '"]');

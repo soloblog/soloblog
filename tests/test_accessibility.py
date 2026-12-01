@@ -83,8 +83,11 @@ def test_settings_panels_are_headings(admin):
     html = admin.get("/admin/settings?tab=name").text
     titles = [t.strip() for lvl, t in _page(html).headings if lvl == 2]
     assert "Identity" in titles and "Homepage" in titles
-    # the heading sits in the summary: the title still opens and closes the panel
-    assert re.search(r"<summary[^>]*>\s*<h2[^>]*>\s*Identity", html)
+    # a real heading holding the button that opens and closes the panel - not a
+    # heading inside a <summary>, which some screen readers read as a button
+    assert re.search(r'<h2[^>]*>\s*<button type="button" data-panel-toggle aria-expanded="(true|false)" '
+                     r'aria-controls="panel-[\w-]+"[^>]*>\s*<span>\s*Identity', html)
+    assert "<summary" not in html.split('data-panel="')[1].split("</section>")[0]
     assert "<h2" in to_xml(SettingsPanel("Panel", "x", key="t"))
 
 

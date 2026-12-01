@@ -1,28 +1,42 @@
-// a <details class="collapse" data-panel="..."> remembers its own
-// open/closed state per browser (localStorage) and wins over whatever
-// the server rendered by default the next time it shows up - "pinning"
-// a section open (or closed) once means it stays that way from then
-// on, wherever that panel renders (the post editor's own settings
-// drawer, Media's own details drawer, ...). Runs on every full page
-// load AND every htmx swap (htmx:afterSwap) - a swapped-in fragment
-// never fires DOMContentLoaded again, and Media's own drawer content
-// is exactly that: fetched and swapped in per-image, not loaded fresh.
-// A post's or guide's contents on a phone start folded - open, the whole
-// list was a screenful before the first line - and remember their own
-// state apart from a wide screen's, where they sit beside the page.
+// A settings panel (ui.SettingsPanel): a heading whose button opens and
+// folds the body under it. panelOpen and setPanel are the one way to ask
+// and to change it - a <details> answers the same, so code that opens a
+// panel (Settings' search, a link to one, Help) needn't know which it is.
+function panelOpen(p) {
+  return p.tagName === 'DETAILS' ? p.open : p.hasAttribute('data-open');
+}
+function setPanel(p, open) {
+  if (p.tagName === 'DETAILS') { p.open = open; return; }
+  if (panelOpen(p) === open) return;
+  p.toggleAttribute('data-open', open);
+  p.classList.toggle('collapse-open', open);
+  p.classList.toggle('collapse-close', !open);
+  var btn = p.querySelector(':scope > h2 > [data-panel-toggle]');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  // as a <details> does - what keeps a panel's state, or draws inside it, listens
+  p.dispatchEvent(new Event('toggle'));
+}
+// each remembers its own open or folded state per browser (localStorage),
+// which wins over what the server drew next time it shows - wherever it
+// shows (the post editor's settings, Media's details...). On every full
+// page load and every htmx swap: a swapped-in part never fires
+// DOMContentLoaded again. A post's or guide's contents on a phone start
+// folded - open, the whole list was a screenful before the first line -
+// and remember their own state apart from a wide screen's.
 function restorePanelStates(root) {
   var phone = window.matchMedia('(width < 40rem)').matches;
-  (root || document).querySelectorAll('details[data-panel]').forEach(function (d) {
+  (root || document).querySelectorAll('[data-panel]').forEach(function (d) {
     var folded = phone && d.dataset.panel === 'toc';
     var key = 'soloblog-panel-open:' + d.dataset.panel + (folded ? ':phone' : '');
     var stored = null;
     try { stored = localStorage.getItem(key); } catch (err) {}
-    if (stored !== null) d.open = stored === '1';
-    else if (folded) d.open = false;
+    if (stored !== null) setPanel(d, stored === '1');
+    else if (folded) setPanel(d, false);
     if (d.dataset.panelBound) return;
     d.dataset.panelBound = '1';
-    d.addEventListener('toggle', function () {
-      try { localStorage.setItem(key, d.open ? '1' : '0'); } catch (err) {}
+    d.addEventListener('toggle', function (e) {
+      if (e.target !== d) return;
+      try { localStorage.setItem(key, panelOpen(d) ? '1' : '0'); } catch (err) {}
     });
   });
 }
@@ -41,6 +55,34 @@ function _foldMotion() {
   return document.documentElement.hasAttribute('data-animate') &&
          !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+// a panel's button - or its heading's edge, where daisyUI draws the arrow.
+// Smoothly, as a <details> fold is below: the body shows while the height
+// moves, and folds for good once it's done
+function _panelLook(p, open) {
+  p.classList.toggle('collapse-open', open);
+  p.classList.toggle('collapse-close', !open);
+}
+document.addEventListener('click', function (e) {
+  var head = e.target.closest && e.target.closest('[data-panel] > h2');
+  if (!head || e.target.closest('a, input, select, textarea')) return;
+  var p = head.parentElement, opening = !panelOpen(p);
+  if (p._fold) p._fold.cancel();
+  if (!_foldMotion()) { setPanel(p, opening); return; }
+  var from = p.getBoundingClientRect().height;
+  _panelLook(p, opening);
+  var to = p.getBoundingClientRect().height;
+  _panelLook(p, true);
+  if (opening) setPanel(p, true);
+  p.style.overflow = 'hidden';
+  var fold = p._fold = p.animate({height: [from + 'px', to + 'px']}, {duration: 300, easing: 'ease-out'});
+  var done = function () {
+    p.style.overflow = '';
+    p._fold = null;
+    if (!opening) setPanel(p, false);
+  };
+  fold.onfinish = done;
+  fold.oncancel = function () { p.style.overflow = ''; p._fold = null; };
+});
 document.addEventListener('click', function (e) {
   if (e.defaultPrevented || !_foldMotion() || !e.target.closest) return;
   var summary = e.target.closest('summary');

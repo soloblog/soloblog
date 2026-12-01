@@ -11,7 +11,7 @@ from soloblog import updates
 from soloblog import translate
 from soloblog import posts
 from soloblog import i18n
-from soloblog.ui import Layout, SECTION_GAP, MediaPickerDialog, LinkPickerDialog, SaveBar, PageHeader, SetUpFirst, EMAIL_SETUP
+from soloblog.ui import Layout, SECTION_GAP, close_panel, panel_button, MediaPickerDialog, LinkPickerDialog, SaveBar, PageHeader, SetUpFirst, EMAIL_SETUP
 from soloblog.routes.welcome import ShowGettingStartedForm
 from soloblog.ui import SETTINGS_SECTIONS as TABS
 from soloblog.routes.admin_settings.base import DESIGN_PREVIEW_JS, DESIGN_SAVED_JS, SettingsNav, TOOLBAR_ORDER_JS, ar
@@ -33,7 +33,7 @@ from soloblog.routes.admin_settings.integrations import ApiKeysPanel, WebhooksPa
 def _panels(*forms) -> dict:
     """The SettingsPanels in these forms, by key."""
     return {p.attrs["data-panel"]: p for form in forms
-            for p in _find(form, lambda n: n.tag == "details" and n.attrs.get("data-panel"))}
+            for p in _find(form, lambda n: n.attrs.get("data-panel"))}
 
 
 def SettingsForm(action, *panels):
@@ -125,7 +125,7 @@ def _together(panel):
 def _open_link(word="Edit"):
     """What opens a folded group, beside how it stands - the same on every
     one that starts folded, set up once or Advanced."""
-    return Span(word, cls="text-xs font-normal link shrink-0 group-open:hidden")
+    return Span(word, cls="text-xs font-normal link shrink-0 group-data-[open]:hidden")
 
 
 def _setup(panel, state):
@@ -133,7 +133,7 @@ def _setup(panel, state):
     name, how it's set up now, and Edit; open, its fields, saved
     together with Save."""
     _with_state(panel, state, _open_link())
-    panel.attrs.pop("open", None)
+    close_panel(panel)
     return _together(panel)
 
 
@@ -141,13 +141,11 @@ def _with_state(panel, state, *after):
     """A section's heading with how it stands beside it - "Off", "2 keys" -
     so a folded one says what's inside without opening it. Open, its
     fields say it, so it goes, as Edit does."""
-    summary = panel.children[0]
-    summary.children = (Span(*summary.children, cls="shrink-0", data_panel_title=True),
-                        Span(state, data_panel_state=True,
-                             cls="ml-auto min-w-0 truncate text-xs font-normal text-base-content/60 group-open:hidden"),
-                        *after)
-    summary.attrs["class"] = summary.attrs.get("class", "") + " flex items-center gap-3 pe-10"
-    panel.attrs["class"] = panel.attrs.get("class", "") + " group"
+    line = panel_button(panel)
+    line.children = (Span(*line.children, cls="shrink-0", data_panel_title=True),
+                     Span(state, data_panel_state=True,
+                          cls="ml-auto min-w-0 truncate text-xs font-normal text-base-content/60 group-data-[open]:hidden"),
+                     *after)
     return panel
 
 
@@ -177,7 +175,7 @@ def Advanced(*panels):
     how it stands beside its name."""
     states = _folded_states(settings.get_all())
     for p in panels:
-        p.attrs.pop("open", None)
+        close_panel(p)
         key = p.attrs.get("data-panel")
         if key in states:
             _with_state(p, states[key], _open_link("Edit"))
@@ -421,12 +419,12 @@ def _settings_index(s=None) -> list:
         page_at = len(entries)
         entries.append({"group": tabs[tab], "title": tabs[tab], "sub": "", "text": "",
                         "href": f"/admin/settings?tab={tab}", "words": ""})
-        for panel in _find(build(), lambda n: n.tag == "details" and n.attrs.get("data-panel")):
+        for panel in _find(build(), lambda n: n.attrs.get("data-panel")):
             key = panel.attrs["data-panel"]
-            summary = next(iter(_find(panel, lambda n: n.tag == "summary")), None)
-            # a set-up row's summary also says how it stands (_setup) - just its name
-            named = _find(summary, lambda n: n.attrs.get("data-panel-title")) if summary is not None else []
-            title = " ".join(_text(named[0] if named else summary).split())
+            line = next(iter(_find(panel, lambda n: n.attrs.get("data-panel-toggle"))), None)
+            # a set-up row's line also says how it stands (_setup) - just its name
+            named = _find(line, lambda n: n.attrs.get("data-panel-title")) if line is not None else []
+            title = " ".join(_text(named[0] if named else line).split())
             href = f"/admin/settings?tab={tab}&panel={key}"
             # every word in the panel finds it, for what isn't a named field (the palettes' swatches)
             entries.append({"group": tabs[tab], "title": title, "sub": "", "text": "", "href": href,

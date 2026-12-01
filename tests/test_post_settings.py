@@ -27,11 +27,11 @@ def _changed(html_part):
 
 
 def _panel(html, key):
-    return re.search(rf'<details[^>]*data-panel="{key}"[^>]*>.*?</summary>', html, re.S).group(0)
+    return re.search(rf'<section[^>]*data-panel="{key}"[^>]*>.*?</h2>', html, re.S).group(0)
 
 
 def _count(html, key="page"):
-    text = re.sub(r"<[^>]+>", "", re.search(r"<summary[^>]*>(.*?)</summary>", _panel(html, key), re.S).group(1))
+    text = re.sub(r"<[^>]+>", "", re.search(r"<h2[^>]*>(.*?)</h2>", _panel(html, key), re.S).group(1))
     return " ".join(text.split())
 
 
