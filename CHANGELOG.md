@@ -176,6 +176,8 @@ versions may include breaking changes; they'll always be listed here.
   reader know
 - In the contents, a heading's sub-headings fold by an arrow beside its
   link, so the link only goes to the heading
+- A field left wrong - empty, or not an email - shows it, and a screen
+  reader hears it, until it's put right
 
 ### Security
 
