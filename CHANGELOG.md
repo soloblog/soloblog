@@ -27,6 +27,8 @@ versions may include breaking changes; they'll always be listed here.
 - A post on your site has a button back to Posts and pages, beside Edit
 - Admin lists open the tab you were on last, with the filters and sort
   you chose, in this browser
+- Every password field has a button to show what's typed, and hide it
+  again
 
 ### Changed
 

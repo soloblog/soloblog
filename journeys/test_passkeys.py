@@ -41,3 +41,18 @@ def test_add_a_passkey_and_log_in_with_it(browser, site, set_up, older):
         assert w.go("/admin/posts").url.endswith("/admin/posts")
     finally:
         w.close()
+
+
+def test_the_password_can_be_shown_while_typing(browser, site, set_up):
+    w = Window(browser, site["base"])
+    try:
+        w.go("/login")
+        box = w.page.locator("input[name=password]")
+        box.fill("secret words")
+        eye = w.page.locator("[data-password-toggle]").first
+        eye.click()
+        assert box.get_attribute("type") == "text" and eye.get_attribute("aria-label") == "Hide password"
+        eye.click()
+        assert box.get_attribute("type") == "password" and eye.get_attribute("aria-label") == "Show password"
+    finally:
+        w.close()

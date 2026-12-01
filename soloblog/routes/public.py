@@ -31,6 +31,7 @@ from soloblog import translate
 from soloblog import tz
 from soloblog.render import new_tab_links, render_post, render_comment, reading_time, excerpt, format_date, local_datetime, \
     short_date, web_url
+from soloblog.ui import PasswordInput
 from soloblog.ui import (STATUS_BESIDE, STATUS_ROW, TITLE_CLS, LIST_TITLE_CLS, CHEVRON_DOWN_SVG, content_width, RESULT_ROW, RESULT_TITLE, RESULT_ABOUT, RESULT_EMPTY, ROLL_PARTS, Breakout, timeline_cls, timeline_side, timeline_stagger, TagCloud, ArchiveLinks, month_counts, SidePanels, side_places, toc_panel, Layout, TagBadge, ReactionBar, Alert, TagList, AuthorBio, EmptyState, ErrorPage, ListenButton, ReadingProgress, PostScripts, SupportButtons, SoundButton, Breadcrumbs, SocialLinks, parse_link_lines, TableOfContents, RelatedPosts, SearchBox,
                  SeriesNav, ShareButtons, ReactAndShare, EditPostLink, LikeButton, Pagination, CommentsSection,
                  HeroSection, on_picture, tag_url, RSS_SVG, TRASH_SVG, REPLY_SVG, CHECK_SVG, ReplyBox, ReplyButton, IconAction)
@@ -1457,7 +1458,7 @@ def ProtectedPage(row, s, hdrs, wrong=False):
         P(row["summary"], cls="text-base-content/70") if row["summary"] else None,
         P(i18n.t("This post is protected with a password."), cls="text-sm text-base-content/60 mt-2"),
         Form(
-            Div(Input(type="password", name="password", required=True, autofocus=True, autocomplete="off",
+            Div(PasswordInput(name="password", required=True, autofocus=True, autocomplete="off",
                       placeholder=i18n.t("Password"), aria_label=i18n.t("Password"),
                       cls="input input-sm join-item flex-1 min-w-0"),
                 Button(i18n.t("Open"), type="submit", cls="btn btn-primary btn-sm join-item"), cls="join w-full"),
