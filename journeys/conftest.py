@@ -226,7 +226,7 @@ def write(w, title, text):
 
 def save(w):
     # the Save in view: Post settings' own while it's open over the editor
-    panel = w.page.locator("#post-settings-panel:not([inert]) button[type=submit]:visible")
+    panel = w.page.locator("#post-settings-panel[open]:not(.translate-x-full) button[type=submit]:visible")
     (panel.first if panel.count() else w.page.locator("#editor-bar button[type=submit]").first).click()
     w.page.wait_for_load_state("networkidle")
     w.page.wait_for_timeout(500)

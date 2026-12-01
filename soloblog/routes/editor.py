@@ -27,7 +27,7 @@ from soloblog.render import format_date, render_post
 from soloblog.actions import on, EL, VALUE
 from soloblog.ui import Tabs, TABS_CLS, LinkPickerButton, IDENTIFIER
 from soloblog.ui import IconAction, FOCUS_SVG, DOTS_SVG, PLUS_SVG, CHEVRON_DOWN_SVG, EYE_SVG, EYE_OFF_SVG, SITE_ROW_WORDS, SITE_LABEL_MAX
-from soloblog.ui import DEFAULT_TAG, SCROLLS_X, RowActions, MenuLabel, SearchBox, DRAWER_W, DRAWER_BACKDROP, TEMPLATE_SVG, SCROLLS, SEARCH_DIALOG_BOX, SEARCH_DIALOG_ACTION
+from soloblog.ui import DEFAULT_TAG, SCROLLS_X, RowActions, MenuLabel, SearchBox, DRAWER_W, TEMPLATE_SVG, SCROLLS, SEARCH_DIALOG_BOX, SEARCH_DIALOG_ACTION
 from soloblog.ui import (ListHeader, BulkButton, SearchField, FilterSelect, list_summary, RowCheck, TICK_ROW, TICK_ROW_CLS, DUPLICATE_SVG, Layout, EmptyState, FIELD_GAP, FormField, ToggleField, MediaPickerDialog, MediaPickerButton,
                  LinkPickerDialog, SettingsPanel, TagList, SaveStatus, EDIT_SVG, TRASH_SVG, RESTORE_SVG, VIEW_SVG, MOVE_SVG, CHECK_SVG, GEAR_SVG, X_SVG, COPY_SVG,
                  Pagination, rows_per_page, PageHeader, ListToolbar, glass_fill, PreviewScripts, LinkPickerResults,
@@ -1428,9 +1428,10 @@ def PostForm(action, row=None, body_md="", preview_url=None, prefill_title="", s
             Input(type="hidden", name="title", value=title),
             EditorBar(own_slug),
             Textarea(body_md, name="body", id="body-editor"),
-            Div(id="post-settings-backdrop", cls=DRAWER_BACKDROP,
-                **on("click", "togglePostSettings", False)),
-            Aside(
+            # a dialog: over the editor where there's no room beside it
+            # (showModal - the browser keeps the page out of reach, closes it
+            # on Esc and gives the focus back), beside it where there is (show)
+            Dialog(
               Div(
                 Div(
                     H2("Post settings", cls="font-semibold"),
@@ -1463,12 +1464,11 @@ def PostForm(action, row=None, body_md="", preview_url=None, prefill_title="", s
                   Button(CHECK_SVG, Span("Save", cls="ml-1"), type="submit", cls="btn btn-sm"),
                   cls="hidden [form[data-unsaved]_#post-settings-panel:not([data-docked])_&]:flex items-center "
                       "justify-between gap-2 shrink-0 px-3 py-2 border-t-[length:var(--border)] border-base-300"),
-              # a slide-over: closed it's off-screen (translate-x-full), open
-              # it's over the page with a backdrop - or, where there's room, a
-              # card beside the editor (placePostSettings, PIN_LOCATION_JS)
-              id="post-settings-panel", aria_label="Post settings", inert=True, data_own_scroll=True,
-              cls=f"fixed inset-y-0 right-0 z-40 {DRAWER_W} translate-x-full flex flex-col overflow-hidden {drawer_fill} "
-                  f"shadow-xl transition-transform duration-200 {DOCKED_FILL}"
+              # placePostSettings and togglePostSettings (PIN_LOCATION_JS) open it each way
+              id="post-settings-panel", aria_label="Post settings", data_own_scroll=True,
+              cls=f"fixed inset-y-0 start-auto end-0 z-40 m-0 h-auto max-h-none p-0 border-0 text-base-content "
+                  f"{DRAWER_W} translate-x-full flex-col overflow-hidden {drawer_fill} shadow-xl transition-transform "
+                  f"duration-200 backdrop:bg-black/40 open:flex {DOCKED_FILL}"
             ),
             cls="relative"
         ),

@@ -41,7 +41,7 @@ document.addEventListener('invalid', function (e) {
   field.setAttribute('aria-invalid', 'true');
   if (!form) return;
   // in Post settings while it's closed: open it, so the field can be shown
-  if (field.closest('#post-settings-panel[inert]') && typeof togglePostSettings === 'function') togglePostSettings(true);
+  if (field.closest('#post-settings-panel:not([open])') && typeof togglePostSettings === 'function') togglePostSettings(true);
   // the first field wrong is the one the message is about
   if (form._invalidAt && Date.now() - form._invalidAt < 100) return;
   form._invalidAt = Date.now();
