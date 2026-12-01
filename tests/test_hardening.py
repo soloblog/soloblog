@@ -1,3 +1,5 @@
+import json
+
 from conftest import save_post
 from soloblog.guards import is_local_path
 
@@ -705,3 +707,34 @@ def test_over_https_the_login_cookie_is_host_only(app):
     plain = TestClient(app, follow_redirects=False)
     r = plain.post("/login", data={"password": PASSWORD, "keep": "1"})
     assert any(v.startswith("blog_session=") for k, v in r.headers.multi_items() if k == "set-cookie")
+
+
+def test_what_the_security_policy_blocks_shows_in_site_health(client, admin):
+    """The browser reports what the policy blocked: a line in Site health >
+    Log - the kind and the host it came from, the page's path, nothing
+    after a ? and nothing about the visitor - once a day each."""
+    from soloblog import health
+    page = client.get("/")
+    assert "report-uri /csp-report" in page.headers["content-security-policy"]
+    assert page.headers["reporting-endpoints"] == 'csp="/csp-report"'
+    health.clear_log()
+    old = {"csp-report": {"document-uri": "https://blog.example/post/hi?token=secret", "effective-directive": "frame-src",
+                          "blocked-uri": "https://player.example.com/embed/1"}}
+    for _ in range(3):
+        assert client.post("/csp-report", content=json.dumps(old),
+                           headers={"content-type": "application/csp-report"}).status_code == 204
+    new = [{"type": "csp-violation", "body": {"documentURL": "https://blog.example/", "effectiveDirective": "script-src-elem",
+                                              "blockedURL": "https://cdn.example.org/x.js"}},
+           {"type": "csp-violation", "body": {"documentURL": "https://blog.example/", "effectiveDirective": "script-src",
+                                              "blockedURL": "chrome-extension://abc/x.js"}},
+           ]
+    assert client.post("/csp-report", content=json.dumps(new),
+                       headers={"content-type": "application/reports+json"}).status_code == 204
+    lines = [e["message"] for e in health.problems() if e["where"] == "soloblog.csp"]
+    assert lines.count("The security policy blocked an embed from player.example.com on /post/hi") == 1
+    assert "The security policy blocked a script from cdn.example.org on /" in lines
+    assert not any("secret" in line or "extension" in line for line in lines)
+    assert health.log_where("soloblog.csp") == "Security policy"
+    # junk, a huge body or a flood never fails and never fills the log
+    for body in (b"", b"not json", b"[1, 2]", b'{"csp-report": "x"}', b"x" * 70000):
+        assert client.post("/csp-report", content=body).status_code == 204
