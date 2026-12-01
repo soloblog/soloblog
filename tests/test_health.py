@@ -712,3 +712,13 @@ def test_results_kept_from_other_code_are_checked_again(monkeypatch):
     finally:
         settings.set_many({"health_remote": keep or "", "health_remote_results": ""})
 
+
+
+def test_site_healths_tabs_go_from_whats_wrong_to_asking_for_help(admin):
+    """Status and Log - what's wrong; Environment - putting it right;
+    Info - the report for someone else, last."""
+    import re
+    html = admin.get("/admin/health").text
+    tabs = re.findall(r'href="/admin/health\?tab=(\w+)"', html.split('id="health-tabs"')[0][-2000:] + html)
+    order = [t for i, t in enumerate(tabs) if t not in tabs[:i]][:4]
+    assert order == ["status", "log", "env", "info"], order

@@ -223,7 +223,7 @@ def health_page(session, request, tab: str = "status"):
     tab = tab if tab in ("info", "log", "env") else "status"
     tabs = Tabs(*[A(label, href=f"/admin/health?tab={key}",
                     cls=f"tab tab-sm whitespace-nowrap shrink-0 {'tab-active font-semibold' if key == tab else ''}")
-                  for key, label in (("status", "Status"), ("log", "Log"), ("info", "Info"), ("env", "Environment"))],
+                  for key, label in (("status", "Status"), ("log", "Log"), ("env", "Environment"), ("info", "Info"))],
                 id="health-tabs", cls=f"{TABS_CLS} mb-4")
     if tab == "info":
         body = InfoTab(request.url.hostname or "")
