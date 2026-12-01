@@ -57,7 +57,7 @@ function autosaveField(form, name, undoing) {
     .then(function (r) { return r.text(); })
     .then(function (html) {
       var box = document.createElement('div');
-      box.innerHTML = html;
+      setHTML(box, html);
       var answer = box.firstElementChild;
       var ok = answer && answer.classList.contains('text-success');
       if (ok) {

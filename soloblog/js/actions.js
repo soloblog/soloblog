@@ -22,6 +22,20 @@
 //                             "a=x;b=y" while either rule holds
 //   data-declare-fields       (a form) also sends declared_fields, the
 //                             names of its fields - settings.set_declared
+// Every piece of HTML a script writes into the page goes through setHTML:
+// our own icons and the server's own HTML, never anything typed. Where the
+// browser has Trusted Types, it goes through one named policy, so the
+// browser's reports (Site health > Log) show only what doesn't - the step
+// before the policy can be enforced (docs/ROADMAP.md)
+var _htmlPolicy = null;
+try {
+  if (window.trustedTypes && trustedTypes.createPolicy) {
+    _htmlPolicy = trustedTypes.createPolicy('soloblog', { createHTML: function (html) { return html; } });
+  }
+} catch (e) {}
+function setHTML(el, html) {
+  el.innerHTML = _htmlPolicy ? _htmlPolicy.createHTML(html) : html;
+}
 // the site's language for the few words scripts write themselves
 // (i18n.py puts them on <html data-i18n="{...}">)
 function _t(text) {
@@ -135,7 +149,7 @@ document.addEventListener('click', function (e) {
       copyBtn.style.minWidth = copyBtn.offsetWidth + 'px';
       copyBtn.textContent = word;
       clearTimeout(copyBtn._copiedTimer);
-      copyBtn._copiedTimer = setTimeout(function () { copyBtn.innerHTML = copyBtn._label; copyBtn.style.minWidth = ''; }, 2000);
+      copyBtn._copiedTimer = setTimeout(function () { setHTML(copyBtn, copyBtn._label); copyBtn.style.minWidth = ''; }, 2000);
     };
     try {
       navigator.clipboard.writeText(el.getAttribute('data-copy')).then(
@@ -283,7 +297,7 @@ function fitBulk(form) {
   moved.forEach(function (real) {
     var li = document.createElement('li'), item = document.createElement('button');
     item.type = 'button';
-    item.innerHTML = real.innerHTML;
+    setHTML(item, real.innerHTML);
     if (real.classList.contains('text-error')) item.classList.add('text-error');
     item.addEventListener('click', function () { menu.hidePopover(); real.click(); });
     li.appendChild(item);

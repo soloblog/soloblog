@@ -40,7 +40,7 @@ function _loadEditorHelp() {
     _helpLoading = fetch('/admin/editor/help')
       .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
       .then(function (html) {
-        parts.innerHTML = html;
+        setHTML(parts, html);
         if (MAC) parts.querySelectorAll('kbd[data-mac]').forEach(function (k) { k.textContent = k.dataset.mac; });
         // a search typed while they came
         var box = document.querySelector('#editor-help-panel input[type=search]');

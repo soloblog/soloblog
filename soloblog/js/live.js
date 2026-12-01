@@ -237,9 +237,9 @@ function _scrollHint(el) {
     chip.type = 'button';
     var slot = document.getElementById(el.getAttribute('data-scroll-more'));
     chip.className = 'btn btn-ghost btn-xs w-fit flex gap-1 text-base-content/70' + (slot ? '' : ' mx-auto mt-1');
-    chip.innerHTML = '<span></span><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" ' +
+    setHTML(chip, '<span></span><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" ' +
       'viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" ' +
-      'stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>';
+      'stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>');
     chip.firstChild.textContent = _t('More below');
     chip.addEventListener('click', function () { el.scrollBy({ top: el.clientHeight * 0.8, behavior: 'smooth' }); });
     if (slot) slot.appendChild(chip); else el.insertAdjacentElement('afterend', chip);

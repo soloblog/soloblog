@@ -171,11 +171,11 @@ function copyLink(path, btn) {
   navigator.clipboard.writeText(url).then(function () {
     if (!btn) return;
     if (!btn.dataset.icon) btn.dataset.icon = btn.innerHTML;
-    btn.innerHTML = __CHECK_ICON__;
+    setHTML(btn, __CHECK_ICON__);
     btn.classList.add('text-success');
     clearTimeout(btn._copyTimer);
     btn._copyTimer = setTimeout(function () {
-      btn.innerHTML = btn.dataset.icon;
+      setHTML(btn, btn.dataset.icon);
       btn.classList.remove('text-success');
     }, 1500);
   }, function () {

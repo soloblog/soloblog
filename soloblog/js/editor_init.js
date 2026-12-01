@@ -440,7 +440,7 @@ document.addEventListener('DOMContentLoaded', function () {
         fetch('/admin/preview', { method: 'POST', body: data })
           .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
           .then(function (html) {
-            preview.innerHTML = html;
+            setHTML(preview, html);
             // the title at the top, as the post shows it - it's not in the text
             var title = document.createElement('h1');
             title.dataset.previewTitle = '';
@@ -721,8 +721,8 @@ document.addEventListener('DOMContentLoaded', function () {
     grip.className = 'hidden pointer-coarse:flex absolute bottom-0 right-0 z-10 size-11 items-end justify-end p-1.5 ' +
                      'touch-none cursor-ns-resize text-base-content/40 [.CodeMirror-fullscreen_&]:hidden';
     grip.setAttribute('aria-hidden', 'true');
-    grip.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 16 16" fill="none" ' +
-                     'stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 6 6 15M15 11l-4 4"/></svg>';
+    setHTML(grip, '<svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 16 16" fill="none" ' +
+                     'stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 6 6 15M15 11l-4 4"/></svg>');
     var from = null;
     grip.addEventListener('pointerdown', function (e) {
       from = { y: e.clientY, h: wrap.offsetHeight };
@@ -1228,7 +1228,7 @@ document.addEventListener('DOMContentLoaded', function () {
                          'left-1/2 -translate-x-1/2 z-[39] tooltip tooltip-bottom';
     showBars.dataset.tip = 'Show the toolbar';
     showBars.setAttribute('aria-label', 'Show the toolbar');
-    showBars.innerHTML = icons['chevron-down'];
+    setHTML(showBars, icons['chevron-down']);
     showBars.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     showBars.addEventListener('click', function () { setTyping(false); });
     box.appendChild(showBars);
@@ -1237,7 +1237,7 @@ document.addEventListener('DOMContentLoaded', function () {
       b.type = 'button';
       b.className = 'btn btn-sm btn-ghost btn-square tooltip tooltip-bottom';
       // its words, shown once it's folded into ⋯ (fitFocusBar)
-      b.innerHTML = icon + '<span class="hidden [[data-row-menu]_&]:inline ml-1">' + tip.split(' · ')[0] + '</span>';
+      setHTML(b, icon + '<span class="hidden [[data-row-menu]_&]:inline ml-1">' + tip.split(' · ')[0] + '</span>');
       b.dataset.tip = tip;
       b.setAttribute('aria-label', tip);
       b.addEventListener('click', run);
@@ -1259,7 +1259,7 @@ document.addEventListener('DOMContentLoaded', function () {
     browserBars.hidden = !document.fullscreenEnabled;
     document.addEventListener('fullscreenchange', function () {
       var on = !!document.fullscreenElement, tip = on ? 'Exit fullscreen' : 'Fullscreen';
-      browserBars.innerHTML = on ? icons.shrink : icons.expand;
+      setHTML(browserBars, on ? icons.shrink : icons.expand);
       browserBars.dataset.tip = tip;
       browserBars.setAttribute('aria-label', tip);
     });
@@ -1897,7 +1897,7 @@ document.addEventListener('DOMContentLoaded', function () {
                       'text-xs text-center leading-tight hover:bg-base-200 active:bg-base-300' +
                       (it.hint ? ' bg-base-200 font-semibold' : '');
         if (it.hint) b.setAttribute('aria-pressed', 'true');
-        b.innerHTML = it.icon;  // from editor_icons - never anything typed
+        setHTML(b, it.icon);  // from editor_icons - never anything typed
         var label = document.createElement('span');
         label.textContent = it.label;
         b.appendChild(label);
@@ -1919,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', function () {
         b.dataset.id = id;
         b.className = 'editor-tile flex flex-col items-center justify-start gap-1 min-h-16 px-1 pt-2.5 pb-1.5 rounded-field [&_.editor-icon]:size-5.5! ' +
                       'text-xs text-center leading-tight hover:bg-base-200 active:bg-base-300';
-        b.innerHTML = c.icon;  // from editor_icons - never anything typed
+        setHTML(b, c.icon);  // from editor_icons - never anything typed
         var label = document.createElement('span');
         label.textContent = c.label;
         b.appendChild(label);
@@ -2088,7 +2088,7 @@ document.addEventListener('DOMContentLoaded', function () {
       // the row's buttons and the + after it keep their 44px (! over the bar's flex: 1);
       // a bar of sections spreads its buttons across the width
       if (parent !== phoneBar || id === 'all' || id === 'sections-jump') b.className = 'flex-none! w-11!';
-      b.innerHTML = icon;  // from editor_icons
+      setHTML(b, icon);  // from editor_icons
       b.setAttribute('aria-label', label);
       if (expands) b.setAttribute('aria-expanded', 'false');
       keepFocus(b);
@@ -2271,9 +2271,9 @@ document.addEventListener('DOMContentLoaded', function () {
       // a phone shows their icons, leaving room for the post's buttons beside Save
       var icon = { write: 'pencil', preview: 'eye', side: 'columns-2', focus: 'maximize-2' }[spec[0]];
       if (icon) {
-        tab.innerHTML = '<span class="sm:hidden group-data-[icons]/tabs:inline" aria-hidden="true">' +
+        setHTML(tab, '<span class="sm:hidden group-data-[icons]/tabs:inline" aria-hidden="true">' +
                         PREFS.icons[icon] + '</span>' +
-                        '<span class="max-sm:sr-only group-data-[icons]/tabs:sr-only">' + spec[1] + '</span>';
+                        '<span class="max-sm:sr-only group-data-[icons]/tabs:sr-only">' + spec[1] + '</span>');
       } else tab.textContent = spec[1];
       if (spec[0] === 'focus') {
         // a switch, not a view: on or off, filled while it's on (syncTabs)
