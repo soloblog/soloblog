@@ -24,7 +24,8 @@ def test_a_phone_shows_the_phone_version_and_a_laptop_the_wide_one(owner, browse
     owner.go("/admin/media")
     owner.page.set_input_files("input[name=image]", [str(wide), str(phone_shot)])
     owner.page.wait_for_load_state("networkidle")
-    owner.page.wait_for_selector("span.link")
+    # its own files, not one already in the library from before
+    owner.page.locator("span.link", has_text="journey-phone").first.wait_for()
     names = owner.page.evaluate("() => [...document.querySelectorAll('span.link')].map(s => s.textContent.trim())")
     wide_name = next(n for n in names if n.startswith("journey-wide"))
     phone_name = next(n for n in names if n.startswith("journey-phone"))

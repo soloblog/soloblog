@@ -18,32 +18,39 @@ new MutationObserver(function (changes) {
     }
   });
 }).observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true});
-// Media's details drawer: one shared slide-over, its content loaded per
-// image by htmx (MediaCard, routes/media.py)
+// Media's details (MediaDetailsDrawer): a dialog, its content loaded per
+// file by htmx (MediaCard). On a phone it's a drawer over the page -
+// showModal, so the browser keeps the page out of reach, closes it on Esc
+// and gives the focus back - sliding in and out. Beside the page on a wide
+// screen (data-docked) it opens alongside, with show
 function toggleMediaDetails(open) {
   var panel = document.getElementById('media-details-panel');
-  var backdrop = document.getElementById('media-details-backdrop');
   if (!panel) return;
   panel.toggleAttribute('data-open', !!open);
   if (panel.hasAttribute('data-docked')) { _showDocked(panel); return; }
-  var wasOpen = !panel.hasAttribute('inert');
-  if (!open) panelClosed(panel);
-  panel.classList.toggle('translate-x-full', !open);
-  panel.toggleAttribute('inert', !open);
-  backdrop.classList.toggle('hidden', !open);
-  if (open && !wasOpen) panelOpened(panel);
+  if (open) {
+    if (!panel.open) panel.showModal();
+    requestAnimationFrame(function () { panel.classList.remove('translate-x-full'); });
+    return;
+  }
+  panel.classList.add('translate-x-full');
+  setTimeout(function () { if (panel.classList.contains('translate-x-full') && panel.open) panel.close(); }, 200);
 }
-// Escape closes what's on top: a dialog or menu over the drawer first (as design_preview's)
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && !document.querySelector('dialog[open], :popover-open')) toggleMediaDetails(false);
+document.addEventListener('DOMContentLoaded', function () {
+  var panel = document.getElementById('media-details-panel');
+  if (!panel) return;
+  // Esc: the browser would close it at once; it slides away first
+  panel.addEventListener('cancel', function (e) { e.preventDefault(); toggleMediaDetails(false); });
+  // a click outside it, on the dimmed page, closes it as a drawer does
+  panel.addEventListener('click', function (e) { if (e.target === panel) toggleMediaDetails(false); });
 });
 // Media's details: on a wide screen beside the page's column once a file
 // is picked, as Post settings is (placePostSettings, the same rule) -
-// nothing there until then; a sidebar over the page everywhere else
+// nothing there until then; a drawer over the page everywhere else
 function _showDocked(panel) {
   var open = panel.hasAttribute('data-open');
-  panel.hidden = !open;
-  panel.toggleAttribute('inert', !open);
+  if (open && !panel.open) panel.show();
+  if (!open && panel.open) panel.close();
   // Main makes room for it, as for Post settings (ui.Layout)
   document.documentElement.toggleAttribute('data-settings-docked', open);
   window.dispatchEvent(new Event('resize'));
@@ -71,17 +78,17 @@ function placeMediaDetails() {
       panel.classList.toggle(c, dock);
     });
     ['shadow-xl', 'transition-transform', 'duration-200', 'z-40'].forEach(function (c) { panel.classList.toggle(c, !dock); });
-    document.getElementById('media-details-backdrop').classList.add('hidden');
+    // the other way of being open: a drawer over the page becomes a panel
+    // beside it, or the other way round - closed, then opened as that
+    if (panel.open) panel.close();
     if (dock) {
       panel.classList.remove('translate-x-full');
       _showDocked(panel);
     } else {
-      panel.hidden = false;
       document.documentElement.removeAttribute('data-settings-docked');
-      // a sidebar again: closed, until a file is picked
+      // a drawer again: closed, until a file is picked
       panel.removeAttribute('data-open');
       panel.classList.add('translate-x-full');
-      panel.setAttribute('inert', '');
       window.dispatchEvent(new Event('resize'));
     }
     panel.getBoundingClientRect();
