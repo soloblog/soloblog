@@ -27,6 +27,12 @@ out, are in [DECISIONS.md](DECISIONS.md). An idea of your own starts in
 - **An image's size, chosen in the editor.** Small, Medium or Large for
   an image in a post - three sizes only, no dragging and no numbers, so
   images line up from post to post and still fit a phone.
+- **Trusted Types, enforced.** Browsers already report each place a
+  script writes HTML into a page without going through one checked
+  policy (Site health > Log, under Security policy). Once every such
+  place in Soloblog's scripts, and htmx's, goes through it, the report
+  becomes a rule - closing off a whole kind of attack that slips code
+  into a page.
 - **Looks: a few curated design styles for the site.** A Look is the
   site's shapes and type; a palette stays its colours, so every Look
   works with every palette. To start: **Classic** (today's), **Editorial**
