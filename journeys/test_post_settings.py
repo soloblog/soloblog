@@ -13,7 +13,7 @@ def _field(w, name):
 
 
 def _heading(w, key):
-    return w.page.locator(f"#post-settings-panel [data-panel={key}] > summary").inner_text().strip()
+    return w.page.locator(f"#post-settings-panel [data-panel={key}] > h2").inner_text().strip()
 
 
 def _choose(w, name, words):

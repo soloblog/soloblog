@@ -86,17 +86,17 @@ def test_help_contents_on_a_phone(owner_phone):
     box = w.page.locator("[data-scroll-hint]:has([data-toc])")
     # as it is for a moment while the page is drawn: beside the text, a box
     # that scrolls, fading at its foot - then placed in the page for a phone
-    toc.evaluate("t => { const d = t.closest('details'); if (d) d.open = true; }")
+    toc.evaluate("t => setPanel(t.closest('[data-panel]'), true)")
     box.evaluate("b => { b.closest('[data-side-panel]').setAttribute('data-beside', ''); _scrollHints(); }")
     # beside, it does fade - once the fold has finished opening (it grows)
     box.evaluate("b => new Promise(r => { const t = setInterval(() => { if (b.hasAttribute('data-more')) "
                  "{ clearInterval(t); r(); } }, 50); setTimeout(() => { clearInterval(t); r(); }, 3000); })")
     assert box.evaluate("b => b.hasAttribute('data-more')")
     w.page.evaluate("placeSidePanels()")
-    toc.evaluate("t => { const d = t.closest('details'); if (d) d.open = false; }")
+    toc.evaluate("t => setPanel(t.closest('[data-panel]'), false)")
     w.page.wait_for_timeout(300)
     assert not box.evaluate("b => b.hasAttribute('data-more')")
-    toc.evaluate("t => { const d = t.closest('details'); if (d) d.open = true; }")
+    toc.evaluate("t => setPanel(t.closest('[data-panel]'), true)")
     toc.locator("a[href='#keyboard-shortcuts']").click()
     w.page.wait_for_function(
         "() => { const h = document.getElementById('keyboard-shortcuts').getBoundingClientRect().top;"
