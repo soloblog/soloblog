@@ -164,9 +164,9 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
                 f'<div class="carousel carousel-start w-full gap-2 rounded-box pb-4 px-1" '
                 f'{on_attrs("scroll", "syncSlider", EL)}>{inner}</div>'
                 f'<button type="button" class="btn btn-circle btn-sm absolute left-2 top-1/2 -translate-y-1/2" '
-                f'aria-label="Previous images" {on_attrs("click", "slideGallery", EL, -1)}>{CHEVRON_LEFT}</button>'
+                f'aria-label="{escape(i18n.t("Previous images"))}" {on_attrs("click", "slideGallery", EL, -1)}>{CHEVRON_LEFT}</button>'
                 f'<button type="button" class="btn btn-circle btn-sm absolute right-2 top-1/2 -translate-y-1/2" '
-                f'aria-label="Next images" {on_attrs("click", "slideGallery", EL, 1)}>{CHEVRON_RIGHT}</button>'
+                f'aria-label="{escape(i18n.t("Next images"))}" {on_attrs("click", "slideGallery", EL, 1)}>{CHEVRON_RIGHT}</button>'
                 f'</div>')
     else:  # slider - daisyUI's carousel, one image across, our own arrows and counter
         # each filling the frame, as a cover does - a picture of another
@@ -187,13 +187,17 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
                 f'class="btn btn-sm rounded-full {"btn-soft btn-primary" if i == 0 else "btn-ghost"}" '
                 f'{on_attrs("click", "showSlide", EL, i)}>{escape(re.split(r",| - | — ", c)[0].strip())}</button>'
                 for i, (_, c) in enumerate(items)) + '</div></div>')
-        body = (f'{names}<div class="gallery-slider relative">'
-                f'<div class="carousel w-full rounded-box border border-base-content/10 shadow-xl" '
+        # named as a carousel to a screen reader, its count read out as it
+        # changes - except while it moves by itself, when that would talk
+        # over everything every few seconds
+        body = (f'{names}<div class="gallery-slider relative" role="region" '
+                f'aria-roledescription="{escape(i18n.t("carousel"))}" aria-label="{escape(i18n.t("Images"))}">'
+                f'<div class="carousel w-full overscroll-x-contain rounded-box border border-base-content/10 shadow-xl" '
                 f'{on_attrs("scroll", "syncSlider", EL)}>{slides}</div>'
                 f'<button type="button" class="btn btn-circle btn-sm absolute left-2 top-1/2 -translate-y-1/2" '
-                f'aria-label="Previous image" {on_attrs("click", "slideGallery", EL, -1)}>{CHEVRON_LEFT}</button>'
+                f'aria-label="{escape(i18n.t("Previous image"))}" {on_attrs("click", "slideGallery", EL, -1)}>{CHEVRON_LEFT}</button>'
                 f'<button type="button" class="btn btn-circle btn-sm absolute right-2 top-1/2 -translate-y-1/2" '
-                f'aria-label="Next image" {on_attrs("click", "slideGallery", EL, 1)}>{CHEVRON_RIGHT}</button>'
+                f'aria-label="{escape(i18n.t("Next image"))}" {on_attrs("click", "slideGallery", EL, 1)}>{CHEVRON_RIGHT}</button>'
                 f'</div>'
                 # under it, not over the picture: the slide's caption, the count -
                 # and, when it moves by itself, a button to stop it
@@ -202,7 +206,8 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
                 f'{escape(title(*items[0]))}</p>'
                 + (f'<button type="button" class="btn btn-ghost btn-sm btn-square" data-slider-pause '
                    f'aria-label="{escape(i18n.t("Pause"))}">{PAUSE_SVG}{PLAY_SVG}</button>' if auto else "")
-                + f'<span class="slider-count text-xs tabular-nums text-base-content/60">1 / {count}</span></div>')
+                + '<span class="slider-count text-xs tabular-nums text-base-content/60"'
+                + ('' if auto else ' role="status"') + f'>1 / {count}</span></div>')
         if auto:
-            body = body.replace('<div class="gallery-slider relative">', '<div class="gallery-slider relative" data-autoplay>', 1)
+            body = body.replace('<div class="gallery-slider relative"', '<div class="gallery-slider relative" data-autoplay', 1)
     return f'<div class="gallery gallery-{style} not-prose my-6" data-gallery="{gallery_id}">{body}</div>'
