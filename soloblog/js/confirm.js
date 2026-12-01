@@ -23,8 +23,22 @@ function _fieldName(field) {
   var legend = field.closest('fieldset') && field.closest('fieldset').querySelector('legend');
   return field.getAttribute('aria-label') || (legend && legend.textContent.trim()) || '';
 }
+// a field left wrong is marked so for a screen reader too, in step with
+// what the eye sees (:user-invalid) - and unmarked once it's put right
+function _markInvalid(field) {
+  var wrong;
+  try { wrong = field.matches(':user-invalid'); } catch (err) { wrong = !field.validity.valid; }
+  if (wrong) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid');
+}
+['input', 'change', 'focusout'].forEach(function (type) {
+  document.addEventListener(type, function (e) {
+    var f = e.target;
+    if (f && f.willValidate && (f.hasAttribute('aria-invalid') || type !== 'input')) _markInvalid(f);
+  }, true);
+});
 document.addEventListener('invalid', function (e) {
   var field = e.target, form = field.form;
+  field.setAttribute('aria-invalid', 'true');
   if (!form) return;
   // in Post settings while it's closed: open it, so the field can be shown
   if (field.closest('#post-settings-panel[inert]') && typeof togglePostSettings === 'function') togglePostSettings(true);

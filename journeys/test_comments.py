@@ -33,3 +33,19 @@ def test_comment_confirm_approve_and_read(owner, browser, site):
     reader.go(post)
     assert "Lovely post, thank you." in reader.page.content() and "Ann" in reader.page.content()
     reader.close()
+
+
+def test_a_field_left_wrong_says_so(owner, browser, site):
+    """An email typed wrong and left: the field is marked wrong for the eye
+    and a screen reader alike, and unmarked once it's put right."""
+    post = publish(owner, "Tell me", "Comments welcome.")
+    reader = Window(browser, site["base"])
+    reader.go(post)
+    email = reader.page.locator("input[name=email]")
+    email.fill("not an email")
+    reader.page.locator("textarea[name=body]").focus()
+    assert email.get_attribute("aria-invalid") == "true"
+    assert email.evaluate("el => el.matches(':user-invalid') && el.classList.contains('validator')")
+    email.fill("ann@example.com")
+    assert email.get_attribute("aria-invalid") is None
+    reader.close()

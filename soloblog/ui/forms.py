@@ -165,6 +165,13 @@ def FormField(label, *content, help=None, cls="", custom=None):
         fields[0].attrs["aria-labelledby"] = f"{key}-l"
         if help:
             fields[0].attrs.setdefault("aria-describedby", f"{key}-h")
+    # a field with a rule (required, an email, a pattern) shows it's wrong
+    # once it's been left that way - daisyUI's validator, on :user-invalid -
+    # and says so to a screen reader (aria-invalid, confirm.js)
+    for f in fields:
+        rule = {"required", "pattern", "minlength"} & set(f.attrs) or f.attrs.get("type") in ("email", "url")
+        if rule and "validator" not in (f.attrs.get("class") or ""):
+            f.attrs["class"] = f"{f.attrs.get('class') or ''} validator".strip()
     return Fieldset(
         # the label whole; Reset to the right - on the next line only if there's no room
         Legend(Span(Span(label, id=f"{key}-l", cls="shrink-0"), ResetButton(custom),
