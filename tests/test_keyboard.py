@@ -24,10 +24,12 @@ def test_the_insert_list_is_a_listbox_the_text_points_at(admin):
 def test_slide_over_panels_take_and_return_the_keyboard():
     actions = read_js("actions.js")
     assert "function panelOpened" in actions and "function panelClosed" in actions
-    for name in ("pin_location.js", "editor_help.js", "page_helpers.js"):
+    for name in ("pin_location.js", "page_helpers.js"):
         js = read_js(name)
         assert "panelOpened" in js or "_panelFrom" in js, name
         assert "panelClosed" in js, name
+    # the editor's Help is a dialog: the browser takes the keyboard in and back
+    assert "panel.showModal()" in read_js("editor_help.js")
 
 
 def test_a_busy_button_gives_the_keyboard_back():
