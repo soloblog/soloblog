@@ -3,7 +3,20 @@
 // buttons. The hidden order field is updated and told, so the
 // unsaved-changes warning notices; Discard puts the rows back.
 (function () {
-  var dragged = null;
+  var dragged = null, from = null;
+  // where a row went, said to a screen reader: one polite line for the page
+  function announce(li) {
+    var out = document.getElementById('sort-status');
+    if (!out) {
+      out = document.createElement('span');
+      out.id = 'sort-status';
+      out.className = 'sr-only';
+      out.setAttribute('role', 'status');
+      document.body.appendChild(out);
+    }
+    var rows = li.parentElement.children;
+    out.textContent = 'Moved to ' + ([].indexOf.call(rows, li) + 1) + ' of ' + rows.length;
+  }
   function save(list) {
     var field = list.parentElement.querySelector('[data-sort-order]');
     field.value = [].map.call(list.children, function (li) { return li.dataset.key; }).join(',');
@@ -15,14 +28,20 @@
   });
   document.addEventListener('dragstart', function (e) {
     var li = e.target.closest && e.target.closest('[data-sortable] > li');
-    if (li && li.draggable) { dragged = li; e.dataTransfer.effectAllowed = 'move'; }
+    if (li && li.draggable) {
+      dragged = li;
+      from = li.nextSibling;
+      e.dataTransfer.effectAllowed = 'move';
+    }
   });
   document.addEventListener('dragover', function (e) {
     if (!dragged) return;
-    var li = e.target.closest && e.target.closest('[data-sortable] > li');
-    if (!li || li.parentElement !== dragged.parentElement) return;
+    // anywhere on its own list, a gap between rows too, is a place to drop
+    var list = e.target.closest && e.target.closest('[data-sortable]');
+    if (list !== dragged.parentElement) return;
     e.preventDefault();
-    if (li === dragged) return;
+    var li = e.target.closest('[data-sortable] > li');
+    if (!li || li === dragged) return;
     var r = li.getBoundingClientRect();
     li.parentElement.insertBefore(dragged, e.clientY - r.top < r.height / 2 ? li : li.nextSibling);
   });
@@ -51,13 +70,21 @@
     if (!held) return;
     held.classList.remove('opacity-60');
     save(held.parentElement);
+    announce(held);
     held = null;
   }
   document.addEventListener('pointerup', letGo);
   document.addEventListener('pointercancel', letGo);
-  document.addEventListener('dragend', function () {
+  // dropped on the list, the row stays where it was moved to; Esc, or
+  // letting go anywhere else, puts it back
+  document.addEventListener('drop', function (e) {
+    if (dragged && e.target.closest && e.target.closest('[data-sortable]') === dragged.parentElement) e.preventDefault();
+  });
+  document.addEventListener('dragend', function (e) {
     if (!dragged) return;
     dragged.draggable = false;
+    if (e.dataTransfer && e.dataTransfer.dropEffect === 'none') dragged.parentElement.insertBefore(dragged, from);
+    else announce(dragged);
     save(dragged.parentElement);
     dragged = null;
   });
@@ -68,6 +95,7 @@
     if (btn.dataset.sortMove === 'up' && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
     if (btn.dataset.sortMove === 'down' && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
     save(list);
+    announce(li);
     btn.focus();
   });
   document.addEventListener('reset', function (e) {

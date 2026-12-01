@@ -163,6 +163,8 @@ versions may include breaking changes; they'll always be listed here.
 - The editor's save dot shows saved, not saved and errors by its shape
   too, not only its colour
 - Browsers can fill in a commenter's name and email
+- Reordering a list, Esc puts a dragged row back, and a screen reader
+  hears where a moved row went
 
 ### Security
 
