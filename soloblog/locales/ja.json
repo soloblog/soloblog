@@ -126,7 +126,7 @@
  "{n} post": "{n} 件の記事",
  "{n} posts": "{n} 件の記事",
  "Nothing published yet.": "まだ公開された記事はありません。",
- "Email (for confirmation, never shown publicly)": "メール（確認用。公開されません）",
+ "Your email confirms the comment and is never shown.": "メールアドレスはコメントの確認に使われ、公開されません。",
  "Post": "送信",
  "Discard": "破棄",
  "Post comment": "コメントを送信",

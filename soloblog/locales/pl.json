@@ -131,7 +131,7 @@
  "{n} posts": "{n} wpisów",
  "{n} posts|few": "{n} wpisy",
  "Nothing published yet.": "Jeszcze nic nie opublikowano.",
- "Email (for confirmation, never shown publicly)": "E-mail (do potwierdzenia, nigdy nie jest pokazywany)",
+ "Your email confirms the comment and is never shown.": "Twój e-mail potwierdza komentarz i nigdy nie jest pokazywany.",
  "Post": "Wyślij",
  "Discard": "Odrzuć",
  "Post comment": "Dodaj komentarz",

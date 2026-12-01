@@ -131,7 +131,7 @@
  "{n} posts": "{n} дописів",
  "{n} posts|few": "{n} дописи",
  "Nothing published yet.": "Поки нічого не опубліковано.",
- "Email (for confirmation, never shown publicly)": "Пошта (для підтвердження, не показується)",
+ "Your email confirms the comment and is never shown.": "Ваша пошта підтверджує коментар і ніде не показується.",
  "Post": "Надіслати",
  "Discard": "Скасувати",
  "Post comment": "Надіслати коментар",

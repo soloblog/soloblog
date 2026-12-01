@@ -167,6 +167,8 @@ versions may include breaking changes; they'll always be listed here.
   hears where a moved row went
 - On a phone, a confirm box's three buttons stack in the order they're
   read, Save last
+- The comment form's Name and Email have labels that stay while you
+  type, and the email's reason stays under it
 
 ### Security
 

@@ -126,7 +126,7 @@
  "{n} post": "{n} indlæg",
  "{n} posts": "{n} indlæg",
  "Nothing published yet.": "Intet udgivet endnu.",
- "Email (for confirmation, never shown publicly)": "Mail (til bekræftelse, vises aldrig)",
+ "Your email confirms the comment and is never shown.": "Din mail bekræfter kommentaren og vises aldrig.",
  "Post": "Send",
  "Discard": "Kassér",
  "Post comment": "Send kommentar",

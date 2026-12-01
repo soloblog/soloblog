@@ -131,7 +131,7 @@
  "{n} posts": "{n} записей",
  "{n} posts|few": "{n} записи",
  "Nothing published yet.": "Пока ничего не опубликовано.",
- "Email (for confirmation, never shown publicly)": "Почта (для подтверждения, не показывается)",
+ "Your email confirms the comment and is never shown.": "Ваша почта подтверждает комментарий и нигде не показывается.",
  "Post": "Отправить",
  "Discard": "Отменить",
  "Post comment": "Отправить комментарий",

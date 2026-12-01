@@ -126,7 +126,7 @@
  "{n} post": "{n} 篇文章",
  "{n} posts": "{n} 篇文章",
  "Nothing published yet.": "还没有发布内容。",
- "Email (for confirmation, never shown publicly)": "邮箱（仅用于确认，不会公开）",
+ "Your email confirms the comment and is never shown.": "你的邮箱用于确认评论，不会公开。",
  "Post": "发布",
  "Discard": "放弃",
  "Post comment": "发表评论",
