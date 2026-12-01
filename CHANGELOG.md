@@ -196,6 +196,8 @@ versions may include breaking changes; they'll always be listed here.
   the button that folds it inside, and find in page opens a folded one
 - The editor's Help opens over the page as a dialog: Esc closes it, and
   the keyboard goes back to what opened it
+- A wrong password or two-factor code is marked on its field, and a
+  screen reader reads the error with it
 
 ### Security
 
