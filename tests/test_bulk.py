@@ -415,7 +415,8 @@ def test_accessibility_fixes_stay(admin, client):
     editor = admin.get("/admin/new").text
     # a closed slide-over is a closed dialog - not drawn, so out of reach
     tag = next(t for t in editor.split("<") if 'id="post-settings-panel"' in t)
-    assert tag.startswith("dialog") and " open" not in tag.split(">")[0]
+    attrs = re.sub(r'class="[^"]*"', "", tag.split(">")[0])
+    assert tag.startswith("dialog") and not re.search(r"\sopen(\s|=|$)", attrs)
     page = admin.get("/admin/posts").text
     assert 'data-toggles="admin-drawer"' in page and 'aria-hidden="true" tabindex="-1"' in page
 
