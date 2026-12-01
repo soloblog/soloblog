@@ -66,8 +66,8 @@ docs/DEVELOPMENT.md > Local setup.
    pass. Add a test for new behaviour and for every bug fixed. For a
    change to anything people do, also `python -m pytest -q journeys` -
    and a journey for a path that hasn't one yet. CI runs them all, but
-   only on a version tag, a pull request or by hand - so they run here
-   before every commit.
+   only on a version tag, a contributor's pull request or by hand - so
+   they run here before every commit.
 2. **Look at it:** anything visible gets checked in a browser - light and
    dark theme, a phone (375px and 320px) and a wide screen. Then run
    `python tools/phone_check.py`: every page on a phone, checked for
