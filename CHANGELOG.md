@@ -160,6 +160,8 @@ versions may include breaking changes; they'll always be listed here.
   camera notch and the home bar
 - A dark site no longer flashes white while a page loads, nor a light
   site dark
+- The editor's save dot shows saved, not saved and errors by its shape
+  too, not only its colour
 
 ## [1.0.0-beta] - 2026-11-17
 

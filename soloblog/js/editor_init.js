@@ -1084,13 +1084,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var dot = bar.querySelector('[data-save-dot]'), slot = bar.querySelector('[data-save-slot]');
     var syncDot = function () {
       var s = document.getElementById('save-status'), text = s ? s.textContent.trim() : '', kind = '';
-      // whole class names - Tailwind only builds what it can read
-      if (s && s.classList.contains('text-error')) kind = 'status-error';
-      else if (s && s.classList.contains('text-warning')) kind = 'status-warning';
+      // whole class names - Tailwind only builds what it can read. Each
+      // state has its own shape too, not only its colour: saved a dot,
+      // not saved a ring, a warning a square, an error a diamond
+      var ring = 'bg-transparent! bg-none! ring-1 ring-base-content/60';
+      if (s && s.classList.contains('text-error')) kind = 'status-error rounded-none! rotate-45';
+      else if (s && s.classList.contains('text-warning')) kind = 'status-warning rounded-none!';
       else if (s && s.classList.contains('text-success')) kind = 'status-success';
+      else kind = ring;
       if (!text) {
         text = form.dataset.draftKey === 'new' ? 'Not saved yet' : 'Saved';
-        kind = form.dataset.draftKey === 'new' ? '' : 'status-success';
+        kind = form.dataset.draftKey === 'new' ? ring : 'status-success';
       }
       dot.className = 'status status-md ' + kind;
       dot.parentNode.dataset.tip = text;

@@ -66,3 +66,17 @@ def test_a_mistake_shows_beside_the_button_it_stopped(owner):
 
 def test_a_mistake_beside_its_button_on_a_phone(owner_phone):
     _wrong_password_for_a_recovery_key(owner_phone)
+
+
+def test_the_save_dot_has_a_shape_for_each_state(owner):
+    """Not saved yet a ring, saved a filled dot - told apart by more than
+    their colour."""
+    from conftest import save, write
+    w = owner
+    w.go("/admin/new")
+    dot = w.page.locator("[data-save-dot]")
+    assert "ring-1" in dot.get_attribute("class") and "status-success" not in dot.get_attribute("class")
+    write(w, "A dot of its own", "Words.")
+    save(w)
+    cls = dot.get_attribute("class")
+    assert "status-success" in cls and "ring-1" not in cls
