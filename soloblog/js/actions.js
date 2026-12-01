@@ -25,12 +25,15 @@
 // Every piece of HTML a script writes into the page goes through setHTML:
 // our own icons and the server's own HTML, never anything typed. Where the
 // browser has Trusted Types, it goes through one named policy, so the
-// browser's reports (Site health > Log) show only what doesn't - the step
-// before the policy can be enforced (docs/ROADMAP.md)
+// browser enforces it on the admin's own pages (trusted_types.js) and on
+// the rest reports what doesn't to Site health > Log
 var _htmlPolicy = null;
 try {
   if (window.trustedTypes && trustedTypes.createPolicy) {
-    _htmlPolicy = trustedTypes.createPolicy('soloblog', { createHTML: function (html) { return html; } });
+    // on the admin's pages trusted_types.js has made it already, and a
+    // second one of the same name isn't allowed there
+    _htmlPolicy = window.soloblogHTML ||
+      trustedTypes.createPolicy('soloblog', { createHTML: function (html) { return html; } });
   }
 } catch (e) {}
 function setHTML(el, html) {
