@@ -114,7 +114,12 @@ def test_subscribe_confirm_and_get_the_next_post(owner, browser, site):
         before = len(outbox(site))
         reader.page.get_by_role("button", name="Subscribe").first.click()
         reader.page.wait_for_load_state("networkidle")
-        confirm = [m for m in outbox(site)[before:] if m[0] == "subscriber@example.com"]
+        # sent in the background - it can land a moment after the page
+        for _ in range(20):
+            confirm = [m for m in outbox(site)[before:] if m[0] == "subscriber@example.com"]
+            if confirm:
+                break
+            reader.page.wait_for_timeout(250)
         assert confirm, "no confirmation email"
         reader.go(link_in(confirm[-1], site["base"]))
         # a new post goes to them, once
