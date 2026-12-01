@@ -129,6 +129,19 @@ PICTURE_VERSIONS_JS = js.read("picture_versions.js")
 DESIGN_OPEN_EARLY_JS = js.read("design_open_early.js")
 DEMO_NOTE_EARLY_JS = js.read("demo_note_early.js")
 TRUSTED_TYPES_JS = js.read("trusted_types.js")
+# what may be fetched ahead: the site's pages, posts, tags and series by
+# name - never what signs in or out, a member's account, files, feeds or
+# a link in an email (confirm, unsubscribe), which can change something
+SPECULATION_RULES = json.dumps({"prefetch": [{
+    "source": "document",
+    "where": {"and": [
+        {"href_matches": ["/", "/:page", "/post/:slug", "/:lang/post/:slug", "/tag/:tag", "/series/:slug"]},
+        {"not": {"href_matches": ["/admin", "/login", "/logout", "/setup", "/signin", "/account", "/forgot-password",
+                                  "/reset-password", "/rss", "/search", "/webmention", "/healthz", "/*.*"]}},
+        {"not": {"selector_matches": "[rel~=nofollow], [download], [target=_blank], [data-no-prefetch]"}},
+    ]},
+    "eagerness": "moderate",
+}]})
 
 
 def analytics_tags(provider: str, site_id: str):
@@ -274,6 +287,9 @@ def apply_site_config(req, session):
         # Mastodon's "More from ..." byline on link previews of your posts
         req.hdrs.append(Meta(name="fediverse:creator", content=mastodon))
     if public:
+        # a page the reader is about to open is fetched as the pointer
+        # rests on its link (or a finger goes down on it), so it opens at once
+        req.hdrs.append(Script(NotStr(SPECULATION_RULES), type="speculationrules", nonce=csp.NONCE))
         if s["google_site_verification"]:
             req.hdrs.append(Meta(name="google-site-verification", content=s["google_site_verification"]))
         if s["bing_site_verification"]:

@@ -771,3 +771,46 @@ def test_trusted_types_are_enforced_on_the_admins_own_pages(client, admin):
             assert "createPolicy('default'" not in page.text
         else:
             assert "trusted-types soloblog default" in policy
+
+
+def test_a_post_fetched_ahead_counts_only_once_shown(client, admin):
+    """The browser fetching a post in case it's opened next isn't a read:
+    the page counts itself once it's shown, with where its reader came
+    from - and never for the admin, a draft, or a flood."""
+    from conftest import save_post
+    from soloblog import posts
+    slug = save_post(admin, title="Ahead", body="Words.", published="1")
+
+    def reads():
+        return posts.get_post(slug)["views"]
+    start = reads()
+    page = client.get(f"/post/{slug}", headers={"sec-purpose": "prefetch;prerender"})
+    assert reads() == start and f'data-count-read="{slug}"' in page.text
+    assert client.post(f"/post/{slug}/read", data={"ref": "https://news.example/", "query": ""}).status_code == 204
+    assert reads() == start + 1
+    # a plain visit counts as it always did, and says nothing about later
+    assert "data-count-read" not in client.get(f"/post/{slug}").text and reads() == start + 2
+    # the admin's own, and a draft's, never count
+    admin.post(f"/post/{slug}/read")
+    draft = save_post(admin, title="Not yet", body="Words.", published="0")
+    client.post(f"/post/{draft}/read")
+    assert reads() == start + 2 and posts.get_post(draft)["views"] == 0
+    # nobody reads sixty posts an hour
+    for _ in range(70):
+        client.post(f"/post/{slug}/read")
+    assert reads() <= start + 2 + 60
+
+
+def test_public_pages_fetch_the_sites_own_pages_ahead(client, admin):
+    """A public page asks the browser to fetch a page ahead as the pointer
+    rests on its link - only the site's pages; the admin's never does."""
+    import json
+    import re
+    page = client.get("/").text
+    rules = re.search(r'<script type="speculationrules" nonce="[^"]+">(.+?)</script>', page, re.S)
+    rule = json.loads(rules.group(1))["prefetch"][0]
+    assert rule["eagerness"] == "moderate"
+    allowed, refused = rule["where"]["and"][0]["href_matches"], rule["where"]["and"][1]["not"]["href_matches"]
+    assert "/post/:slug" in allowed and "/logout" in refused and "/*.*" in refused
+    assert not any(a.startswith(("/admin", "/newsletter/", "/comment/", "/account")) for a in allowed)
+    assert "speculationrules" not in admin.get("/admin/posts").text

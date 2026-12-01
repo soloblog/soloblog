@@ -33,6 +33,9 @@ versions may include breaking changes; they'll always be listed here.
   an embed or a script from a site it doesn't trust - and on which page
 - With a passkey set up, the login page offers it in the password field's
   own list, so a tap logs you in
+- A page opens at once from a link on your site: the browser loads it as
+  the reader points at the link, and a post's view counts only if they
+  open it
 
 ### Changed
 
