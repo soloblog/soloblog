@@ -212,3 +212,28 @@ def test_a_reader_folds_a_section_by_its_heading(owner, browser, site):
         assert toggle.get_attribute("aria-expanded") == "true" and body.is_visible()
     finally:
         reader.close()
+
+
+def _reads(w, title):
+    """How many reads the owner's posts list gives a post."""
+    w.go(f"/admin/posts?q={title}")
+    return int(re.search(r"(\d+) views", w.page.locator("main").inner_text()).group(1))
+
+
+def test_a_post_opens_at_once_and_counts_one_read(owner, browser, site):
+    """A reader rests the pointer on a post's link: the browser fetches it
+    ahead, which isn't a read. Opening it is - one, not two."""
+    publish(owner, "Fetched ahead", "Words to read.")
+    before = _reads(owner, "Fetched ahead")
+    reader = Window(browser, site["base"])
+    reader.go("/search?q=fetched")
+    link = reader.page.locator("main a", has_text="Fetched ahead").first
+    with reader.page.expect_request(lambda r: "/post/fetched-ahead" in r.url, timeout=5000):
+        link.hover()
+    reader.page.wait_for_timeout(500)
+    assert _reads(owner, "Fetched ahead") == before
+    link.click()
+    reader.page.wait_for_load_state("networkidle")
+    reader.page.wait_for_timeout(500)
+    assert _reads(owner, "Fetched ahead") == before + 1
+    reader.close()

@@ -363,7 +363,9 @@ See how many people read your posts, and how they found them.
 
 Stats shows your views, your top posts, and **Top sources** - the sites
 and apps that sent readers to you. Nothing is kept about the readers
-themselves, and your own visits aren't counted.
+themselves, and your own visits aren't counted. A reader's browser may
+load a post as they point at its link, so it opens at once; the view
+counts only if they open it.
 
 **Worried about broken links in your posts?** Select **Check links** in
 **Stats**. It lists any links that no longer work.

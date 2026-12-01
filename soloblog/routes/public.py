@@ -983,13 +983,23 @@ def _instead_of_the_post(req, session, hdrs, row, slug, preview, lang, s, logged
     return None
 
 
-def _count_visit(req, slug):
-    """One more read of a post, and where its reader came from."""
+def _count_visit(req, slug, referer=None, query=None):
+    """One more read of a post, and where its reader came from - the
+    request's own referrer and query, or the ones the page sent once it
+    was shown (count_read)."""
     posts.increment_views(slug)
     from soloblog import sources
     from urllib.parse import urlsplit
     own_host = urlsplit(config.BASE_URL).hostname or req.headers.get("host", "").split(":")[0]
-    sources.count(sources.name(req.headers.get("referer", ""), req.url.query, own_host), posts._today())
+    referer = req.headers.get("referer", "") if referer is None else referer
+    query = req.url.query if query is None else query
+    sources.count(sources.name(referer, query, own_host), posts._today())
+
+
+def _fetched_ahead(req) -> bool:
+    """The browser fetching the page in case it's opened next (as the
+    pointer rests on a link, or from the address bar) - not a read yet."""
+    return "prefetch" in (req.headers.get("sec-purpose") or req.headers.get("purpose") or "").lower()
 
 
 def _in_language(req, hdrs, row, slug, lang, can_read, html_body, toc_html):
@@ -1272,8 +1282,13 @@ def view_post(req, session, hdrs, slug: str, preview: str = "", lang: str = ""):
     if instead is not None:
         return instead
     is_live = posts.is_live(row)
+    # never the admin's own visits; a page fetched ahead counts once it's
+    # shown (reading.js, count_read)
     if is_live and not logged_in:
-        _count_visit(req, slug)  # don't count the admin's own visits
+        if _fetched_ahead(req):
+            req.htmlkw["data-count-read"] = slug
+        else:
+            _count_visit(req, slug)
 
     # a page's address is /about - /post/about sends people there
     own = posts.url_for(row)
@@ -1484,6 +1499,17 @@ def unlock(req, session, slug: str, password: str = ""):
         return RedirectResponse(f"{own}?wrong=1", status_code=303)
     session["unlocked"] = (session.get("unlocked", []) + [slug])[-20:]
     return RedirectResponse(own, status_code=303)
+
+
+@ar.post("/post/{slug}/read")
+def count_read(req, session, slug: str, ref: str = "", query: str = ""):
+    """A post the browser fetched ahead, now shown: one read. Nothing for
+    the admin, a post that isn't live, or more than a reader could read."""
+    row = posts.get_post(slug)
+    if (row and posts.is_live(row) and not auth.is_logged_in(session)
+            and ratelimit.hit(f"ip:{ratelimit.client_ip(req)}", "read", limit=60, window_minutes=60)):
+        _count_visit(req, slug, ref[:2000], query[:2000])
+    return Response(status_code=204)
 
 
 @ar.post("/post/{slug}/like")

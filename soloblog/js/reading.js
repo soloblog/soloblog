@@ -142,3 +142,19 @@ function loadEmbed(btn) {
 window.addEventListener('pagehide', function () {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 });
+// A post the browser fetched ahead, in case it was opened next, isn't
+// counted as read when it's fetched (view_post): it's counted here, once
+// it's shown - at once for a page fetched ahead, or when a page made
+// ready in the background is switched to - with where its reader came from.
+(function () {
+  var slug = document.documentElement.getAttribute('data-count-read');
+  if (!slug) return;
+  function count() {
+    var data = new FormData();
+    data.append('ref', document.referrer);
+    data.append('query', location.search.slice(1));
+    fetch('/post/' + encodeURIComponent(slug) + '/read', { method: 'POST', body: data, keepalive: true }).catch(function () {});
+  }
+  if (document.prerendering) document.addEventListener('prerenderingchange', count, { once: true });
+  else count();
+})();
