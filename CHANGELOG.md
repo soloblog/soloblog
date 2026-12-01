@@ -76,6 +76,8 @@ versions may include breaking changes; they'll always be listed here.
 - What's set on your host - the site, email, and cloud storage and
   backups - has its own tab, Site health > Environment, each under its
   own heading
+- Site health's tabs run Status, Log, Environment, Info - from what's
+  wrong to asking for help
 
 ### Fixed
 
