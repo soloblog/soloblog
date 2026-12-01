@@ -1962,7 +1962,7 @@ document.addEventListener('DOMContentLoaded', function () {
       show();
     };
     // All, after your own buttons: every section, a tab each
-    var openAll = function (button) {
+    var openAll = function (button, tab) {
       if (!newSheet(button, 'All')) return;
       var tabs = document.createElement('div'), body = document.createElement('div');
       tabs.className = 'tabs tabs-border tabs-sm flex-nowrap overflow-x-auto shrink-0 mb-1 ' + SCROLLS_X;
@@ -1973,9 +1973,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var names = Object.keys(SECTIONS), last = null;
       try { last = localStorage.getItem('editor-sheet-tab'); } catch (e) {}
       var first = names.indexOf(last) !== -1 ? names.indexOf(last) : Math.max(0, names.indexOf('Insert'));
-      // in a section or a gallery, it opens on that block's options
+      // in a section or a gallery, it opens on that block's options -
+      // unless it was asked for a tab (Go to's "Insert a section…")
       here = mde.blockOptions ? mde.blockOptions() : null;
       if (here && here[1].length) { names.unshift(BLOCK); first = 0; }
+      if (tab && names.indexOf(tab) !== -1) first = names.indexOf(tab);
       // a tab's grid slides in from its side as the one before slides out,
       // and a swipe drags the grid with the finger first - as tabbed sheets
       // do in other apps. Asked for less motion: it just changes.
@@ -2129,6 +2131,14 @@ document.addEventListener('DOMContentLoaded', function () {
         mde.openSections(b);
       }, true);
       b.setAttribute('aria-haspopup', 'listbox');
+    };
+    // Go to's "Insert a section…" on a phone: the bar's own grid of
+    // sections, made for a thumb - not Insert's long list with its search
+    mde.openPhoneSections = function (from) {
+      var all = phoneBar.querySelector('[data-id="all"]');
+      if (all) openAll(all, 'Sections');
+      else if (SECTIONS.Sections && from) openSection(from, 'Sections');
+      else mde.openInsert(from, 'Sections');
     };
     if (MODE === 'buttons') {
       divider(phoneBar);
