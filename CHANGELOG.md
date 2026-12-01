@@ -185,6 +185,8 @@ versions may include breaking changes; they'll always be listed here.
   starts on its first item
 - In Windows High Contrast, the chosen menu item, tab or page, a picked
   image and the editor's section lines still show
+- The editor's toolbar is one stop for Tab: the arrow keys go along its
+  buttons
 
 ### Security
 
