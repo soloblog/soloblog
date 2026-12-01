@@ -386,15 +386,18 @@ def test_contents_nest_fold_and_link(admin, client):
     try:
         html = client.get(f"/post/{slug}").text
         toc = html.split("data-toc=")[1].split("</ul></div>")[0]
-        # the ### is in the contents, folded under its ##
-        assert '<details open><summary><a href="#one">One</a></summary><ul><li><a href="#one-a">' in toc
+        # the ### is in the contents, under its ##: the ## a link of its own,
+        # with an arrow beside it that folds the ### away
+        assert re.search(r'<a href="#one"[^>]*>One</a><button type="button" data-toc-fold aria-expanded="true" '
+                         r'aria-controls="toc-one" aria-label="Headings under One"', toc)
+        assert '<ul id="toc-one"><li><a href="#one-a">' in toc
         assert 'data-toc="auto"' in html
         # a copy-link button beside each heading, and smooth scrolling
         assert html.count('data-onclick="copyHeadingLink"') == 4 and 'data-smooth-scroll' in html
         settings.set_many({"toc_fold": "off", "heading_links": "0", "smooth_scroll": "0"})
         html = client.get(f"/post/{slug}").text
         toc = html.split("data-toc=")[1].split("</ul></div>")[0]
-        assert "<details" not in toc and '<a href="#one-a">' in toc
+        assert "data-toc-fold" not in toc and '<a href="#one-a">' in toc
         assert "copyHeadingLink" not in html and "data-smooth-scroll" not in html
     finally:
         settings.set_many({"toc_fold": "auto", "heading_links": "1", "smooth_scroll": "1"})

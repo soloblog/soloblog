@@ -144,6 +144,7 @@
  "Page {page} of {total}": "第 {page} 页，共 {total} 页",
  "Copy link": "复制链接",
  "Contents": "目录",
+ "Headings under {title}": "{title} 下的标题",
  "Breadcrumb": "导航路径",
  "Footer": "页脚",
  "Part {n} of {total} in ": "第 {n} 篇（共 {total} 篇）· ",

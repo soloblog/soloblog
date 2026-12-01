@@ -631,9 +631,9 @@ WRITING_IN_COLUMN = {
 def _toc_without(toc_html, ids):
     """The table of contents without the headings that aren't on the page."""
     for hid in ids:
-        pattern = re.escape(f'<a href="#{hid}">')
-        toc_html = re.sub(rf"<li><details open><summary>{pattern}.*?</details></li>|<li>{pattern}.*?</a></li>", "",
-                          toc_html, flags=re.S)
+        link = rf'<a href="#{re.escape(hid)}"[^>]*>'
+        # a heading with sub-headings is its link and fold arrow, then their list
+        toc_html = re.sub(rf"<li><div[^>]*>{link}.*?</ul></li>|<li>{link}.*?</a></li>", "", toc_html, flags=re.S)
     return toc_html if "<li>" in toc_html else None
 
 

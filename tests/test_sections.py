@@ -660,9 +660,9 @@ def test_a_heading_with_nothing_under_it_leaves_the_table_of_contents_too(admin,
     page = client.get(f"/post/{save_post(admin, title='Toc', body=body)}").text
     assert 'id="parts"' not in page and 'href="#parts"' not in page
     assert 'href="#intro"' in page and 'href="#other"' in page
-    toc = ('<ul><li><a href="#a">A</a></li><li><details open><summary><a href="#b">B</a></summary>'
-           '<ul><li><a href="#c">C</a></li></ul></details></li></ul>')
-    assert pages._toc_without(toc, ["b"]) == '<ul><li><a href="#a">A</a></li></ul>'
+    from soloblog.render import toc_markup
+    toc = toc_markup([(2, "a", "A"), (2, "b", "B"), (3, "c", "C")])
+    assert pages._toc_without(toc, ["b"]) == toc_markup([(2, "a", "A")])
     assert pages._toc_without('<ul><li><a href="#a">A</a></li></ul>', ["a"]) is None
 
 
