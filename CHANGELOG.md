@@ -187,6 +187,7 @@ versions may include breaking changes; they'll always be listed here.
   image and the editor's section lines still show
 - The editor's toolbar is one stop for Tab: the arrow keys go along its
   buttons
+- The header menu underlines the page you're on
 
 ### Security
 
