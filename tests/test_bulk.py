@@ -413,8 +413,9 @@ def test_accessibility_fixes_stay(admin, client):
     assert "<header" in home and "data-site-header" in home.split("<header", 1)[1][:200]
     assert not re.search(r"data-panel-toggle[^>]*>\s*<span>\s*<a\b", home)
     editor = admin.get("/admin/new").text
+    # a closed slide-over is a closed dialog - not drawn, so out of reach
     tag = next(t for t in editor.split("<") if 'id="post-settings-panel"' in t)
-    assert " inert" in tag.split(">")[0]
+    assert tag.startswith("dialog") and " open" not in tag.split(">")[0]
     page = admin.get("/admin/posts").text
     assert 'data-toggles="admin-drawer"' in page and 'aria-hidden="true" tabindex="-1"' in page
 
