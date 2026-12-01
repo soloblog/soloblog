@@ -66,8 +66,9 @@ document.addEventListener('DOMContentLoaded', function () {
     links.forEach(function (a) { a.classList.remove('toc-active'); });
     if (current) byId[current.id].classList.add('toc-active');
     // "Follow the reader": only the section being read shows its ###s
-    document.querySelectorAll('[data-toc="auto"] details').forEach(function (d) {
-      d.open = !!current && d.contains(byId[current.id]);
+    document.querySelectorAll('[data-toc="auto"] [data-toc-fold]').forEach(function (b) {
+      var li = b.closest('li');
+      tocFold(b, !!current && li.contains(byId[current.id]));
     });
   }
   var observer = new IntersectionObserver(function (entries) {

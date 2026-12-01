@@ -144,6 +144,7 @@
  "Page {page} of {total}": "{page} / {total} 페이지",
  "Copy link": "링크 복사",
  "Contents": "목차",
+ "Headings under {title}": "{title}의 하위 제목",
  "Breadcrumb": "탐색 경로",
  "Footer": "푸터",
  "Part {n} of {total} in ": "{total}편 중 {n}편 · ",

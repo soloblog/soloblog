@@ -144,6 +144,7 @@
  "Page {page} of {total}": "Sivu {page}/{total}",
  "Copy link": "Kopioi linkki",
  "Contents": "Sisällys",
+ "Headings under {title}": "Otsikot kohdassa {title}",
  "Breadcrumb": "Murupolku",
  "Footer": "Alatunniste",
  "Part {n} of {total} in ": "Osa {n}/{total} sarjassa ",

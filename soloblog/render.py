@@ -552,23 +552,38 @@ def _render_post(body: str):
     return html, toc_markup(headings) if len(headings) >= 3 else None
 
 
+_TOC_CHEVRON = ('<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-3 w-3 transition-transform" '
+                'fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" '
+                'stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>')
+
+
 def toc_markup(headings) -> str | None:
     """The table of contents' list, from (level, id, text) for each ##
-    and ###: a daisyUI menu where a ## folds its ###s away
-    (TableOfContents, ui, decides whether they can)."""
+    and ###: a daisyUI menu where a ## folds its ###s away by the arrow
+    beside its link (tocFold, PANEL_STATE_JS) - the link itself only goes
+    to the heading. TableOfContents (ui) decides whether they fold."""
+    from html import escape, unescape
     items, i = [], 0
     while i < len(headings):
         level, hid, name = headings[i]
         j = i + 1
         while level == 2 and j < len(headings) and headings[j][0] == 3:
             j += 1
-        link = f'<a href="#{hid}">{name}</a>'
         subs = "".join(f'<li><a href="#{k}">{n}</a></li>' for _, k, n in headings[i + 1:j])
-        items.append(f'<li><details open><summary>{link}</summary><ul>{subs}</ul></details></li>' if subs
-                     else f'<li>{link}</li>')
+        if subs:
+            # the header menu's way: the name and its arrow, each its own target
+            label = escape(i18n.t("Headings under {title}", title=unescape(re.sub(r"<[^>]+>", "", name))), quote=True)
+            items.append(f'<li><div class="flex items-stretch p-0 gap-0">'
+                         f'<a href="#{hid}" class="flex-1 min-w-0 py-1 ps-2.5 pe-1">{name}</a>'
+                         f'<button type="button" data-toc-fold aria-expanded="true" aria-controls="toc-{hid}" '
+                         f'aria-label="{label}" class="flex items-center self-stretch ps-1 pe-2.5 '
+                         f'aria-[expanded=false]:[&>svg]:-rotate-90">{_TOC_CHEVRON}</button></div>'
+                         f'<ul id="toc-{hid}">{subs}</ul></li>')
+        else:
+            items.append(f'<li><a href="#{hid}">{name}</a></li>')
         i = j
     # whitespace-normal - a menu item doesn't wrap, and a long heading ran off the panel
-    return (f'<ul class="menu menu-sm w-full p-0 [&_a]:whitespace-normal [&_summary]:whitespace-normal">'
+    return (f'<ul class="menu menu-sm w-full p-0 [&_a]:whitespace-normal">'
             f'{"".join(items)}</ul>' if items else None)
 
 

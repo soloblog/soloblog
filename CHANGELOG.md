@@ -174,6 +174,8 @@ versions may include breaking changes; they'll always be listed here.
 - Images in the image picker, and the Move, Rename and Add to menu
   buttons on the Pinned tab, are real buttons a keyboard and a screen
   reader know
+- In the contents, a heading's sub-headings fold by an arrow beside its
+  link, so the link only goes to the heading
 
 ### Security
 
