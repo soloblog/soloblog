@@ -162,6 +162,7 @@ versions may include breaking changes; they'll always be listed here.
   site dark
 - The editor's save dot shows saved, not saved and errors by its shape
   too, not only its colour
+- Browsers can fill in a commenter's name and email
 
 ## [1.0.0-beta] - 2026-11-17
 

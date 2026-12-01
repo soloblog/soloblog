@@ -227,3 +227,10 @@ def test_the_page_says_its_colour_scheme_before_the_stylesheet(client):
     finally:
         settings.set_many({k: v or "" for k, v in keep.items()})
     assert client.get("/").text.count('name="color-scheme"') == 1
+
+
+def test_the_comment_form_fills_in_name_and_email(admin, client):
+    slug = save_post(admin, title="Autocomplete comment post")
+    html = client.get(f"/post/{slug}").text
+    assert re.search(r'<input[^>]*name="author_name"[^>]*autocomplete="name"', html)
+    assert re.search(r'<input[^>]*name="email"[^>]*autocomplete="email"', html)

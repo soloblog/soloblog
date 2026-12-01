@@ -765,12 +765,12 @@ def CommenterFields(member):
         return P(i18n.t("Commenting as {name}", name=member["name"]), cls="text-sm text-base-content/60 mb-2 w-full")
     if member:
         return Input(name="author_name", placeholder=i18n.t("Name"), aria_label=i18n.t("Name"), required=True,
-                     maxlength="80", cls="input input-sm w-full mb-2")
+                     autocomplete="name", maxlength="80", cls="input input-sm w-full mb-2")
     return Div(
         Input(name="author_name", placeholder=i18n.t("Name"), aria_label=i18n.t("Name"), required=True,
-              cls="input input-sm w-full remember-name-field"),
+              autocomplete="name", cls="input input-sm w-full remember-name-field"),
         Input(name="email", type="email", placeholder=i18n.t("Email (for confirmation, never shown publicly)"),
-              aria_label=i18n.t("Email"),
+              aria_label=i18n.t("Email"), autocomplete="email",
               required=True, cls="input input-sm w-full"),
         cls="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 w-full"
     )
