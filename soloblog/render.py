@@ -577,7 +577,7 @@ def toc_markup(headings) -> str | None:
                          f'<a href="#{hid}" class="flex-1 min-w-0 py-1 ps-2.5 pe-1">{name}</a>'
                          f'<button type="button" data-toc-fold aria-expanded="true" aria-controls="toc-{hid}" '
                          f'aria-label="{label}" class="flex items-center self-stretch ps-1 pe-2.5 '
-                         f'aria-[expanded=false]:[&>svg]:-rotate-90">{_TOC_CHEVRON}</button></div>'
+                         f'aria-[expanded=false]:[&_svg]:-rotate-90">{_TOC_CHEVRON}</button></div>'
                          f'<ul id="toc-{hid}">{subs}</ul></li>')
         else:
             items.append(f'<li><a href="#{hid}">{name}</a></li>')
