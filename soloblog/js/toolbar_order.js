@@ -24,14 +24,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var li = document.createElement('li');
     li.dataset.key = key;
     li.className = 'flex items-center gap-2 p-2 rounded-box bg-base-100 border border-base-300';
-    li.innerHTML =
+    setHTML(li,
       '<span data-sort-handle aria-hidden="true" data-tip="Drag to reorder" ' +
       'class="tooltip cursor-move opacity-40 select-none text-xs px-2 py-1.5 -my-1 touch-none max-[359px]:hidden">\u22ee\u22ee</span>' +
       '<span class="flex text-base-content/70">' + (icons[key] || '') + '</span>' +
       '<span class="text-sm flex-1 min-w-0"></span>' +
       (key === always ? '<span class="text-xs text-base-content/40">always on</span>' : '') +
       // Move up and down, as SortableList's (ui.SortMoves) - behind ⋯ on a phone
-      container.dataset.moves.replace(/__ID__/g, 'toolbar-order-' + key);
+      container.dataset.moves.replace(/__ID__/g, 'toolbar-order-' + key));
     li.querySelector('.flex-1').textContent = labels[key] || key;
     return li;
   }

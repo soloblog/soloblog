@@ -384,7 +384,7 @@ function setupSlashMenu(mde, slashOn) {
     if (it.icon) {
       var icon = document.createElement('span');
       icon.className = 'slash-icon';
-      icon.innerHTML = it.icon;  // from editor_icons - never anything typed
+      setHTML(icon, it.icon);  // from editor_icons - never anything typed
       a.appendChild(icon);
     }
     var text = document.createElement('span');
@@ -689,7 +689,7 @@ function setupSlashMenu(mde, slashOn) {
     if (it.icon) {
       var icon = document.createElement('span');
       icon.className = 'slash-icon';
-      icon.innerHTML = it.icon;  // from editor_icons
+      setHTML(icon, it.icon);  // from editor_icons
       a.appendChild(icon);
     }
     var kind = document.createElement('span');
@@ -705,7 +705,7 @@ function setupSlashMenu(mde, slashOn) {
     if (it.here !== undefined) {
       var tick = document.createElement('span');
       tick.className = 'slash-icon ms-auto flex-none ' + (it.here ? '' : 'invisible');
-      tick.innerHTML = (window.EDITOR_PREFS.icons || {}).check || '';
+      setHTML(tick, (window.EDITOR_PREFS.icons || {}).check || '');
       tick.setAttribute('aria-hidden', 'true');
       a.appendChild(tick);
     }

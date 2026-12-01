@@ -138,7 +138,7 @@ function _indexSearch(box) {
       });
       html += '</ul>';
     });
-    out.innerHTML = html;
+    setHTML(out, html);
     out.hidden = false;
     body.hidden = true;
   });
@@ -204,13 +204,13 @@ function _recentShow(box) {
   if (document.activeElement !== box || box.value.trim() || !list.length) { _recentHide(box); return; }
   var panel = _recentPanel(box), id = panel.id;
   var row = 'pointer-coarse:min-h-11 cursor-pointer';
-  panel.innerHTML = '<p id="' + id + '-title" class="px-3 pt-2 pb-1 text-xs font-semibold text-base-content/60">Recent searches</p>' +
+  setHTML(panel, '<p id="' + id + '-title" class="px-3 pt-2 pb-1 text-xs font-semibold text-base-content/60">Recent searches</p>' +
     '<ul role="listbox" id="' + id + '-list" aria-labelledby="' + id + '-title" data-scroll-hint ' +
     'class="menu menu-sm w-full max-h-80 overflow-y-auto flex-nowrap p-0 ' + SCROLLS + '">' +
     list.map(function (q, i) {
       return '<li role="option" id="' + id + '-' + i + '" data-recent-query="' + _escape(q) + '"><span class="' + row + '">' + _escape(q) + '</span></li>';
     }).join('') +
-    '<li role="option" id="' + id + '-clear" data-recent-clear class="border-t border-base-300 mt-1 pt-1"><span class="' + row + ' text-base-content/70">Clear recent searches</span></li></ul>';
+    '<li role="option" id="' + id + '-clear" data-recent-clear class="border-t border-base-300 mt-1 pt-1"><span class="' + row + ' text-base-content/70">Clear recent searches</span></li></ul>');
   panel.hidden = false;
   box.setAttribute('aria-expanded', 'true');
   box.removeAttribute('aria-activedescendant');
@@ -343,7 +343,7 @@ function _arrive() {
       var html = _markWords(n.nodeValue, words);
       if (html === _escape(n.nodeValue)) return;
       var span = document.createElement('span');
-      span.innerHTML = html;
+      setHTML(span, html);
       n.replaceWith(span);
     });
   }
