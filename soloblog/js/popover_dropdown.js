@@ -1,7 +1,7 @@
 // Menus are popovers, not daisyUI's :focus-within dropdowns: nested in a
 // glass header, a dropdown's blur never showed, and a popover sits above
 // everything, closing on a click outside or Esc for free. A popover
-// doesn't place itself, so placeMenu (below) puts each by its button.
+// doesn't place itself, so placeMenu (below) anchors each to its button.
 // A Combobox (ui): type to narrow its list, click to choose
 function filterCombo(input) {
   var box = input.closest('[data-combo]'), q = input.value.trim().toLowerCase();
@@ -89,7 +89,23 @@ var _scrolledAt = 0;
     if (type !== 'keydown' || /^(Page|Arrow(Up|Down)$|Home$|End$| $)/.test(e.key)) _scrolledAt = Date.now();
   }, {capture: true, passive: true});
 });
-function placeMenu(el) {
+// Where the browser can anchor one element to another, it keeps the menu
+// with its button itself - through scrolling, flipping above or to the
+// other side when there's no room, the way the page reads - and the
+// script only chooses the side and the height when it opens. Elsewhere,
+// and while a phone's keyboard takes part of the screen (anchoring knows
+// only the whole window), the script places it.
+var _anchoring = !!(window.CSS && CSS.supports('position-area: block-end') && CSS.supports('anchor-name: --a'));
+function _keyboardUp() {
+  var vv = window.visualViewport;
+  return !!vv && vv.height < window.innerHeight - 80;
+}
+function _unanchor(el) {
+  if (!el.hasAttribute('data-anchored')) return;
+  el.removeAttribute('data-anchored');
+  ['positionArea', 'positionAnchor', 'positionTryFallbacks', 'inset', 'margin'].forEach(function (p) { el.style[p] = ''; });
+}
+function placeMenu(el, scrolled) {
   var trigger = document.querySelector('[popovertarget="' + el.id + '"]');
   if (!trigger) return;
   // a header page's arrow opens its list under the page's name, not under itself
@@ -102,6 +118,9 @@ function placeMenu(el) {
     seen = _seen();
     r = anchor.getBoundingClientRect();
   }
+  var anchored = _anchoring && !_keyboardUp();
+  // the browser keeps it there as the page scrolls
+  if (scrolled && anchored && el.hasAttribute('data-anchored')) return;
   el.style.maxHeight = '';
   // a field's list (it opens from a box like a select) is at least as wide
   // as the box, as a browser's own is; a button's menu is as wide as it needs
@@ -119,6 +138,18 @@ function placeMenu(el) {
   var room = above ? roomAbove : roomBelow;
   // a list with a search shrinks its list (Combobox), the search staying in view
   if (height > room) { el.style.maxHeight = Math.max(120, room) + 'px'; el.style.overflowY = 'auto'; height = el.offsetHeight; }
+  if (anchored) {
+    var name = '--menu-' + el.id;
+    anchor.style.anchorName = name;
+    el.style.positionAnchor = name;
+    el.style.inset = 'auto';
+    el.style.margin = '4px 0';
+    el.style.positionArea = (above ? 'block-start ' : 'block-end ') + (atEnd ? 'span-inline-start' : 'span-inline-end');
+    el.style.positionTryFallbacks = 'flip-block, flip-inline, flip-block flip-inline';
+    el.setAttribute('data-anchored', '');
+    return;
+  }
+  _unanchor(el);
   el.style.top = (above ? r.top - 4 - height : r.bottom + 4) + 'px';
   if (atEnd) {
     el.style.right = (window.innerWidth - r.right) + 'px';
@@ -135,13 +166,14 @@ document.addEventListener('toggle', function (e) {
   var menu = e.target.matches && e.target.matches('details') && e.target.closest(':popover-open');
   if (menu && _placedMenu(menu)) placeMenu(menu);
 }, true);
-function _replaceMenus() {
-  document.querySelectorAll(':popover-open').forEach(function (el) { if (_placedMenu(el)) placeMenu(el); });
+function _replaceMenus(e) {
+  var scrolled = !!(e && e.type === 'scroll');
+  document.querySelectorAll(':popover-open').forEach(function (el) { if (_placedMenu(el)) placeMenu(el, scrolled); });
 }
 // the page scrolling, or a panel the button is in (capture: scroll doesn't bubble) - not the menu's own list
 document.addEventListener('scroll', function (e) {
   if (e.target.closest && e.target.closest(':popover-open')) return;
-  _replaceMenus();
+  _replaceMenus(e);
 }, {capture: true, passive: true});
 // a phone's keyboard opening or closing: placed again in what's left, and
 // a field in the menu (a search, the timer's own length) back in view
