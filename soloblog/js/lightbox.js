@@ -166,7 +166,7 @@ function _lbFill(item) {
   img.alt = item.alt;
   // our own markup (render.py/gallery.py build it escaped) - it can
   // carry the photographer's credit link, so it's html, not text
-  document.getElementById('lightbox-caption').innerHTML = item.caption;
+  setHTML(document.getElementById('lightbox-caption'), item.caption);
   var many = _lb.items.length > 1;
   document.getElementById('lightbox-count').textContent = many ? (_lb.index + 1) + ' / ' + _lb.items.length : '';
   document.getElementById('lightbox-nav').classList.toggle('hidden', !many);
