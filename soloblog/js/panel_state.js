@@ -81,3 +81,16 @@ document.addEventListener('click', function (e) {
     requestAnimationFrame(function () { if (!d._fold) d.removeAttribute('data-folding'); });
   };
 });
+
+// the contents' arrow beside a heading (render.toc_markup): folds its
+// sub-headings away and back; the link beside it only goes to the heading
+function tocFold(btn, open) {
+  var list = document.getElementById(btn.getAttribute('aria-controls'));
+  if (!list) return;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  list.hidden = !open;
+}
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest && e.target.closest('[data-toc-fold]');
+  if (btn) tocFold(btn, btn.getAttribute('aria-expanded') !== 'true');
+});

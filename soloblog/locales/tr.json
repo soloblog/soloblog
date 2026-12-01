@@ -144,6 +144,7 @@
  "Page {page} of {total}": "Sayfa {page}/{total}",
  "Copy link": "Bağlantıyı kopyala",
  "Contents": "İçindekiler",
+ "Headings under {title}": "{title} altındaki başlıklar",
  "Breadcrumb": "İçerik yolu",
  "Footer": "Alt bilgi",
  "Part {n} of {total} in ": "Bölüm {n}/{total} · ",

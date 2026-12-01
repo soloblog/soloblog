@@ -144,6 +144,7 @@
  "Page {page} of {total}": "पेज {page} / {total}",
  "Copy link": "लिंक कॉपी करें",
  "Contents": "विषय-सूची",
+ "Headings under {title}": "{title} के अंतर्गत शीर्षक",
  "Breadcrumb": "नेविगेशन पथ",
  "Footer": "फ़ुटर",
  "Part {n} of {total} in ": "भाग {n} / {total} · ",

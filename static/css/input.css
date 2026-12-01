@@ -1221,15 +1221,15 @@ fieldset:disabled :is(.input, .select, .textarea)::placeholder {
 [data-toc-numbers] > ul { counter-reset: toc-h2; }
 [data-toc-numbers] > ul > li { counter-increment: toc-h2; }
 [data-toc-numbers] > ul > li > a::before,
-[data-toc-numbers] > ul > li > details > summary > a::before { content: counter(toc-h2) ". "; }
+[data-toc-numbers] > ul > li > div > a::before { content: counter(toc-h2) ". "; }
 [data-toc-numbers] > ul > li ul { counter-reset: toc-h3; }
 [data-toc-numbers] > ul > li ul > li { counter-increment: toc-h3; }
 [data-toc-numbers] > ul > li ul > li > a::before { content: counter(toc-h2) "." counter(toc-h3) " "; }
 /* the number in a column of its own, so a long entry wraps under its
    text and 9 and 10 start their text in line */
-[data-toc-numbers] summary > a { display: flex; gap: 0.5rem; }
+[data-toc-numbers] > ul > li > div > a { display: flex; gap: 0.5rem; }
 [data-toc-numbers] > ul > li > a::before,
-[data-toc-numbers] > ul > li > details > summary > a::before { min-width: 1.1rem; }
+[data-toc-numbers] > ul > li > div > a::before { min-width: 1.1rem; }
 [data-toc-numbers] > ul > li ul > li > a::before { min-width: 1.6rem; }
 
 /* the table of contents' current section (READING_JS scrollspy) */

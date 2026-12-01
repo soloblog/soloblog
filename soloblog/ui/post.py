@@ -800,7 +800,7 @@ def toc_panel(toc_html, fold="auto"):
     """The contents' folding panel on its own, for TableOfContents and
     SidePanels. Numbered 1, 2, 2.1 when Settings asks (input.css)."""
     if fold == "off":
-        toc_html = re.sub(r"</?(?:details|summary)[^>]*>", "", toc_html)
+        toc_html = re.sub(r"<button[^>]*data-toc-fold.*?</button>", "", toc_html, flags=re.S)
     # data-toc - READING_JS's scrollspy finds its links through this
     return SettingsPanel(i18n.t("Contents"),
                          Div(NotStr(toc_html), data_toc=fold,
