@@ -1749,14 +1749,16 @@ def _move_menu(p, is_first, is_last, prev_top_level, has_children_slugs):
         return None
     # join-item on the button only: on the wrapper too it drew a second
     # border around it. The wrapper is flex so the button lines up with
-    # the row exactly - in plain inline flow it sat half a pixel low.
+    # the row exactly - in plain inline flow it sat half a pixel low. A
+    # button opening a popover, as every menu here is (POPOVER_DROPDOWN_JS)
+    menu_id = "move-" + re.sub(r"[^a-z0-9-]", "-", f"{site or p['pin_location'] or ''}-{p['slug']}".lower())
     return Div(
-        Label(MOVE_SVG, MenuLabel("Move"), tabindex="0", role="button", aria_label="Move", data_tip="Move",
-              cls="btn btn-xs join-item tooltip"),
-        Ul(*items, tabindex="0",
-           cls=f"menu menu-sm dropdown-content w-max {glass_fill(settings.get_all())} rounded-box z-20 mt-2 p-2 shadow "
-               "border-[length:var(--border)] border-base-200"),
-        cls="dropdown flex"
+        Button(MOVE_SVG, MenuLabel("Move"), type="button", popovertarget=menu_id, aria_label="Move", data_tip="Move",
+               cls="btn btn-xs join-item tooltip"),
+        Ul(*items, id=menu_id, popover="auto",
+           cls=f"menu menu-sm dropdown-content dropdown-end w-max {glass_fill(settings.get_all())} rounded-box z-20 p-2 "
+               "shadow border-[length:var(--border)] border-base-200"),
+        cls="flex"
     )
 
 
@@ -1880,21 +1882,21 @@ def SiteRow(key, where, is_first, is_last):
     hidden = where == "header" and key == "home" and bool(s.get("nav_home_hidden"))
     note = posts.menu_note(s, key) if key in posts.site_addable(where) else ""
     ident = key if where == "header" else f"foot-{key}"
-    # the same dropdown as Move: opens under the button, closes when you leave it
+    # the same kind of menu as Move: opens under the button, closes on a click outside or Esc
     rename = Div(
-        Label(EDIT_SVG, MenuLabel("Rename…"), tabindex="0", role="button", aria_label="Rename", data_tip="Rename…",
-              cls="btn btn-xs join-item tooltip"),
-        # the form sits inside the dropdown's box: a `flex` on the box itself beats the
+        Button(EDIT_SVG, MenuLabel("Rename…"), type="button", popovertarget=f"rename-{ident}", aria_label="Rename",
+               data_tip="Rename…", cls="btn btn-xs join-item tooltip"),
+        # the form sits inside the menu's box: a `flex` on the box itself beats the
         # closed state's display:none
         Div(Form(Input(type="hidden", name="site", value=key), Input(type="hidden", name="where", value=where),
                  Input(name="label", value=label, placeholder=default, maxlength=SITE_LABEL_MAX,
                        aria_label=f"What the {menu} calls {default}", cls="input input-sm w-44"),
                  Button("Save", type="submit", cls="btn btn-sm"),
                  action="/admin/nav/rename", method="post", cls="flex gap-2"),
-            tabindex="0",
-            cls=f"dropdown-content top-full {glass_fill(s)} rounded-box z-20 mt-2 p-2 shadow "
+            id=f"rename-{ident}", popover="auto",
+            cls=f"dropdown-content dropdown-end {glass_fill(s)} rounded-box z-20 p-2 shadow "
                 "border-[length:var(--border)] border-base-200"),
-        cls="dropdown dropdown-end flex"
+        cls="flex"
     )
     if where == "header" and key == "home":
         leave = Form(Input(type="hidden", name="hidden", value="" if hidden else "1"),
@@ -1934,16 +1936,16 @@ def AddToMenu(where):
     if not offers:
         return None
     return Div(
-        Label(Span(f"Add to {menu}"), CHEVRON_DOWN_SVG, tabindex="0", role="button", cls="btn btn-sm gap-1"),
+        Button(Span(f"Add to {menu}"), CHEVRON_DOWN_SVG, type="button", popovertarget=f"add-to-{where}",
+               cls="btn btn-sm gap-1"),
         Ul(*[Li(Form(Input(type="hidden", name="site", value=k), Input(type="hidden", name="where", value=where),
                      Button(Span(SITE_ROW_WORDS[k], cls="block"),
                             Span(posts.SITE_PAGES[k][2], cls="block text-xs text-base-content/60"),
                             type="submit", cls="w-full text-left cursor-pointer"),
                      action="/admin/nav/add", method="post")) for k in offers],
-           tabindex="0",
-           cls=f"menu menu-sm dropdown-content w-max {glass_fill(s)} rounded-box z-20 mt-2 p-2 shadow "
+           id=f"add-to-{where}", popover="auto",
+           cls=f"menu menu-sm dropdown-content dropdown-end w-max {glass_fill(s)} rounded-box z-20 p-2 shadow "
                "border-[length:var(--border)] border-base-200"),
-        cls="dropdown dropdown-end"
     )
 
 

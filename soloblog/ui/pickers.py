@@ -19,6 +19,9 @@ from soloblog.ui.base import (
 # of the thumbnails along its edges.
 PICKER_GRID = "grid grid-cols-4 gap-2 max-h-80 overflow-y-auto p-1"
 PICKER_THUMB = "w-full h-20 object-cover rounded-field cursor-pointer hover:ring-2 hover:ring-primary"
+# a picture to pick: the button round it is the thumbnail's frame
+PICKER_PICK = "block w-full p-0 rounded-field cursor-pointer hover:ring-2 hover:ring-primary"
+PICKER_IMG = "w-full h-20 object-cover rounded-field"
 
 
 PICKER_PAGE = 60  # thumbnails in the image picker before "Show more"
@@ -35,9 +38,10 @@ def PickerGrid(tab, items, q="", offset=0, oob=False, unused=(), kind="image", s
     more = len(items) - offset - len(page)
     # not lazy: Firefox (and Zen) never start a lazy image in a dialog, and
     # this is a page of PICKER_PAGE small copies, fetched as the picker opens
-    # role and tabindex: a picture is picked from the keyboard too (MEDIA_PICKER_JS)
-    thumbs = [Div(Img(src=images.thumb(u["url"]), data_url=u["url"], decoding="async", role="button", tabindex="0",
-                      alt=u["filename"], cls=f"media-picker-row {PICKER_THUMB}") if kind == "image" else
+    # a button around each picture: picked by keyboard and named by its alt
+    # text, as any button is
+    thumbs = [Div(Button(Img(src=images.thumb(u["url"]), decoding="async", alt=u["filename"], cls=PICKER_IMG),
+                         type="button", data_url=u["url"], cls=f"media-picker-row {PICKER_PICK}") if kind == "image" else
                   # a sound: its name to pick by - there's nothing to see
                   Button(SPEAKER_SVG, Span(u["filename"], cls="text-xs break-all line-clamp-2"), type="button",
                          data_url=u["url"], cls=f"media-picker-row {PICKER_THUMB} btn h-20 flex-col gap-1 p-2"),
@@ -81,11 +85,12 @@ def StockResults(source, results):
     home = {"pixabay": "https://pixabay.com", "pexels": "https://www.pexels.com",
             "unsplash": "https://unsplash.com/?utm_source=soloblog&utm_medium=referral"}[source]
     return Div(
-        Div(*[Img(src=r["thumb"], data_full=r["full"], data_alt=r["alt"],
-                  alt=r["alt"] or f"{stock.SOURCES[source]} photo", decoding="async",
-                  data_credit=r.get("credit", ""), data_credit_url=r.get("credit_url", ""), data_source=source,
-                  data_download=r.get("download", ""), role="button", tabindex="0",
-                  cls=f"stock-picker-row {PICKER_THUMB}") for r in results], cls=PICKER_GRID),
+        Div(*[Button(Img(src=r["thumb"], alt=r["alt"] or f"{stock.SOURCES[source]} photo", decoding="async",
+                         cls=PICKER_IMG),
+                     type="button", data_full=r["full"], data_alt=r["alt"],
+                     data_credit=r.get("credit", ""), data_credit_url=r.get("credit_url", ""), data_source=source,
+                     data_download=r.get("download", ""),
+                     cls=f"stock-picker-row {PICKER_PICK}") for r in results], cls=PICKER_GRID),
         P("Images from ", A(stock.SOURCES[source], href=home, target="_blank", rel="noopener", cls="link"),
           " - shown from Unsplash's own servers, as its terms require, so they aren't copied to your library."
           if source in stock.HOTLINKED else None,

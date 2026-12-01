@@ -61,7 +61,7 @@ def test_enter_in_a_text_field_waits_for_a_word_being_composed():
     # you type in leaves them alone until then. Lists and pictures have
     # no typing, so they don't need it.
     from soloblog.js import _HERE
-    no_typing = ("listEl.addEventListener", "img.media-picker-row")
+    no_typing = ("listEl.addEventListener",)
     checked = 0
     for name in sorted(p.name for p in _HERE.glob("*.js")):
         js = read_js(name)

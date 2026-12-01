@@ -171,6 +171,9 @@ versions may include breaking changes; they'll always be listed here.
   read, Save last
 - The comment form's Name and Email have labels that stay while you
   type, and the email's reason stays under it
+- Images in the image picker, and the Move, Rename and Add to menu
+  buttons on the Pinned tab, are real buttons a keyboard and a screen
+  reader know
 
 ### Security
 

@@ -120,7 +120,7 @@ def _footer_words(w):
 
 def _add_from(owner, where, word):
     """Add to menu (or footer): open the button's list, choose a page."""
-    owner.page.locator(f"label:has-text('Add to {'menu' if where == 'header' else 'footer'}')").click()
+    owner.page.locator(f"button:has-text('Add to {'menu' if where == 'header' else 'footer'}')").click()
     with owner.page.expect_navigation():
         owner.page.locator(f"form[action='/admin/nav/add']:has(input[value={where}]) button:has-text('{word}')").click()
 
@@ -165,7 +165,7 @@ def test_the_owner_adds_built_in_pages_to_the_menu_and_the_footer(owner, browser
     assert "Wiki is out of the menu" in owner.page.locator("body").inner_text()
     wide.go("/")
     assert "Wiki" not in _row_words(wide) and "All posts" in _row_words(wide)
-    owner.page.locator("label:has-text('Add to menu')").click()
+    owner.page.locator("button:has-text('Add to menu')").click()
     assert owner.page.locator("form[action='/admin/nav/add']:has(input[value=header]) button:has-text('Wiki')").count() == 1
 
     # the footer's own list: Archive once there, and not again in its small print
