@@ -396,4 +396,7 @@ def Nav(settings, logged_in, pinned_tree=(), admin_page=False):
     else:
         outer_cls = f"{fill} border-b-[length:var(--border)] border-base-200"
     # data-site-header - CHROME_OFFSETS_JS (app.py) measures it
-    return Header(inner, data_site_header=True, cls=f"{outer_cls} group/header print:hidden")
+    # the page being read is underlined in the menu (markCurrentNav marks it)
+    current = ("[&_li_a[aria-current=page]]:underline [&_li_a[aria-current=page]]:decoration-2 "
+               "[&_li_a[aria-current=page]]:underline-offset-4")
+    return Header(inner, data_site_header=True, cls=f"{outer_cls} {current} group/header print:hidden")
