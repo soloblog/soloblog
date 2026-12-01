@@ -260,6 +260,10 @@ function _lbZoom(on, x, y) {
   img.style.transform = on ? 'scale(2.5)' : '';
   stage.classList.toggle('cursor-zoom-in', !on);
   stage.classList.toggle('cursor-zoom-out', on);
+  // zoomed in, a finger looks around the picture instead of moving the page
+  stage.classList.toggle('touch-none', on);
+  stage.classList.toggle('touch-pan-y', !on);
+  stage.classList.toggle('touch-pinch-zoom', !on);
 }
 function _lbPan(x, y) {
   var img = document.getElementById('lightbox-img');

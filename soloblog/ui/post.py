@@ -121,9 +121,12 @@ def LightboxDialog(settings):
                 Span(id="lightbox-loading", role="status", aria_label=i18n.t("Loading"),
                      cls="loading loading-spinner loading-md absolute inset-0 m-auto text-base-content/60 hidden"),
                 id="lightbox-stage",
-                # frosted like the rest of the viewer when that's on
+                # frosted like the rest of the viewer when that's on. Two fingers
+                # still zoom the page, as anywhere; a sideways swipe is the
+                # lightbox's own (the next image), and zoomed in, so is every
+                # move (_lbZoom swaps these for touch-none)
                 cls=f"relative overflow-hidden rounded-box {glass_fill(settings, 'bg-base-200')} flex items-center "
-                    "justify-center min-h-48 cursor-zoom-in touch-none"
+                    "justify-center min-h-48 cursor-zoom-in touch-pan-y touch-pinch-zoom"
             ),
             Div(
                 # a line of its own on a phone, not squeezed by the buttons beside it
