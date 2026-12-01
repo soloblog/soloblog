@@ -234,6 +234,8 @@ versions may include breaking changes; they'll always be listed here.
   slides included
 - On a phone, two fingers zoom the page in the lightbox; a swipe still
   moves to the next image
+- A button that's working keeps the keyboard's place, and a screen
+  reader says it's working
 
 ### Security
 

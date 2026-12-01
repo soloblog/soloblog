@@ -30,9 +30,13 @@ def test_slide_over_panels_take_and_return_the_keyboard():
         assert "panel.showModal()" in read_js(name), name
 
 
-def test_a_busy_button_gives_the_keyboard_back():
+def test_a_busy_button_keeps_its_place_and_says_it_is_working():
+    """A working button is aria-disabled, so it keeps the keyboard's focus
+    and its place in the order; a guard refuses a second press, and its
+    spinner tells a screen reader it's working."""
     js = read_js("busy.js")
-    assert "_keyHad" in js and "btn.focus(" in js
+    assert "setAttribute('aria-disabled', 'true')" in js and "btn.disabled" not in js
+    assert "_t('Working')" in js and "closest('[data-busy]')" in js
 
 
 def test_the_code_box_is_where_the_keyboard_starts(client):
