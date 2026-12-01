@@ -688,3 +688,26 @@ def test_the_environment_tab_groups_whats_set_on_the_host(admin):
     assert "SMTP_HOST" not in admin.get("/admin/settings?tab=integrations").text
     backup = admin.get("/admin/settings?tab=backup").text
     assert "S3_BUCKET" not in backup and 'href="/admin/health?tab=env"' in backup
+
+
+def test_results_kept_from_other_code_are_checked_again(monkeypatch):
+    """Results kept before an update that rewords a check run again, rather
+    than showing the old words for a day."""
+    import json
+    from soloblog import health_remote, settings
+    from soloblog.tz import utcnow
+    ran = []
+    monkeypatch.setattr(health_remote, "AUTOMATIC", True)
+    monkeypatch.setattr(health_remote, "_in_background", lambda: ran.append(1))
+    keep = settings.get("health_remote")
+    settings.set_many({"health_remote": "1", "health_remote_results": json.dumps(
+        {"at": utcnow().isoformat(), "results": []})})
+    try:
+        health_remote.stored()
+        assert ran == [1]
+        settings.set_many({"health_remote_results": json.dumps(
+            {"at": utcnow().isoformat(), "code": health_remote._CODE, "results": []})})
+        health_remote.stored()
+        assert ran == [1]
+    finally:
+        settings.set_many({"health_remote": keep or "", "health_remote_results": ""})

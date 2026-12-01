@@ -209,6 +209,8 @@ versions may include breaking changes; they'll always be listed here.
   instead of changing all at once
 - On the setup, restore and reset pages too, an error is marked on the
   field it's about and read with it
+- After an update that rewords Site health's certificate, domain or
+  email checks, the new words show straight away
 
 ### Security
 
