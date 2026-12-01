@@ -190,6 +190,8 @@ versions may include breaking changes; they'll always be listed here.
 - The editor's toolbar is one stop for Tab: the arrow keys go along its
   buttons
 - The header menu underlines the page you're on
+- A folding section's heading is a heading for screen readers too, with
+  the button that folds it inside, and find in page opens a folded one
 
 ### Security
 
