@@ -310,7 +310,7 @@ def _fold(html, heads, level, open_):
                                     # a phone's 44px to tap, as a fold's own title had
                                     f'class="flex w-full items-start justify-between gap-3 text-start cursor-pointer '
                                     f'pointer-coarse:min-h-11 '
-                                    f'aria-[expanded=true]:[&>svg]:rotate-180">'
+                                    f'aria-[expanded=true]:[&_svg]:rotate-180">'
                                     # room at its end for the copy-link button, which sits over the row
                                     f'<span class="min-w-0{" pe-8" if copy else ""}">{m.group(2)}</span>'
                                     f'{_FOLD_CHEVRON}</button>{m.group(3)}'),

@@ -211,6 +211,8 @@ versions may include breaking changes; they'll always be listed here.
   field it's about and read with it
 - After an update that rewords Site health's certificate, domain or
   email checks, the new words show straight away
+- Help's contents list each heading's words only - not part of its
+  fold button
 
 ### Security
 

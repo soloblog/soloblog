@@ -694,3 +694,15 @@ def test_a_page_nests_under_one_of_the_sites_own_pages(admin, client):
         # out of the menus, so the tests after see the menu they expect
         for slug in [s for s in ("under-home", "under-archive") if posts.get_post(s)]:
             posts.delete_post(slug)
+
+
+def test_helps_contents_are_the_headings_words_only(admin):
+    """Help's contents are made from its headings, folding buttons and all:
+    no part of a button's class may show as words."""
+    import re
+    html = admin.get("/admin/help?tab=faq").text
+    toc = html.split("data-toc=", 1)[1].split("</ul></div>", 1)[0]
+    words = [re.sub(r"<[^>]+>", "", a) for a in re.findall(r"<a [^>]*>(.*?)</a>", toc, re.S)]
+    assert words and not any("svg]" in w or "rotate" in w or '">' in w for w in words), words[:5]
+    # nothing a tag-stripper reads as text: no > inside a class
+    assert not re.search(r'class="[^"]*>[^"]*"[^>]*data-(fold|toc)-toggle|data-(fold|toc)-toggle[^>]*class="[^"]*>', html)
