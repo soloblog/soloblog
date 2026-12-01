@@ -458,14 +458,7 @@ DOCKED_FILL = "data-[docked]:bg-base-100! data-[docked]:backdrop-filter-none!"
 DRAWER_BACKDROP = "drawer-backdrop hidden fixed inset-0 z-[39] bg-black/40"
 
 
-def Alert(message, kind="info", id=None):
-    """id: an error about one field, which names it (aria-describedby)."""
+def Alert(message, kind="info"):
     if not message:
         return None
-    return Div(message, id=id, role="alert" if kind == "error" else "status",
-               cls=f"alert alert-{kind} py-2 text-sm {FIELD_GAP}")
-
-
-# a field the server said was wrong: marked so, and its error read with it
-def WRONG(error):
-    return {"aria_invalid": "true", "aria_describedby": "form-error"} if error else {}
+    return Div(message, role="alert" if kind == "error" else "status", cls=f"alert alert-{kind} py-2 text-sm {FIELD_GAP}")

@@ -16,7 +16,7 @@ from soloblog import config
 from soloblog import mail
 from soloblog import notify
 from soloblog.ui import PasswordInput
-from soloblog.ui import (Layout, Alert, WRONG, FormField, FIELD_GAP, IDENTIFIER, CHECK_SVG, LOGIN_SVG, KEY_SVG, COPY_SVG, DOWNLOAD_SVG,
+from soloblog.ui import (Layout, Alert, FormField, FIELD_GAP, IDENTIFIER, CHECK_SVG, LOGIN_SVG, KEY_SVG, COPY_SVG, DOWNLOAD_SVG,
                          RESTORE_SVG)
 
 ar = APIRouter()
@@ -45,7 +45,33 @@ def _page(hdrs, title, path, card):
     if hdrs is not None:
         from soloblog.seo import page_meta
         page_meta(hdrs, title, path=path)
-    return Layout(card, settings=settings.get_all(), pinned_tree=posts.list_pinned_tree())
+    return Layout(_tie_error(card), settings=settings.get_all(), pinned_tree=posts.list_pinned_tree())
+
+
+# the field each sign-in error is about, by words in it
+_ERROR_FIELDS = (("setup token", "token"), ("passphrase", "passphrase"), ("recovery key", "key"),
+                 ("8 characters", "password"), ("match", "confirm"), ("backup", "backup_zip"),
+                 ("your password", "password"), ("Wrong password", "password"), ("code", "code"))
+
+
+def _tie_error(card):
+    """An error on a sign-in page, tied to the field it's about: the field
+    marked wrong (aria-invalid) and the error read with it
+    (aria-describedby), before its own help line."""
+    from soloblog.ui import _descendants
+    tags = list(_descendants([card]))
+    box = next((t for t in tags if t.tag == "div" and t.attrs.get("role") == "alert"), None)
+    if box is None:
+        return card
+    box.attrs["id"] = "form-error"
+    words = " ".join(str(c) for c in box.children if isinstance(c, str))
+    name = next((f for w, f in _ERROR_FIELDS if w.lower() in words.lower()), None)
+    field = next((t for t in tags if t.tag in ("input", "select") and t.attrs.get("name") == name), None)
+    if field is not None:
+        field.attrs["aria-invalid"] = "true"
+        said = (field.attrs.get("aria-describedby") or "").split()
+        field.attrs["aria-describedby"] = " ".join(["form-error"] + [d for d in said if d != "form-error"])
+    return card
 
 
 def _submit(label, icon=CHECK_SVG):
@@ -429,7 +455,7 @@ def login_page(hdrs=None, error: str = "", back: str = ""):
         return RedirectResponse("/setup", status_code=303)
     return _page(hdrs, "Log in", "/login", AuthCard(
         "Log in", None,
-        Alert(error, "error", id="form-error") if error else None,
+        Alert(error, "error") if error else None,
         Alert("Your site is back. Log in with its password.", "success") if back and not error else None,
         Alert(Span("Password: ", Strong(config.DEMO_PASSWORD)), "info")
         if config.DEMO_MODE else None,
@@ -438,8 +464,7 @@ def login_page(hdrs=None, error: str = "", back: str = ""):
             # with a passkey, the field's own list offers it (passkeyAutofill)
             FormField("Password", PasswordInput(name="password", required=True, autofocus=True,
                                                 autocomplete="current-password webauthn" if passkeys.count()
-                                                else "current-password", cls="input input-sm w-full",
-                                                **WRONG(error))),
+                                                else "current-password", cls="input input-sm w-full")),
             KeepSignedIn(),
             _submit("Log in", LOGIN_SVG),
             action="/login", method="post", data_passkey_autofill=True if passkeys.count() else None
@@ -667,11 +692,11 @@ def login_code_page(session, hdrs=None, error: str = ""):
     return _page(hdrs, "Log in", "/login/code", AuthCard(
         "Two-factor code",
         "Enter the 6-digit code from your authenticator app.",
-        Alert(error, "error", id="form-error") if error else None,
+        Alert(error, "error") if error else None,
         Form(
             FormField("Code", Input(type="text", name="code", required=True, autofocus=True,
                                     autocomplete="one-time-code", inputmode="numeric", maxlength="11",
-                                    cls="input input-sm w-full font-mono tracking-widest", **WRONG(error)),
+                                    cls="input input-sm w-full font-mono tracking-widest"),
                       help="Lost your phone? A recovery code works here too."),
             _submit("Verify", LOGIN_SVG),
             action="/login/code", method="post"
