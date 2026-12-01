@@ -647,9 +647,12 @@ def editor_js(session):
 
 
 def EditorScripts():
-    """The editor's settings, then its scripts - after everything they work on."""
+    """The editor's settings, then its scripts - after everything they work on.
+    Deferred like app.js and admin.js, which it builds on, so it runs after
+    them: run as the page was read, a resize then reached for app.js's
+    functions before app.js had run."""
     return (Script(editor_config.prefs_script(settings.get_all()), nonce=csp.NONCE),
-            Script(src=f"/admin/editor.js?v={EDITOR_JS_VERSION}", nonce=csp.NONCE))
+            Script(src=f"/admin/editor.js?v={EDITOR_JS_VERSION}", nonce=csp.NONCE, defer=True))
 
 
 @ar.get("/admin/emoji.json")
