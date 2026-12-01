@@ -3,7 +3,7 @@ Back after following the contents, and the editor showing marks as they
 are until they're closed."""
 import re
 
-from conftest import publish
+from conftest import Window, publish
 
 
 def test_a_post_links_back_to_posts_and_pages(owner):
@@ -173,3 +173,16 @@ def test_a_menu_is_moved_through_with_the_arrow_keys(owner):
     assert focused() == items[-1]
     w.page.keyboard.press("Home")
     assert focused() == items[0]
+
+
+def test_the_header_underlines_the_page_being_read(owner, browser, site):
+    w = Window(browser, site["base"])
+    try:
+        w.go("/")
+        home = w.page.locator("[data-nav-menu] li a[aria-current=page]").first
+        assert home.evaluate("a => getComputedStyle(a).textDecorationLine") == "underline"
+        others = w.page.locator("[data-nav-menu] li a:not([aria-current])")
+        if others.count():
+            assert others.first.evaluate("a => getComputedStyle(a).textDecorationLine") == "none"
+    finally:
+        w.close()
