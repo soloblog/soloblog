@@ -707,7 +707,9 @@ def test_settings_live_where_they_are_used(admin):
         assert 'name="meta_description"' in pages["url"] and 'name="footer_note"' not in pages["name"]
         assert 'name="share_image_url"' in pages["sharing"]
         assert 'name="app_icon_url"' not in pages["url"] and 'name="admin_email"' in pages["email"]
-        assert "S3_BUCKET" in pages["backup"] and "S3_BUCKET" not in pages["integrations"]
+        # what's set on the host lives in Site health > Environment, linked from Backup
+        assert "S3_BUCKET" not in pages["backup"] and "S3_BUCKET" not in pages["integrations"]
+        assert 'href="/admin/health?tab=env"' in pages["backup"]
     finally:
         settings.set_many(before)
 

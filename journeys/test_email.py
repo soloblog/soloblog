@@ -212,9 +212,10 @@ def test_the_environment_list_leads_to_a_setting_saved_here(owner):
     # the owner folds Sending email away once it's done
     owner.page.locator("details[data-panel=email-sending] summary").click()
     owner.page.wait_for_timeout(400)
-    owner.go("/admin/settings?tab=integrations")
-    env = owner.page.locator("details[data-panel=integrations-env]")
-    env.locator("summary").click()
+    # Site health > Environment, under its Email heading
+    owner.go("/admin/health?tab=env")
+    env = owner.page.locator("details[data-panel=health-env-email]")
+    assert env.locator("summary").inner_text().strip().startswith("Email")
     row = env.locator("div.py-2", has=owner.page.get_by_text("SMTP_HOST", exact=True))
     # set in Settings, not on the host: it's set, and says where
     assert row.locator(".badge").inner_text() == "Set"

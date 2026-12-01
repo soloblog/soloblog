@@ -673,3 +673,18 @@ def test_the_certificate_and_the_domain_say_their_date_in_the_same_place(monkeyp
     monkeypatch.setattr(health_remote, "cert_expiry", lambda host: later)
     r = health_remote.cert_check("blog.example")
     assert r["title"].startswith("Your HTTPS certificate is valid until ") and "Until" not in r["why"]
+
+
+def test_the_environment_tab_groups_whats_set_on_the_host(admin):
+    """Site health > Environment: the site's, the email's and cloud
+    storage's settings, each under its own heading - and nowhere else."""
+    html = admin.get("/admin/health?tab=env").text
+    assert 'aria-current="page"' in html.split(">Environment<")[0][-300:]
+    import re
+    heads = re.findall(r'data-panel="health-env-(\w+)"', html)
+    assert heads == ["site", "email", "cloud"]
+    for name in ("SESSION_SECRET", "SMTP_HOST", "S3_BUCKET", "BACKUP_PASSPHRASE"):
+        assert f">{name}<" in html, name
+    assert "SMTP_HOST" not in admin.get("/admin/settings?tab=integrations").text
+    backup = admin.get("/admin/settings?tab=backup").text
+    assert "S3_BUCKET" not in backup and 'href="/admin/health?tab=env"' in backup

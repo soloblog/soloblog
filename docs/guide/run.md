@@ -210,6 +210,7 @@ pay for by how much you keep. Backups are then made for you after you
 change things, and a new server restores itself from the newest one.
 Cloud storage is set up on your host, not in Settings - see
 [Keep files in cloud storage](../DEPLOYMENT.md#keep-files-in-cloud-storage).
+**Site health > Environment** shows which of its settings your host has.
 Locking it with a passphrase? Read
 [the warning first](../DEPLOYMENT.md#lock-the-bucket-with-a-passphrase): without the
 passphrase, nothing in the bucket can be opened.
@@ -374,6 +375,14 @@ on each has the technical information for whoever fixes it.
 it trusts, and a visitor's browser tells it what it kept out. The **Log**
 lists each one under **Security policy** - what it was, the site it came
 from and the page it was on - once a day.
+
+**What's set on your host?** The **Environment** tab lists the settings
+your host holds rather than Soloblog - for the site, its email, and cloud
+storage and backups, each under its own heading - and which of them are
+set. Where a setting in Soloblog is used instead, like the site's URL or
+the email settings, its row says **Set** and links to it.
+[Settings on the host](../DEPLOYMENT.md#settings-on-the-host) says what
+each one does.
 
 **Asking someone for help?** In the **Info** tab, select **Copy for a bug
 report**. It copies what they need to know about your site, without any

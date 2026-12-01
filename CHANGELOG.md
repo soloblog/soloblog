@@ -73,6 +73,9 @@ versions may include breaking changes; they'll always be listed here.
   its images as a dashed box for you, left out for readers
 - What an action did shows right beside its button - Save, Discard,
   Security, your own palette, replies, the contact and comment forms
+- What's set on your host - the site, email, and cloud storage and
+  backups - has its own tab, Site health > Environment, each under its
+  own heading
 
 ### Fixed
 
