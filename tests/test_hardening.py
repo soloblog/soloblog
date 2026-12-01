@@ -675,3 +675,33 @@ def test_admin_pages_cant_be_loaded_by_another_site(admin, client):
     assert admin.get("/admin/posts").headers.get("cross-origin-resource-policy") == "same-origin"
     # newsletters in webmail and other sites' embeds load the public side
     assert "cross-origin-resource-policy" not in client.get("/").headers
+
+
+def test_over_https_the_login_cookie_is_host_only(app):
+    """__Host-blog_session: a browser takes it only from this host, over
+    HTTPS, for the whole site. A browser with the old name is moved over
+    without signing out."""
+    from starlette.testclient import TestClient
+    from conftest import PASSWORD
+    c = TestClient(app, base_url="https://testserver", follow_redirects=False)
+    r = c.post("/login", data={"password": PASSWORD, "keep": "1"})
+    cookie = next(v for k, v in r.headers.multi_items() if k == "set-cookie" and "blog_session=" in v)
+    assert cookie.startswith("__Host-blog_session=") and "secure" in cookie.lower() and "path=/" in cookie.lower()
+    assert "domain=" not in cookie.lower()
+    assert c.get("/admin/posts").status_code == 200
+    # a browser still holding the old cookie: still signed in, moved to the
+    # new name, and the old one goes
+    value = cookie.split(";")[0].split("=", 1)[1]
+    old = TestClient(app, base_url="https://testserver", follow_redirects=False)
+    r = old.get("/admin/posts", headers={"cookie": f"blog_session={value}"})
+    assert r.status_code == 200
+    sets = [v for k, v in r.headers.multi_items() if k == "set-cookie"]
+    assert any(v.startswith("__Host-blog_session=") for v in sets)
+    assert any(v.startswith("blog_session=;") and "Max-Age=0" in v for v in sets)
+    # with both, only the new one counts
+    r = old.get("/admin/posts", headers={"cookie": f"blog_session=junk; __Host-blog_session={value}"})
+    assert r.status_code == 200
+    # plain http keeps the name a browser accepts there
+    plain = TestClient(app, follow_redirects=False)
+    r = plain.post("/login", data={"password": PASSWORD, "keep": "1"})
+    assert any(v.startswith("blog_session=") for k, v in r.headers.multi_items() if k == "set-cookie")

@@ -619,6 +619,9 @@ def https_visit(scope) -> bool:
     return proto.split(b",")[0].strip().lower() == b"https"
 
 
+HOST_PREFIX = b"__Host-"
+
+
 class BrowserOnlySession:
     """The login cookie, as it leaves: Secure on an HTTPS visit
     (https_visit), and without "Keep me signed in" (auth.BROWSER_ONLY) it
@@ -631,17 +634,54 @@ class BrowserOnlySession:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         secure = https_visit(scope)
+        # over HTTPS the cookie is __Host-blog_session: a browser only takes
+        # it from this exact host, over HTTPS, for the whole site - never one
+        # set by a subdomain or a plain-http page. Plain http keeps the old
+        # name, which a browser would refuse with the prefix. The session
+        # middleware only knows blog_session, so the name is swapped on the
+        # way in and out. A browser with only the old cookie is moved over
+        # on its next visit - read once, set again under the new name, the
+        # old one removed - so nobody is signed out; with both, the old one
+        # is ignored
+        stale, moving = False, b""
+        # the visit itself over HTTPS - a browser refuses the prefix on any
+        # other, even where the site's address is https
+        proto = dict(scope.get("headers") or []).get(b"x-forwarded-proto", b"")
+        prefixed = scope.get("scheme") == "https" or proto.split(b",")[0].strip().lower() == b"https"
+        if prefixed:
+            headers = []
+            for k, v in scope.get("headers", []):
+                if k == b"cookie":
+                    parts = [c.strip() for c in v.split(b";")]
+                    stale = any(c.startswith(b"blog_session=") for c in parts)
+                    host = [c[len(HOST_PREFIX):] for c in parts if c.startswith(HOST_PREFIX + b"blog_session=")]
+                    others = [c for c in parts if not c.startswith((b"blog_session=", HOST_PREFIX + b"blog_session="))]
+                    old = [c for c in parts if c.startswith(b"blog_session=")]
+                    v = b"; ".join(others + (host or old[:1]))
+                    moving = old[0] if old and not host else b""
+                headers.append((k, v))
+            scope = {**scope, "headers": headers}
 
         def cookie(v):
             if not v.startswith(b"blog_session="):
                 return v
             if (scope.get("session") or {}).get(auth.BROWSER_ONLY):
                 v = re.sub(rb"; Max-Age=\d+", b"", v)
-            return v + b"; secure" if secure else v
+            v = v + b"; secure" if secure else v
+            return HOST_PREFIX + v if prefixed else v
 
         async def sending(message):
             if message["type"] == "http.response.start":
-                message["headers"] = [(k, cookie(v) if k == b"set-cookie" else v) for k, v in message["headers"]]
+                headers = [(k, cookie(v) if k == b"set-cookie" else v) for k, v in message["headers"]]
+                # the session unchanged sends no cookie of its own: the old
+                # one's value goes out under the new name
+                if moving and not any(k == b"set-cookie" and v.startswith(HOST_PREFIX) for k, v in headers):
+                    keep = b"" if (scope.get("session") or {}).get(auth.BROWSER_ONLY) else \
+                        b"; Max-Age=%d" % (config.SESSION_DAYS * 24 * 3600)
+                    headers.append((b"set-cookie", HOST_PREFIX + moving + b"; Path=/; HttpOnly; SameSite=lax; Secure" + keep))
+                if stale:
+                    headers.append((b"set-cookie", b"blog_session=; Max-Age=0; Path=/; HttpOnly; SameSite=lax"))
+                message["headers"] = headers
             await send(message)
         return await self.app(scope, receive, sending)
 
