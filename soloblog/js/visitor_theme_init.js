@@ -24,6 +24,9 @@
   function measure() {
     var scheme = getComputedStyle(root).colorScheme === 'dark' ? 'dark' : 'light';
     if (root.getAttribute('data-scheme') !== scheme) root.setAttribute('data-scheme', scheme);
+    // the browser's own scrollbars and fields follow a theme picked here
+    var meta = document.getElementById('color-scheme');
+    if (meta) meta.content = scheme;
   }
   new MutationObserver(function () { requestAnimationFrame(measure); })
     .observe(root, {attributes: true, attributeFilter: ['data-theme']});
