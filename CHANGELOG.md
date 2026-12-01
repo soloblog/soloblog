@@ -78,6 +78,8 @@ versions may include breaking changes; they'll always be listed here.
   own heading
 - Site health's tabs run Status, Log, Environment, Info - from what's
   wrong to asking for help
+- The editor's save dot stays round: filled when saved, a hollow ring
+  when not, and a red dot with ! when a save fails
 
 ### Fixed
 
