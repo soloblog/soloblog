@@ -165,6 +165,8 @@ versions may include breaking changes; they'll always be listed here.
 - Browsers can fill in a commenter's name and email
 - Reordering a list, Esc puts a dragged row back, and a screen reader
   hears where a moved row went
+- On a phone, a confirm box's three buttons stack in the order they're
+  read, Save last
 
 ### Security
 
