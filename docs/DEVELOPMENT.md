@@ -229,6 +229,15 @@ The admin follows a small, deliberate set of rules. Keep new UI inside them.
   50rem (`placePostSettings`, which sets `data-settings-docked` on
   `<html>` for Main's padding). Below `lg` the bar's menu button opens
   the drawer.
+- **The site's pages read either way.** A site in Arabic is `dir="rtl"`
+  (`app.py`); the admin is English, left to right. So what the site
+  shows uses the start-and-end classes - `ms-`/`me-`, `ps-`/`pe-`,
+  `start-`/`end-`, `text-start`, `border-s` - never `ml-`, `pr-`, `left-`
+  or `text-left`, and an arrow that points the way the page reads gets
+  `rtl:-scale-x-100`. A script that scrolls a row sideways uses
+  `_along`/`_scrollAlong` (`actions.js`), and arrow keys and swipes
+  follow `_rtl()`. Physical sides stay only where they mean a side (a
+  centred arrow's `left-1/2`, a setting that says "right").
 - **daisyUI components first.** Use the real component (card, tabs,
   collapse, modal, join...) and theme tokens (`bg-base-100`,
   `text-primary`, `border-base-300`). No hardcoded colors, so every one

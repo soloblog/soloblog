@@ -211,7 +211,9 @@ def test_recipe_bookshelf_uses_slides_docs(admin, client):
     save_post(admin, title="Next steps", series_name="Guide", series_order="2")
     html = client.get(f"/post/{docs}").text
     # its contents beside it, in the margin of a normal-width page
-    assert "data-toc" in html and "data-side-panel" in html and "max-w-6xl" not in html and "Next steps →" in html
+    assert "data-toc" in html and "data-side-panel" in html and "max-w-6xl" not in html
+    # the arrow points the way the page reads
+    assert 'Next steps&nbsp;<span aria-hidden="true" class="inline-block rtl:-scale-x-100">→</span>' in html
 
 
 def test_a_pinned_link_post_is_an_outside_menu_item(admin, client):

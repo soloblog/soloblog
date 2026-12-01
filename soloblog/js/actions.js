@@ -39,6 +39,13 @@ try {
 function setHTML(el, html) {
   el.innerHTML = _htmlPolicy ? _htmlPolicy.createHTML(html) : html;
 }
+// A right-to-left page (an Arabic site) scrolls its rows from the right:
+// scrollLeft runs from 0 down to minus the row's width. _along is how far
+// a row has scrolled from its start, and _scrollAlong takes it there, on
+// a page of either direction.
+function _rtl(el) { return getComputedStyle(el || document.documentElement).direction === 'rtl'; }
+function _along(el) { return Math.abs(el.scrollLeft); }
+function _scrollAlong(el, x) { el.scrollTo({ left: _rtl(el) ? -x : x, behavior: 'smooth' }); }
 // the site's language for the few words scripts write themselves
 // (i18n.py puts them on <html data-i18n="{...}">)
 function _t(text) {

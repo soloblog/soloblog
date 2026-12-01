@@ -37,7 +37,7 @@ def PageNav(groups, current, base, id, name):
         Button(Span(f"{name}, ", cls="sr-only"),
                Span(Span(f"{group} ›", cls="text-base-content/60"), " ", label, cls="truncate min-w-0"),
                type="button", popovertarget=id,
-               cls="select select-sm w-full max-w-full min-w-0 text-left"),
+               cls="select select-sm w-full max-w-full min-w-0 text-start"),
         Ul(*[part for g, pages in groups for part in [Li(g, cls="menu-title")] + [
                 Li(A(text, href=f"{base}?tab={key}", cls="menu-active" if key == current else None,
                      aria_current="page" if key == current else None)) for key, text in pages]],
@@ -114,7 +114,7 @@ def ListToolbar(filters=(), actions=None, filtered=False):
                            "max-sm:flex-wrap max-sm:items-center max-sm:gap-2 max-sm:w-full")]
     return Div(
         Div(*filters, cls="flex flex-wrap items-center gap-2"),
-        Div(actions, cls="ml-auto") if actions is not None else None,
+        Div(actions, cls="ms-auto") if actions is not None else None,
         cls="flex flex-wrap items-center justify-between gap-2 mb-3"
     )
 
@@ -172,7 +172,7 @@ def BulkButton(label, key, danger=False, confirm="", confirm_all="", for_states=
     if key == "trash" and not confirm:
         confirm = "Move the selected items to trash? You can restore them from Trash."
         confirm_all = confirm_all or "Move all {n} to trash? You can restore them from Trash."
-    return Button(_BULK_ICONS.get(key, CHECK_SVG), Span(label, cls="ml-1"), type="submit", name="action", value=key,
+    return Button(_BULK_ICONS.get(key, CHECK_SVG), Span(label, cls="ms-1"), type="submit", name="action", value=key,
                   data_confirm=confirm or None,
                   data_confirm_all=confirm_all or None,
                   data_bulk_for=",".join(for_states) if for_states else None, data_needs=needs,
@@ -207,7 +207,7 @@ def ListHeader(summary, clear=None, form_id=None, action="", buttons=(), extra=(
         idle,
         Div(Div(Span(data_bulk_count=True, cls="text-sm font-medium whitespace-nowrap"),
                 Button(type="button", data_bulk_all=True, hidden=True,
-                       cls="link link-hover text-xs text-left whitespace-nowrap")
+                       cls="link link-hover text-xs text-start whitespace-nowrap")
                 if total else None,
                 cls="flex flex-col items-start shrink-0 gap-x-2"),
             # one row at every width - wrapped or stacked, the first tick
@@ -275,7 +275,7 @@ def SaveBar(save_label: str = "Save", status: str = ""):
              cls=f"text-xs {STATUS_BESIDE} {'text-success' if status else 'text-base-content/50'} self-center"),
         Div(
             CancelButton(),
-            Button(CHECK_SVG, Span(save_label, cls="ml-1"), type="submit", cls="btn btn-primary btn-sm"),
+            Button(CHECK_SVG, Span(save_label, cls="ms-1"), type="submit", cls="btn btn-primary btn-sm"),
             cls="hidden in-data-dirty:flex items-center gap-2"
         ),
         cls=f"{STATUS_ROW} min-h-8 in-data-dirty:sticky in-data-dirty:bottom-0 in-data-dirty:z-20 "

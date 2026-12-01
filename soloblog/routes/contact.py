@@ -76,7 +76,7 @@ def ContactForm(s):
                 Div(
                     Span(id="contact-status", data_status_slot=True, role="status",
                          cls=f"text-xs {STATUS_BESIDE} text-base-content/50"),
-                    Button(SEND_SVG, Span(i18n.t("Send"), cls="ml-1"), type="submit", cls="btn btn-primary btn-sm"),
+                    Button(SEND_SVG, Span(i18n.t("Send"), cls="ms-1"), type="submit", cls="btn btn-primary btn-sm"),
                     cls=f"{STATUS_ROW} mt-3"
                 ),
                 hx_post="/contact", hx_target="#contact-status", hx_swap="outerHTML show:none focus-scroll:false",
@@ -152,7 +152,7 @@ def MessageRow(m, tab="inbox"):
             Div(Span(m["name"], cls="font-bold" if unread else "font-medium"),
                 Span(f" <{m['email']}>", cls="text-xs text-base-content/50"),
                 Span(f" · {when}", cls="text-xs text-base-content/50"),
-                Span("New", cls="badge badge-xs badge-primary ml-2") if unread else None,
+                Span("New", cls="badge badge-xs badge-primary ms-2") if unread else None,
                 cls="text-sm"),
             P(m["body"], cls=f"my-2 whitespace-pre-line {'font-medium' if unread else ''}"),
             cls="flex-1 min-w-0"
@@ -184,7 +184,7 @@ def messages_page(session, page: int = 1, q: str = "", sort: str = "newest", tab
                     cls=f"tab tab-sm {'tab-active font-semibold' if key == tab else ''}")
                   for key, label in MESSAGE_TABS], id="message-tabs", cls=f"{TABS_CLS} mb-4")
     empty = Form(
-        Button(TRASH_SVG, Span("Empty trash", cls="ml-1"), type="button", cls="btn btn-sm text-error",
+        Button(TRASH_SVG, Span("Empty trash", cls="ms-1"), type="button", cls="btn btn-sm text-error",
                data_confirm="Permanently delete everything in trash? This can't be undone."),
         action="/admin/messages/empty-trash", method="post") if trash and contact.count("", True) else None
     buttons = [BulkButton("Restore", "restore"),

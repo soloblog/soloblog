@@ -6,18 +6,18 @@
 function slideGallery(btn, dir) {
   var track = btn.closest('.gallery-slider').querySelector('.carousel');
   var step = track.closest('.gallery-filmstrip') ? 0.8 : 1;
-  track.scrollBy({ left: dir * track.clientWidth * step, behavior: 'smooth' });
+  track.scrollBy({ left: dir * track.clientWidth * step * (_rtl(track) ? -1 : 1), behavior: 'smooth' });
 }
 function syncSlider(track) {
   var arrows = track.parentNode.querySelectorAll(':scope > button');
   if (arrows.length === 2) {
-    arrows[0].classList.toggle('invisible', track.scrollLeft <= 1);
-    arrows[1].classList.toggle('invisible', track.scrollLeft + track.clientWidth >= track.scrollWidth - 1);
+    arrows[0].classList.toggle('invisible', _along(track) <= 1);
+    arrows[1].classList.toggle('invisible', _along(track) + track.clientWidth >= track.scrollWidth - 1);
   }
   var gallery = track.closest('.gallery');
   var count = gallery && gallery.querySelector('.slider-count');
   if (!count) return;
-  var i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+  var i = Math.round(_along(track) / Math.max(track.clientWidth, 1));
   count.textContent = (i + 1) + ' / ' + track.children.length;
   // the caption under it, the slide's own
   var caption = gallery.querySelector('.slider-caption'), slide = track.children[i];
@@ -65,8 +65,8 @@ function _autoplay(slider) {
   show();
   setInterval(function () {
     if (stopped || held || document.hidden) return;
-    var n = track.children.length, i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
-    track.scrollTo({ left: ((i + 1) % n) * track.clientWidth, behavior: 'smooth' });
+    var n = track.children.length, i = Math.round(_along(track) / Math.max(track.clientWidth, 1));
+    _scrollAlong(track, ((i + 1) % n) * track.clientWidth);
   }, 6000);
   slider.addEventListener('pointerenter', function () { held = true; });
   slider.addEventListener('pointerleave', function () { held = false; });
@@ -292,12 +292,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var dx = start ? e.clientX - start.x : 0;
     start = null;
     // a sideways swipe moves between images; a tap zooms
-    if (!_lb.zoomed && moved && Math.abs(dx) > 50) { stepLightbox(dx < 0 ? 1 : -1); return; }
+    // (the way the page reads: on a right-to-left page, a swipe right)
+    if (!_lb.zoomed && moved && Math.abs(dx) > 50) { stepLightbox((dx < 0) !== _rtl(stage) ? 1 : -1); return; }
     if (!moved || _lb.zoomed) _lbZoom(!_lb.zoomed, e.clientX, e.clientY);
   });
   box.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') stepLightbox(-1);
-    if (e.key === 'ArrowRight') stepLightbox(1);
+    var back = _rtl(box) ? 'ArrowRight' : 'ArrowLeft', on = _rtl(box) ? 'ArrowLeft' : 'ArrowRight';
+    if (e.key === back) stepLightbox(-1);
+    if (e.key === on) stepLightbox(1);
   });
   box.addEventListener('close', function () { _lbZoom(false); });
 });

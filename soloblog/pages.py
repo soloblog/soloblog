@@ -506,8 +506,10 @@ def prose_around_sections(html, prose_cls="", outer_cls="", post_body=True, text
 
 
 def _icon(d):
-    """The admin-wide button icon: h-3.5 outline."""
-    return NotStr('<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" '
+    """The admin-wide button icon: h-3.5 outline. An arrow points the way
+    the page reads, turned round on a right-to-left page."""
+    turn = " rtl:-scale-x-100" if d in (LEFT_ICON, RIGHT_ICON) else ""
+    return NotStr(f'<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5{turn}" fill="none" viewBox="0 0 24 24" '
                   f'stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" '
                   f'd="{d}" /></svg>')
 
@@ -754,7 +756,7 @@ def _wiki_note(out, row, s, html, logged_in):
     def column(label, items, empty):
         return Div(H2(label, cls="text-sm font-semibold mb-2"),
                    Ul(*[Li(A(title, href=href, cls="link link-hover")) for href, title in items],
-                      cls="text-sm list-disc pl-5 space-y-1") if items else empty)
+                      cls="text-sm list-disc ps-5 space-y-1") if items else empty)
 
     out["body"] = Div(
         P(i18n.t("Last updated {date}", date=format_date(row['updated_at'] or row['created_at'])),
@@ -949,7 +951,7 @@ def _render_portfolio(out, row, s, html, toc, logged_in, series):
                                                        "[&_a]:underline")
                         if text_of(item["words"]) else None,
                         A(NotStr(item["label"] or escape(i18n.t("View"))),
-                          NotStr(f' <span aria-hidden="true">{"↗" if _portfolio_away(item) else "→"}</span>'),
+                          NotStr(f' <span aria-hidden="true" class="inline-block rtl:-scale-x-100">{"↗" if _portfolio_away(item) else "→"}</span>'),
                           href=item["href"], target="_blank" if _portfolio_away(item) else None,
                           rel="noopener" if _portfolio_away(item) else None, cls="btn self-start mt-2")
                         if item["href"] else None,
@@ -977,10 +979,10 @@ def _render_portfolio(out, row, s, html, toc, logged_in, series):
             Div(*tiles, cls="carousel carousel-start w-full gap-6 px-4 sm:px-8 pb-2 scroll-px-4 sm:scroll-px-8",
                 **on("scroll", "syncSlider", EL)),
             Button(NotStr(CHEVRON_LEFT), type="button", aria_label=i18n.t("Previous"),
-                   cls="btn btn-circle absolute left-4 top-[34vh] -translate-y-1/2",
+                   cls="btn btn-circle absolute start-4 top-[34vh] -translate-y-1/2",
                    **on("click", "slideGallery", EL, -1)),
             Button(NotStr(CHEVRON_RIGHT), type="button", aria_label=i18n.t("Next"),
-                   cls="btn btn-circle absolute right-4 top-[34vh] -translate-y-1/2",
+                   cls="btn btn-circle absolute end-4 top-[34vh] -translate-y-1/2",
                    **on("click", "slideGallery", EL, 1)),
             cls="gallery-slider relative"), "full", s)
     out["body"] = Div(head, work,
@@ -1072,7 +1074,7 @@ def _link_to(out, row, s):
     host = urlsplit(url).hostname or url
     host = host[4:] if host.startswith("www.") else host
     out["body"] = Div(out["body"], Div(
-        A(_icon(EXTERNAL_ICON), Span(i18n.t("Read it on {site}", site=host), cls="ml-1"), href=url, target="_blank",
+        A(_icon(EXTERNAL_ICON), Span(i18n.t("Read it on {site}", site=host), cls="ms-1"), href=url, target="_blank",
           rel="noopener", cls="btn btn-sm btn-primary"), cls="flex justify-end mt-4"))
 
 
@@ -1332,8 +1334,8 @@ def _slide_deck(out, html):
     out["wide"] = True
     out["body"] = Div(
         # the way back to the site - the deck has no header (Esc goes there too, slides.js)
-        A(_icon(LEFT_ICON), Span(i18n.t("Back to the site"), cls="ml-1"), href="/", data_slides_exit=True,
-          cls="btn btn-ghost btn-sm absolute top-2 left-2 z-10"),
+        A(_icon(LEFT_ICON), Span(i18n.t("Back to the site"), cls="ms-1"), href="/", data_slides_exit=True,
+          cls="btn btn-ghost btn-sm absolute top-2 start-2 z-10"),
         Div(*[Div(prose_around_sections(p, "prose-lg lg:prose-2xl text-center [&_img]:mx-auto [&_img]:max-h-[60dvh]",
                                         post_body=False,
                                         text="text-center text-lg leading-[1.7777778] lg:text-2xl lg:leading-[1.6666667]"),
@@ -1353,7 +1355,7 @@ def _slide_deck(out, html):
                 Button(_icon(RIGHT_ICON), type="button", cls="btn btn-sm join-item", aria_label=i18n.t("Next slide"),
                        **on("click", "moveSlide", EL, 1)), cls="join"),
             Span(f"1 / {len(slides)}", role="status", cls="slides-count text-sm tabular-nums"),
-            Button(_icon(EXPAND_ICON), Span(i18n.t("Full screen"), cls="ml-1"), type="button", cls="btn btn-sm ml-auto",
+            Button(_icon(EXPAND_ICON), Span(i18n.t("Full screen"), cls="ms-1"), type="button", cls="btn btn-sm ms-auto",
                    **on("click", "fullscreenSlides", EL)),
             cls="flex items-center gap-2 px-3 py-2 bg-base-100 border-t-[length:var(--border)] border-base-300"),
         role="region", aria_roledescription=i18n.t("carousel"), aria_label=i18n.t("Slides"),
@@ -1707,8 +1709,8 @@ def _render_compare(out, row, s, html, toc, logged_in, series):
     no = ('<td><span class="text-base-content/40 text-lg" aria-hidden="true">–</span>'
           f'<span class="sr-only">{escape(i18n.t("No"))}</span></td>')
     html = _NO.sub(no, _YES.sub(yes, html))
-    html = html.replace("<table>", '<table class="table [&_th:first-child]:sticky [&_th:first-child]:left-0 '
-                                   '[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_:is(th,td):first-child]:bg-base-100 '
+    html = html.replace("<table>", '<table class="table [&_th:first-child]:sticky [&_th:first-child]:start-0 '
+                                   '[&_td:first-child]:sticky [&_td:first-child]:start-0 [&_:is(th,td):first-child]:bg-base-100 '
                                    '[&_td:first-child]:font-medium">')
     # daisyUI's table, not the writing's: it sets its own sizes and padding
     html = html.replace('<div class="overflow-x-auto [&_:is(td,th)]:min-w-28"><table',
@@ -2107,9 +2109,9 @@ def _take_buttons(body):
 _FRAME = f"w-full rounded-box border border-base-content/10 {SHADOW_RAISED}"
 # within the screen on a phone, out past the picture where there's room:
 # the main colour on one side and the second on the other, as two soft lights
-_GLOWS = (Div(cls="pointer-events-none absolute left-0 sm:-left-16 top-0 h-3/4 w-2/3 rounded-full bg-primary/25 "
+_GLOWS = (Div(cls="pointer-events-none absolute start-0 sm:-start-16 top-0 h-3/4 w-2/3 rounded-full bg-primary/25 "
                   "blur-3xl"),
-          Div(cls="pointer-events-none absolute right-0 sm:-right-16 bottom-0 h-3/4 w-2/3 rounded-full "
+          Div(cls="pointer-events-none absolute end-0 sm:-end-16 bottom-0 h-3/4 w-2/3 rounded-full "
                   "bg-secondary/20 blur-3xl"))
 # light catching the opening picture as the mouse moves over it (MOTION_JS
 # sets where): white whatever the palette - it's a glare on glass, not a
@@ -2295,7 +2297,7 @@ def _pictures_of(block):
 def _spread_picture(img, caption, sizes, cls="", img_cls="w-full h-auto rounded-box"):
     img = re.sub(r'\bsizes="[^"]*"', f'sizes="{sizes}"', img)
     return Figure(NotStr(_with_class(img, img_cls)),
-                  Figcaption(NotStr(caption), cls="mt-3 text-xs sm:text-sm text-base-content/60 text-left "
+                  Figcaption(NotStr(caption), cls="mt-3 text-xs sm:text-sm text-base-content/60 text-start "
                                                   "[&_a]:underline") if caption else None,
                   cls=f"m-0 {cls}")
 
@@ -2635,14 +2637,14 @@ def _contact_buttons(pairs, data):
     for k, v in pairs:
         value = text_of(v)
         if _EMAIL.match(value):
-            buttons.append(A(_icon(_MAIL_ICON), Span(value, cls="ml-1"), href=f"mailto:{value}", cls=_CONTACT_BTN))
+            buttons.append(A(_icon(_MAIL_ICON), Span(value, cls="ms-1"), href=f"mailto:{value}", cls=_CONTACT_BTN))
             data["email"] = value
         elif _PHONE.match(value):
-            buttons.append(A(_icon(_PHONE_ICON), Span(value, cls="ml-1"), href="tel:" + re.sub(r"[^\d+]", "", value),
+            buttons.append(A(_icon(_PHONE_ICON), Span(value, cls="ms-1"), href="tel:" + re.sub(r"[^\d+]", "", value),
                              cls=_CONTACT_BTN))
             data["telephone"] = value
         elif k.lower() == "address":
-            buttons.append(A(_icon(_PIN_ICON), Span(value, cls="ml-1"),
+            buttons.append(A(_icon(_PIN_ICON), Span(value, cls="ms-1"),
                              href=f"https://www.openstreetmap.org/search?query={quote(value)}", target="_blank",
                              rel="noopener", cls=_CONTACT_BTN))
             data["address"] = value
@@ -2660,7 +2662,7 @@ def _hours_rows(body):
 
 
 def _hours_table(rows):
-    return Table(Tbody(*[Tr(Td(m.group(1), cls="font-medium"), Td(m.group(2), cls="text-right")) for m in rows]),
+    return Table(Tbody(*[Tr(Td(m.group(1), cls="font-medium"), Td(m.group(2), cls="text-end")) for m in rows]),
                  cls="table table-sm max-w-md")
 
 
@@ -2730,7 +2732,7 @@ def _bio_blocks(secs, heading):
                 photos.append(Figure(
                     NotStr(_with_class(img, "w-full aspect-square object-cover rounded-box")),
                     Div(NotStr(credit), cls="text-xs text-base-content/50 mt-1") if credit else None,
-                    A(_icon(_DOWNLOAD_ICON), Span(i18n.t("Download"), cls="ml-1"), href=unescape(src.group(1)),
+                    A(_icon(_DOWNLOAD_ICON), Span(i18n.t("Download"), cls="ms-1"), href=unescape(src.group(1)),
                       download="", cls="btn btn-xs mt-2")))
             content = Div(*photos, cls=f"grid grid-cols-2 sm:grid-cols-3 {ITEMS_GAP}")
             blocks.append(Section(heading(NotStr(inner), cls=f"{ITEM_TITLE} mb-2"), _prose(words, "mb-3"), content,

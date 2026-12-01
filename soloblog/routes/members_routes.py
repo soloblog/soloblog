@@ -663,7 +663,7 @@ def MemberRow(m, subscribed, relative):
     return Li(Div(
         RowCheck("members-bulk", "ids", m["id"], m["email"]),
         Div(Div(Strong(m["email"], cls="break-all"), " ", _status_badge(m),
-                Span("Newsletter", cls="badge badge-sm badge-outline ml-1") if subscribed else None),
+                Span("Newsletter", cls="badge badge-sm badge-outline ms-1") if subscribed else None),
             Div(" · ".join(x for x in (m["name"], _plan_line(m, relative),
                                        f"joined {format_date(m['created_at'], relative)}",
                                        f"last seen {format_date(m['last_seen_at'], relative)}" if m["last_seen_at"]
@@ -725,7 +725,7 @@ def members_page(session, q: str = "", status: str = "", page: int = 1, sort: st
         # Import as on the Newsletter: pick a file, it goes. Export is
         # ticking, as on Posts
         PageHeader("Members", Div(
-            Form(Label(UPLOAD_SVG, Span("Import", cls="ml-1 hidden sm:inline", aria_hidden="true"),
+            Form(Label(UPLOAD_SVG, Span("Import", cls="ms-1 hidden sm:inline", aria_hidden="true"),
                        Span("Import members", cls="sr-only"),
                        Input(type="file", name="csv", accept=".csv,text/csv", required=True, aria_label="CSV file",
                              cls="hidden", data_autosubmit=True),

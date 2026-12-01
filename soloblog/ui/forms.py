@@ -80,7 +80,7 @@ def Combobox(name, options, selected, label, search="Type to find…", field=Non
                Span(chosen[1], id=f"{name}-label", cls="truncate min-w-0",
                     style=chosen[3] if len(chosen) > 3 else None),
                type="button", popovertarget=f"{name}-combo", aria_haspopup="listbox",
-               cls="select select-sm w-full max-w-full min-w-0 text-left font-normal"),
+               cls="select select-sm w-full max-w-full min-w-0 text-start font-normal"),
         Div(SearchBox("w-full mb-1 shrink-0", placeholder=search, aria_label=search, autocomplete="off",
                       **({"form": field["form"]} if field and "form" in field else {}),
                       **on("input", "filterCombo", EL)),

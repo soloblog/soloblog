@@ -2,6 +2,8 @@
 then taken back."""
 import re
 
+from PIL import Image
+
 from conftest import Window, publish
 
 THEME = """@plugin "daisyui/theme" {
@@ -211,3 +213,42 @@ def test_the_chosen_tab_still_shows_in_high_contrast(owner):
     style = owner.page.locator(".tab-active").first.evaluate("el => getComputedStyle(el).outlineStyle")
     assert style == "solid"
     owner.page.emulate_media(forced_colors="none")
+
+
+def _posts_written_in(w, name):
+    """Settings > Language and time: the language the posts are written in,
+    picked from its list as the owner does."""
+    w.go("/admin/settings?tab=language")
+    w.page.locator("#site_language-label").click()
+    w.page.locator("[data-combo] [data-value]", has_text=name).first.click()
+    w.page.wait_for_load_state("networkidle")
+    w.page.wait_for_timeout(500)
+
+
+def test_a_site_in_arabic_reads_right_to_left(owner, browser, site, tmp_path):
+    """The owner says the posts are in Arabic: the site reads right to
+    left, and a slider's Next arrow is on the left and moves it on."""
+    w = owner
+    shot = tmp_path / "journey-rtl.png"
+    Image.new("RGB", (800, 600), (40, 120, 90)).save(shot)
+    w.go("/admin/media")
+    w.page.set_input_files("input[name=image]", [str(shot)])
+    w.page.wait_for_load_state("networkidle")
+    w.page.locator("img[src*='journey-rtl']").first.wait_for(state="attached")
+    src = w.page.locator("img[src*='journey-rtl']").first.get_attribute("src").split("?")[0]
+    slug = publish(w, "Fog slider", f"```gallery slider\n{src} | One\n{src} | Two\n{src} | Three\n```")
+    _posts_written_in(w, "العربية")
+    try:
+        reader = Window(browser, site["base"])
+        reader.go(slug)
+        assert reader.page.evaluate("() => document.documentElement.dir") == "rtl"
+        slider = reader.page.locator(".gallery-slider[role=region]")
+        slider.scroll_into_view_if_needed()
+        back, on = slider.locator(":scope > button").all()
+        assert on.bounding_box()["x"] < back.bounding_box()["x"]
+        on.click()
+        reader.page.wait_for_function(
+            "() => document.querySelector('.gallery .slider-count').textContent.trim().startsWith('2')", timeout=5000)
+        reader.close()
+    finally:
+        _posts_written_in(w, "English")

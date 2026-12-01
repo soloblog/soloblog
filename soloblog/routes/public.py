@@ -755,7 +755,7 @@ def search_results(q: str = ""):
 # complete literal token in the source, the same reason the toast
 # color bug happened a few follow-ups back.
 MAX_REPLY_DEPTH = 3
-REPLY_INDENT = ["", "ml-8", "ml-16", "ml-24"]
+REPLY_INDENT = ["", "ms-8", "ms-16", "ms-24"]
 
 
 
@@ -862,18 +862,18 @@ def CommentBubble(c, slug, logged_in, relative, settings, depth=0, show_reply=Fa
             # dim reply-arrow glyph, not a color - "this is a reply"
             # signal that reads as a subtle marker, not another
             # attention-grabbing element competing with the badge/name
-            Span(REPLY_SVG, cls="inline-flex opacity-40 mr-1 align-middle") if is_reply else None,
+            Span(REPLY_SVG, cls="inline-flex opacity-40 me-1 align-middle") if is_reply else None,
             # a reply from the fediverse: its author's own profile, and where it came from
             A(c["author_name"], href=web_url(_col(c, "author_url")), target="_blank", rel="nofollow ugc noopener",
               cls="link link-hover") if _col(c, "source") == "activitypub" and web_url(_col(c, "author_url"))
             else c["author_name"],
-            Span("fediverse", cls="badge badge-ghost badge-xs ml-2") if _col(c, "source") == "activitypub" else None,
+            Span("fediverse", cls="badge badge-ghost badge-xs ms-2") if _col(c, "source") == "activitypub" else None,
             # "Author" badge is keyed off is_author specifically, not
             # depth - visitors can reply now too (at any depth under
             # the cap), so nesting position alone no longer tells you
             # who actually wrote it
-            Span(i18n.t("Author"), cls="badge badge-outline badge-xs ml-2") if c["is_author"] else None,
-            Time(format_date(c["created_at"], relative), cls="text-xs text-base-content/60 ml-2"),
+            Span(i18n.t("Author"), cls="badge badge-outline badge-xs ms-2") if c["is_author"] else None,
+            Time(format_date(c["created_at"], relative), cls="text-xs text-base-content/60 ms-2"),
             cls="chat-header"
         ),
         Div(
@@ -1006,8 +1006,11 @@ def _in_language(req, hdrs, row, slug, lang, can_read, html_body, toc_html):
         return row, html_body, toc_html, None
     row = {**dict(row), "title": translation["title"], "summary": translation["summary"]}
     req.htmlkw["lang"] = lang
+    # its own direction: an Arabic site's English copy reads left to right
     if lang in translate.RTL:
         req.htmlkw["dir"] = "rtl"
+    else:
+        req.htmlkw.pop("dir", None)
     # a translation can't be cut where the original is - only the
     # translated title and summary, for someone who can't read it
     return row, (translation["html"] if can_read else ""), None, translation
@@ -1074,7 +1077,7 @@ def PostTitle(row, title_href):
     if posts.is_local_link(title_href):
         # a page with a Link to one of this site's own pages
         return H1(A(row["title"], href=title_href, cls="link link-hover"), cls=title_cls)
-    return H1(A(row["title"], Span(pages._icon(pages.EXTERNAL_ICON), cls="inline-flex align-middle ml-1.5 "
+    return H1(A(row["title"], Span(pages._icon(pages.EXTERNAL_ICON), cls="inline-flex align-middle ms-1.5 "
                                                                             "text-base-content/50 [&>svg]:h-4 [&>svg]:w-4"),
                 href=title_href, target="_blank", rel="noopener", cls="link link-hover"),
               cls=title_cls)
@@ -1145,7 +1148,7 @@ def ScreenCover(row, s, hides, crumbs, title, edit, byline, caption):
               "rounded-full"),
         # the arrow lands with all of the cover above the screen - none
         # of it left in the gap over a floating header
-        Span(id="read-on", cls="absolute bottom-0 left-0 scroll-mt-[calc(-1*var(--header-h,0px)_-_1rem)]"),
+        Span(id="read-on", cls="absolute bottom-0 start-0 scroll-mt-[calc(-1*var(--header-h,0px)_-_1rem)]"),
         # as tall as the window: under a fixed header, or all of it behind a floating one
         cls="relative flex items-end overflow-hidden "
             "min-h-[calc(100svh-var(--header-h,0px)+var(--flush-top,0px))]"), "full", s),
@@ -1169,7 +1172,7 @@ def PostHeader(row, s, hides, *, crumbs, title, edit, byline, updated, languages
             Div(title, cls="min-w-0 flex-1 break-words"),
             # over a centred title, on the breadcrumbs' line, not pushing the title off the middle
             # (a phone: above a left-aligned title too, so it keeps the whole width)
-            Div(edit, cls="absolute bottom-full right-0" if centred else "flex justify-end shrink-0")
+            Div(edit, cls="absolute bottom-full end-0" if centred else "flex justify-end shrink-0")
             if edit is not None else None,
             cls="flex flex-col-reverse gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3 "
                 f"mb-3 sm:mb-4 {'relative' if centred else ''}"
@@ -1659,12 +1662,12 @@ def BlueskyReply(c, relative, depth=0):
     """A reply from Bluesky, shaped like one of Soloblog's own comments."""
     return Div(
         Div(
-            Span(REPLY_SVG, cls="inline-flex opacity-40 mr-1 align-middle") if depth else None,
+            Span(REPLY_SVG, cls="inline-flex opacity-40 me-1 align-middle") if depth else None,
             A(c["name"], href=f"https://bsky.app/profile/{c['handle']}", target="_blank", rel="nofollow ugc noopener",
               cls="link link-hover"),
-            Span("Bluesky", cls="badge badge-ghost badge-xs ml-2"),
+            Span("Bluesky", cls="badge badge-ghost badge-xs ms-2"),
             A(Time(format_date(c["created_at"], relative)), href=c["url"], target="_blank", rel="noopener",
-              cls="link link-hover text-xs text-base-content/60 ml-2"),
+              cls="link link-hover text-xs text-base-content/60 ms-2"),
             cls="chat-header"
         ),
         Div(P(c["text"], cls="whitespace-pre-line"), cls="chat-bubble chat-bubble-neutral"),
@@ -1713,7 +1716,7 @@ def unsubscribe_page(session, hdrs, token: str):
         H1("Stop reply emails?", cls="text-xl font-bold"),
         P("You won't get any more emails about replies to your comments on this site.",
           cls="text-sm text-base-content/60 mb-3"),
-        Form(Button(CHECK_SVG, Span("Stop reply emails", cls="ml-1"), type="submit", cls="btn btn-primary btn-sm"),
+        Form(Button(CHECK_SVG, Span("Stop reply emails", cls="ms-1"), type="submit", cls="btn btn-primary btn-sm"),
              action=f"/comment/unsubscribe/{quote(token)}", method="post", cls="flex justify-end"),
         cls="card-body p-6"), cls="card card-border bg-base-100 max-w-sm mx-auto"),
         settings=s, logged_in=auth.is_logged_in(session), pinned_tree=posts.list_pinned_tree())
@@ -1794,7 +1797,7 @@ def tag_page(session, hdrs, tag: str, page: int = 1):
                          "🏷️", s.get("body_width"))
     return Layout(Breadcrumbs([(i18n.t("Home"), "/"), (i18n.t("Tags"), "/tags"), (f"#{tag}", None)]) if s.get("breadcrumbs") != "off" else None,
                   Div(Div(H1(i18n.t('Tagged "{tag}"', tag=tag), cls=LIST_TITLE_CLS),
-                          A(RSS_SVG, Span("RSS", cls="ml-1"), href=tag_url(tag) + "/rss", cls="btn btn-ghost btn-xs"),
+                          A(RSS_SVG, Span("RSS", cls="ms-1"), href=tag_url(tag) + "/rss", cls="btn btn-ghost btn-xs"),
                           cls="flex items-center justify-between gap-3"),
                       roll_view, cls=pages.PARTS),
                   Pagination(page, total_pages, tag_url(tag)),
@@ -1931,7 +1934,7 @@ def archive(session, hdrs):
         count = sum(len(v) for v in months.values())
         sections.append(Section(
             H2(str(year), Span(i18n.plural(count, "{n} post", "{n} posts"),
-                               cls="text-xs font-normal text-base-content/50 ml-2"),
+                               cls="text-xs font-normal text-base-content/50 ms-2"),
                cls="text-lg font-bold mb-2"),
             # id - where ArchiveLinks (the month index above, the homepage) lead
             *[Div(H3(i18n.months(full=True)[m - 1], id=f"{year}-{m:02d}",

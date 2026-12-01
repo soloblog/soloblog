@@ -101,7 +101,7 @@ Under **Advanced**.
 
 ### Languages
 
-- **Posts are written in** - The language you write in. The text Soloblog adds to your site follows it - dates, buttons, "Comments". It doesn't translate your posts.
+- **Posts are written in** - The language you write in. The text Soloblog adds to your site follows it - dates, buttons, "Comments". It doesn't translate your posts. A site in Arabic reads right to left; the admin stays in English.
 - **Spelling** - For a site in English: how dates and the text Soloblog adds are spelled. American (color, Sep 15, 2026), or British or Australian (colour, 15 Sep 2026). Your writing is never changed.
 
 ### Translation

@@ -797,7 +797,7 @@ html[data-focus-mode] .EasyMDEContainer .editor-preview-side { z-index: 35 !impo
 .prose .admonition {
   --callout: var(--color-info);
   margin: 1.25em 0; padding: 0.75rem 1rem;
-  border-left: 4px solid var(--callout); border-radius: var(--radius-box);
+  border-inline-start: 4px solid var(--callout); border-radius: var(--radius-box);
   background: color-mix(in oklab, var(--callout) 10%, var(--color-base-100));
 }
 .prose .admonition.tip, .prose .admonition.hint, .prose .admonition.success { --callout: var(--color-success); }
