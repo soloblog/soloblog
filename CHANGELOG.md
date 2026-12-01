@@ -183,6 +183,8 @@ versions may include breaking changes; they'll always be listed here.
   language
 - Menus move with the arrow keys, and one opened from the keyboard
   starts on its first item
+- In Windows High Contrast, the chosen menu item, tab or page, a picked
+  image and the editor's section lines still show
 
 ### Security
 

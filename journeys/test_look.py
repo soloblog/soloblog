@@ -201,3 +201,13 @@ def test_the_owner_moves_a_social_link_with_its_button_and_hears_where_it_went(o
     assert order[:2] == [second, first]
     assert owner.page.locator("#sort-status").text_content() == f"Moved to 2 of {total}"
     assert owner.page.locator("#sort-status").get_attribute("role") == "status"
+
+
+def test_the_chosen_tab_still_shows_in_high_contrast(owner):
+    """Windows High Contrast drops backgrounds: the chosen tab keeps an
+    outline in the system's own highlight colour."""
+    owner.page.emulate_media(forced_colors="active")
+    owner.go("/admin/comments")
+    style = owner.page.locator(".tab-active").first.evaluate("el => getComputedStyle(el).outlineStyle")
+    assert style == "solid"
+    owner.page.emulate_media(forced_colors="none")

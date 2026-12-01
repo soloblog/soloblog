@@ -1323,3 +1323,21 @@ fieldset:disabled :is(.input, .select, .textarea)::placeholder {
   :root .menu summary > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   :root [data-row-menu] .btn:not(.dropdown-content .btn) { font-size: 1rem; }
 }
+
+/* [custom-css: forced-colors] Windows High Contrast (forced colours)
+   swaps the page's colours for the person's own and drops backgrounds
+   and shadows - so a state shown only by a fill or a shadow vanished:
+   the chosen menu item, tab or page, a pressed choice, a picked image,
+   the editor's section bands, a status dot, a switch's track. An outline
+   or border in the system's own colours draws each again. */
+@media (forced-colors: active) {
+  :is(.menu-active, .tab-active, .btn-active, [aria-current="page"], [aria-selected="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 2px; }
+  .EasyMDEContainer .CodeMirror-line:is(.sb-section, .sb-setting, .sb-block) {
+    border-inline-start: 3px solid CanvasText;
+  }
+  :is(.status, .toggle, .badge, .progress) { border: 1px solid CanvasText; }
+}
