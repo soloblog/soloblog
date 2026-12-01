@@ -669,3 +669,9 @@ def test_a_json_body_that_isnt_an_object_is_a_bad_request(client):
     # an API answers bad JSON in its own words
     r = client.post("/mcp", content=b"{nope", headers={"content-type": "application/json"})
     assert r.status_code != 400 or "jsonrpc" in r.text
+
+
+def test_admin_pages_cant_be_loaded_by_another_site(admin, client):
+    assert admin.get("/admin/posts").headers.get("cross-origin-resource-policy") == "same-origin"
+    # newsletters in webmail and other sites' embeds load the public side
+    assert "cross-origin-resource-policy" not in client.get("/").headers
