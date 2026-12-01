@@ -184,3 +184,20 @@ def test_the_preview_stays_on_the_page_you_went_to(owner, site):
     assert shown.evaluate("f => f.contentDocument.documentElement.dataset.theme") == "emerald"
     # and the menu above it names that page
     assert "Somewhere to go" in owner.page.locator("[data-preview-path] + button").inner_text()
+
+
+def test_the_owner_moves_a_social_link_with_its_button_and_hears_where_it_went(owner, browser, site):
+    """Settings > Profile > Social links: Move down puts the first row
+    second, the order field follows, and a screen reader is told where
+    the row went."""
+    owner.go("/admin/settings?tab=profile")
+    owner.page.locator("summary:has-text('Social links')").first.click()
+    rows = owner.page.locator("[data-sortable] > li")
+    first, second = rows.nth(0).get_attribute("data-key"), rows.nth(1).get_attribute("data-key")
+    total = rows.count()
+    rows.nth(0).locator("button[data-sort-move=down]:visible").click()
+    assert [rows.nth(0).get_attribute("data-key"), rows.nth(1).get_attribute("data-key")] == [second, first]
+    order = owner.page.locator("input[name=social_order]").input_value().split(",")
+    assert order[:2] == [second, first]
+    assert owner.page.locator("#sort-status").text_content() == f"Moved to 2 of {total}"
+    assert owner.page.locator("#sort-status").get_attribute("role") == "status"
