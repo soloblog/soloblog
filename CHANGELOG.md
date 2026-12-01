@@ -178,6 +178,9 @@ versions may include breaking changes; they'll always be listed here.
   link, so the link only goes to the heading
 - A field left wrong - empty, or not an email - shows it, and a screen
   reader hears it, until it's put right
+- Slides and the gallery slider are named for screen readers, which
+  hear the count change, and the slider's arrows are in your site's
+  language
 
 ### Security
 

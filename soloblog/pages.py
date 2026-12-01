@@ -1321,6 +1321,8 @@ def _slide_deck(out, html):
                   # could be dragged about, and each swipe landed further off
                   cls="slide carousel-item box-border w-full h-full items-center justify-center p-8 sm:p-12 "
                       "overflow-x-hidden overflow-y-auto",
+                  role="group", aria_roledescription=i18n.t("slide"),
+                  aria_label=i18n.t("{n} of {total}", n=i + 1, total=len(slides)),
                   data_index=str(i)) for i, p in enumerate(slides)],
             cls="slides-track carousel w-full flex-1 min-h-0 overflow-y-hidden overscroll-x-contain bg-base-100",
             tabindex="0", **on("scroll", "syncSlides", EL)),
@@ -1329,10 +1331,11 @@ def _slide_deck(out, html):
                        **on("click", "moveSlide", EL, -1)),
                 Button(_icon(RIGHT_ICON), type="button", cls="btn btn-sm join-item", aria_label=i18n.t("Next slide"),
                        **on("click", "moveSlide", EL, 1)), cls="join"),
-            Span(f"1 / {len(slides)}", cls="slides-count text-sm tabular-nums"),
+            Span(f"1 / {len(slides)}", role="status", cls="slides-count text-sm tabular-nums"),
             Button(_icon(EXPAND_ICON), Span(i18n.t("Full screen"), cls="ml-1"), type="button", cls="btn btn-sm ml-auto",
                    **on("click", "fullscreenSlides", EL)),
             cls="flex items-center gap-2 px-3 py-2 bg-base-100 border-t-[length:var(--border)] border-base-300"),
+        role="region", aria_roledescription=i18n.t("carousel"), aria_label=i18n.t("Slides"),
         cls="slides relative flex flex-col h-dvh bg-base-100", data_count=str(len(slides)))
 
 

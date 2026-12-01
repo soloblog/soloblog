@@ -274,3 +274,20 @@ def test_nothing_pretends_to_be_a_button(admin):
     _save(admin, title="A pinned page", pin_location="header", published="1")
     html = admin.get("/admin/posts?status=pinned").text
     assert 'aria-label="Move"' in html and 'popovertarget="move-' in html
+
+
+def test_slides_and_the_slider_are_named_carousels(admin, client):
+    from soloblog import gallery
+    items = [("/uploads/a.jpg", "One"), ("/uploads/b.jpg", "Two"), ("/uploads/c.jpg", "Three")]
+    html = gallery.render("slider", items, "g1")
+    assert 'role="region" aria-roledescription="carousel" aria-label="Images"' in html
+    assert re.search(r'class="slider-count[^"]*" role="status">1 / 3', html)
+    assert 'aria-label="Previous image"' in html and 'aria-label="Next image"' in html
+    # moving by itself, the count isn't read out every few seconds
+    assert 'role="status"' not in re.search(r'<span class="slider-count[^>]*>', gallery.render(
+        "slider", items, "g2", auto=True)).group(0)
+    body = "\n\n---\n\n".join(f"## Slide {n}\n\nWords." for n in range(1, 4))
+    slug = save_post(admin, title="A deck", body=body, slides="1")
+    deck = client.get(f"/post/{slug}").text
+    assert 'aria-label="Slides"' in deck and 'aria-roledescription="slide"' in deck
+    assert 'aria-label="1 of 3"' in deck and re.search(r'role="status" class="slides-count', deck)
