@@ -217,6 +217,8 @@ versions may include breaking changes; they'll always be listed here.
   the button that opens and closes it inside
 - On a phone, a file's details in Media open over the page as a dialog:
   Esc closes them, and the keyboard goes back to where it was
+- On a phone, Post settings open over the editor as a dialog: Esc closes
+  them, and the keyboard goes back to Settings
 
 ### Security
 

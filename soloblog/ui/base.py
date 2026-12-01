@@ -468,12 +468,6 @@ DRAWER_W = "w-[22.5rem] max-w-[calc(100vw-3.5rem)]"
 # solid, as the admin's rail is - never the glass or the blended look of
 # the site's own side panels, so the admin's frame is one look
 DOCKED_FILL = "data-[docked]:bg-base-100! data-[docked]:backdrop-filter-none!"
-# what's behind an open drawer (z-40): a click anywhere on it closes the
-# drawer - above the header (z-30) and, in Focus mode, the full-screen
-# writing and its bars (z-35 to z-38), or a click there missed it. The
-# same dimming as the admin sidebar's; drawer-backdrop (input.css) gives
-# every one the same light blur, with Frosted glass, and the same fade.
-DRAWER_BACKDROP = "drawer-backdrop hidden fixed inset-0 z-[39] bg-black/40"
 
 
 def Alert(message, kind="info"):

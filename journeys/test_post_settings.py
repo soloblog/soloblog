@@ -103,3 +103,21 @@ def test_a_posts_date_is_the_day_it_went_out_and_can_be_changed(owner, browser, 
     reader.go(f"/post/{slug}")
     assert "2020" in reader.page.locator("main").inner_text()
     reader.close()
+
+
+def test_on_a_phone_post_settings_open_over_the_editor_as_a_dialog(owner_phone):
+    """No room beside the editor: Settings opens the panel over it - the
+    browser keeps the editor out of reach, Esc closes it, and the keyboard
+    goes back to Settings."""
+    w = owner_phone
+    w.go("/admin/new")
+    button = w.page.locator("#editor-actions [aria-label=Settings], [data-actions-row] [aria-label=Settings]").first
+    button.focus()
+    button.click()
+    panel = w.page.locator("#post-settings-panel")
+    w.page.wait_for_function("() => document.getElementById('post-settings-panel').matches(':modal')")
+    w.page.wait_for_timeout(300)
+    w.page.keyboard.press("Escape")
+    w.page.wait_for_timeout(400)
+    assert not panel.evaluate("d => d.open")
+    assert w.page.evaluate("() => document.activeElement.getAttribute('aria-label')") == "Settings"
