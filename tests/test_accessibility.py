@@ -262,3 +262,15 @@ def test_every_password_field_can_show_what_is_typed(app):
     left = [str(p) for p in pathlib.Path("soloblog").rglob("*.py")
             if 'Input(type="password"' in p.read_text(encoding="utf-8") and p.name != "forms.py"]
     assert left == []
+
+
+def test_nothing_pretends_to_be_a_button(admin):
+    """A real button gets the keyboard and the screen reader for free;
+    role="button" on an image or a label needed its own key handling."""
+    import pathlib
+    for f in list(pathlib.Path("soloblog").rglob("*.py")) + list(pathlib.Path("soloblog/js").glob("*.js")):
+        assert 'role="button"' not in f.read_text(encoding="utf-8"), f
+    from conftest import save_post as _save
+    _save(admin, title="A pinned page", pin_location="header", published="1")
+    html = admin.get("/admin/posts?status=pinned").text
+    assert 'aria-label="Move"' in html and 'popovertarget="move-' in html

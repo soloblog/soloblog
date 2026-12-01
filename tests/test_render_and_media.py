@@ -467,13 +467,13 @@ def test_the_image_picker_works_from_the_keyboard_and_keeps_a_gallerys_choices(a
     Image.new("RGB", (40, 30), "teal").save(buf, "PNG")
     admin.post("/admin/upload-image", files={"image": ("keys.png", buf.getvalue(), "image/png")})
     grid = admin.get("/admin/media/picker").text
-    assert 'role="button"' in grid and 'tabindex="0"' in grid
+    # each picture is inside a real button: picked by keyboard, named by its alt text
+    assert re.search(r'<button type="button" data-url="[^"]+" class="media-picker-row[^"]*"><img [^>]*alt="keys', grid)
     from fasthtml.common import to_xml
     from soloblog.ui import StockResults
     stock = to_xml(StockResults("pexels", [{"thumb": "https://t/x.jpg", "full": "https://f/x.jpg", "alt": ""}]))
-    assert 'role="button"' in stock and 'alt="Pexels photo"' in stock
+    assert re.search(r'<button type="button"[^>]*class="stock-picker-row[^"]*"><img [^>]*alt="Pexels photo"', stock)
     js = Path("soloblog/js/media_picker.js").read_text(encoding="utf-8")
-    assert "e.key !== 'Enter' && e.key !== ' '" in js
     assert "htmx:afterSettle" in js and "img.dataset.added" in js
 
 
