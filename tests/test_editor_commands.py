@@ -753,7 +753,7 @@ def test_media_details_sit_beside_the_page_on_a_wide_screen():
     assert "window.innerWidth - left - 22.5 * rem >= 50 * rem" in place
     assert "_dockBeside(panel, dock);" in place and "column.parentElement.getBoundingClientRect().right" in js
     # nothing there until a file is picked; its ✕ puts it away again
-    assert "panel.hidden = !open;" in js and "panel.toggleAttribute('data-open', !!open);" in js
+    assert "if (open && !panel.open) panel.show();" in js and "panel.toggleAttribute('data-open', !!open);" in js
     assert "document.addEventListener('htmx:afterSettle', placeMediaDetails)" in js
     toggle = js[js.index("function toggleMediaDetails"):js.index("function placeMediaDetails")]
     assert "if (panel.hasAttribute('data-docked')) { _showDocked(panel); return; }" in toggle
