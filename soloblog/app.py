@@ -766,7 +766,7 @@ class SameOriginOnly:
     SAFE = ("GET", "HEAD", "OPTIONS")
     # server-to-server endpoints other sites are meant to POST to; they
     # never act on a session, so there's nothing for CSRF to ride
-    OPEN = ("/ap/inbox", "/webmention", "/stripe/webhook")
+    OPEN = ("/ap/inbox", "/webmention", "/stripe/webhook", "/csp-report")
     # the API takes only a key in a header, never the login cookie - a page
     # on another site can't ride on it, so there's nothing to check
     OPEN_PREFIXES = ("/api/", "/micropub", "/indieauth/token", "/indieauth/revoke", "/mcp", "/ghost/api/")
