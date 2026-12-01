@@ -95,12 +95,14 @@ def test_stats_page_counts_visitor_views(admin, client):
         assert admin.get(f"/admin/stats?range={key}").status_code == 200
     # the months keep their names where the site writes the day first -
     # every one read "1 2026"
-    from datetime import date
-    from soloblog import settings
+    from datetime import datetime
+    from soloblog import settings, tz
+    # the site's day, not this computer's - near midnight they're different months
+    today = datetime.now(tz.site_zone()).date()
     settings.set_many({"english_spelling": "gb"})
     try:
         page = admin.get("/admin/stats?range=12m").text
-        assert date.today().strftime("%b %Y") in page and f"1 {date.today().year}" not in page
+        assert today.strftime("%b %Y") in page and f"1 {today.year}" not in page
         assert admin.get("/admin/stats?range=90d").status_code == 200
     finally:
         settings.set_many({"english_spelling": "us"})
