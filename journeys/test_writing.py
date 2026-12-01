@@ -478,3 +478,26 @@ def test_the_toolbar_is_one_stop_for_tab(owner):
     assert second != first and w.page.evaluate("() => document.activeElement.tabIndex") == 0
     w.page.keyboard.press("Tab")
     assert w.page.evaluate("() => !!document.activeElement.closest('.CodeMirror')")
+
+
+def test_the_admin_takes_html_only_through_its_own_policies(owner):
+    """On the admin's pages the browser enforces Trusted Types: HTML any
+    script writes passes the default policy, which keeps it as it was but
+    for what could run; no other policy can be made, and a script from
+    another site can't be loaded. The site's own pages only report."""
+    w = owner
+    w.go("/admin/new")
+    got = w.page.evaluate("""() => {
+        const d = document.createElement('div');
+        d.innerHTML = '<img src="/x.png" onerror="window.ran=1"><a href=" javascript:window.ran=2">a</a>'
+            + '<script>window.ran=3<\\/script><b class="kept">kept</b>';
+        const rows = document.createElement('tbody');
+        rows.innerHTML = '<tr><td>row</td></tr>';
+        let other = false, far = false;
+        try { trustedTypes.createPolicy('other', { createHTML: s => s }); } catch (e) { other = true; }
+        try { document.createElement('script').src = 'https://cdn.example.org/x.js'; } catch (e) { far = true; }
+        document.createElement('script').src = '/static/vendor/htmx-2.0.7.min.js';
+        return [d.innerHTML, rows.innerHTML, other, far]; }""")
+    assert got == ['<img src="/x.png"><a>a</a><b class="kept">kept</b>', "<tr><td>row</td></tr>", True, True]
+    w.go("/")
+    assert w.page.evaluate("() => trustedTypes.defaultPolicy === null")

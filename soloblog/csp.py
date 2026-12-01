@@ -28,7 +28,16 @@ def nonce_scripts(html: str) -> str:
     return re.sub(r"<script\b", f'<script nonce="{NONCE}"', html, flags=re.I)
 
 
-def policy(nonce: str) -> str:
+# the admin's own pages: only Soloblog's scripts run there, never code an
+# owner added, so Trusted Types are enforced; elsewhere only reported
+OWN_PAGES = ("/admin", "/login", "/setup")
+
+
+def enforces_trusted_types(path: str) -> bool:
+    return path.startswith(OWN_PAGES)
+
+
+def policy(nonce: str, trusted_types: bool = False) -> str:
     return "; ".join([
         "default-src 'self'",
         f"script-src 'nonce-{nonce}' 'strict-dynamic'",
@@ -51,7 +60,11 @@ def policy(nonce: str) -> str:
         # what the browser blocked is told to the site (report_line, below)
         f"report-uri {REPORT_PATH}",
         "report-to csp",
-    ])
+    ] + ([
+        # HTML reaches the page only through trusted_types.js's two policies
+        "require-trusted-types-for 'script'",
+        "trusted-types soloblog default",
+    ] if trusted_types else []))
 
 
 REPORT_PATH = "/csp-report"
@@ -60,10 +73,10 @@ REPORTING = f'csp="{REPORT_PATH}"'.encode()
 
 
 def report_only_policy() -> str:
-    """Trusted Types, reported but not enforced: the browser says where a
-    script writes HTML into the page without a checked policy, and lets
-    it. Enforcing is the next step, once every such place goes through
-    one (docs/ROADMAP.md)."""
+    """Trusted Types, reported but not enforced, on pages that can run
+    code the owner added (custom code, analytics, ads): the browser says
+    where a script writes HTML into the page without a checked policy,
+    and lets it."""
     return f"require-trusted-types-for 'script'; report-uri {REPORT_PATH}; report-to csp"
 
 
@@ -91,6 +104,8 @@ def report_line(report: dict) -> str | None:
     blocked = str(body.get("blocked-uri") or body.get("blockedURL") or "")
     page = urlsplit(str(body.get("document-uri") or body.get("documentURL") or "")).path or "/"
     if directive.startswith("require-trusted-types-for") or blocked == "trusted-types-sink":
+        if body.get("disposition") == "enforce":
+            return f"The security policy blocked a script on {page} from adding code without a checked policy"
         return f"A script on {page} wrote HTML into the page without a checked policy (only reported, not blocked)"
     if not directive or blocked.split(":")[0] in _NOISE:
         return None
@@ -131,8 +146,10 @@ class ContentSecurityPolicy:
             if scope["method"] != "HEAD":
                 headers = [(k, v) for k, v in headers if k.lower() != b"content-length"]
                 headers.append((b"content-length", str(len(body)).encode()))
-            headers.append((b"content-security-policy", policy(nonce).encode()))
-            headers.append((b"content-security-policy-report-only", report_only_policy().encode()))
+            enforced = enforces_trusted_types(scope["path"])
+            headers.append((b"content-security-policy", policy(nonce, enforced).encode()))
+            if not enforced:
+                headers.append((b"content-security-policy-report-only", report_only_policy().encode()))
             headers.append((b"reporting-endpoints", REPORTING))
             await send({**start, "headers": headers})
             await send({"type": "http.response.body", "body": body})

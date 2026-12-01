@@ -736,8 +736,38 @@ def test_what_the_security_policy_blocks_shows_in_site_health(client, admin):
     assert lines.count("The security policy blocked an embed from player.example.com on /post/hi") == 1
     assert "The security policy blocked a script from cdn.example.org on /" in lines
     assert any("on /about wrote HTML" in line and "only reported" in line for line in lines)
+    enforced = {"type": "csp-violation", "body": {"documentURL": "https://blog.example/admin/posts", "disposition": "enforce",
+                                                  "effectiveDirective": "require-trusted-types-for",
+                                                  "blockedURL": "trusted-types-sink"}}
+    client.post("/csp-report", content=json.dumps([enforced]), headers={"content-type": "application/reports+json"})
+    lines = [e["message"] for e in health.problems() if e["where"] == "soloblog.csp"]
+    assert any("blocked a script on /admin/posts" in line for line in lines)
     assert not any("secret" in line or "extension" in line for line in lines)
     assert health.log_where("soloblog.csp") == "Security policy"
     # junk, a huge body or a flood never fails and never fills the log
     for body in (b"", b"not json", b"[1, 2]", b'{"csp-report": "x"}', b"x" * 70000):
         assert client.post("/csp-report", content=body).status_code == 204
+
+
+def test_trusted_types_are_enforced_on_the_admins_own_pages(client, admin):
+    """Only Soloblog's own scripts run on the admin's pages, so there the
+    browser enforces Trusted Types, with just our two policies loaded
+    first; pages that can run code the owner added only report."""
+    for path in ("/admin/posts", "/admin/settings"):
+        page = admin.get(path)
+        policy = page.headers["content-security-policy"]
+        assert "require-trusted-types-for 'script'" in policy and "trusted-types soloblog default" in policy
+        assert "content-security-policy-report-only" not in page.headers
+        head = page.text.split("</head>")[0]
+        # the first script in the page, before any that writes HTML
+        first = head[head.index("<script"):]
+        assert first.index("createPolicy('default'") < first.index("</script>")
+    for path in ("/", "/login"):
+        page = client.get(path)
+        policy = page.headers["content-security-policy"]
+        if path == "/":
+            assert "require-trusted-types-for" not in policy
+            assert "require-trusted-types-for 'script'" in page.headers["content-security-policy-report-only"]
+            assert "createPolicy('default'" not in page.text
+        else:
+            assert "trusted-types soloblog default" in policy

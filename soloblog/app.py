@@ -128,6 +128,7 @@ VISITOR_THEME_INIT_JS = js.read("visitor_theme_init.js")
 PICTURE_VERSIONS_JS = js.read("picture_versions.js")
 DESIGN_OPEN_EARLY_JS = js.read("design_open_early.js")
 DEMO_NOTE_EARLY_JS = js.read("demo_note_early.js")
+TRUSTED_TYPES_JS = js.read("trusted_types.js")
 
 
 def analytics_tags(provider: str, site_id: str):
@@ -285,6 +286,9 @@ def apply_site_config(req, session):
         req.hdrs.insert(0, Script(VISITOR_THEME_INIT_JS, nonce=csp.NONCE))
     if settings.get("visitor_theme_switching") == "1":
         req.hdrs.append(Script(src="/static/vendor/theme-change-2.5.0.js", nonce=csp.NONCE))
+    # first of all, before any script can write HTML (csp.py)
+    if csp.enforces_trusted_types(path):
+        req.hdrs.insert(0, Script(TRUSTED_TYPES_JS, nonce=csp.NONCE))
 
 
 class SiteLanguage:

@@ -397,6 +397,14 @@ The admin follows a small, deliberate set of rules. Keep new UI inside them.
   htmx never runs scripts inside swapped-in HTML, so anything a live
   update needs belongs in `app.js`. `ACTIONS_JS` (app.py) lists the other
   attributes: `data-confirm`, `data-copy`, `data-open-dialog`...
+- **HTML a script writes goes through `setHTML`** (`actions.js`), never
+  `innerHTML =` (a test checks). On the admin's own pages the browser
+  enforces Trusted Types (`csp.py`, `js/trusted_types.js`): `setHTML`'s
+  `soloblog` policy passes our own HTML as it is, and the `default`
+  policy cleans the rest - htmx's swaps, the editor's libraries - of
+  `<script>`, `on...` attributes and `javascript:` links. A script there
+  can't load from another site. Public pages only report, since they run
+  code the owner added.
 - **Words visitors see go through `i18n.t()`.** `i18n.t("Share")`, or
   `i18n.t("Read it on {site}", site=host)` with placeholders filled in
   after translating; `i18n.plural(n, "{n} post", "{n} posts")` for counts.

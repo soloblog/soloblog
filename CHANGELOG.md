@@ -233,8 +233,9 @@ versions may include breaking changes; they'll always be listed here.
 - Another site can't load the admin's pages or data into its own
 - On an HTTPS site the admin's login cookie is __Host-blog_session,
   which only this site can set; you stay signed in through the change
-- Browsers report where a script writes HTML into a page without a
-  checked policy (Trusted Types), so it can be made a rule later
+- On the admin's pages, browsers let scripts write HTML only through
+  Soloblog's own checked policies (Trusted Types); on the site's pages
+  they report where a script doesn't
 
 ## [1.0.0-beta] - 2026-11-17
 

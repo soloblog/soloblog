@@ -44,13 +44,14 @@ def test_no_invalid_escapes_in_the_source():
 
 def test_every_html_write_goes_through_the_policy():
     """A script writes HTML into the page only through setHTML, which uses
-    the 'soloblog' Trusted Types policy where the browser has it - so
-    enforcing the policy later has one place to check."""
+    the 'soloblog' Trusted Types policy where the browser has it - the
+    one place to check for what the admin's pages enforce."""
     import re
     from soloblog.js import _HERE
     for path in sorted(_HERE.glob("*.js")):
         js = path.read_text(encoding="utf-8")
         writes = re.findall(r"\.(?:innerHTML|outerHTML)\s*=(?!=)|insertAdjacentHTML\(|document\.write\(", js)
-        allowed = 1 if path.name == "actions.js" else 0  # setHTML's own
+        # setHTML's own, and the admin's default policy's cleaning
+        allowed = 1 if path.name in ("actions.js", "trusted_types.js") else 0
         assert len(writes) == allowed, (path.name, writes)
     assert "trustedTypes.createPolicy('soloblog'" in (_HERE / "actions.js").read_text(encoding="utf-8")
