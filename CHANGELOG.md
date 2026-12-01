@@ -219,8 +219,6 @@ versions may include breaking changes; they'll always be listed here.
   Esc closes them, and the keyboard goes back to where it was
 - On a phone, Post settings open over the editor as a dialog: Esc closes
   them, and the keyboard goes back to Settings
-- Backup's link to what's using the disk opens Site health's Status tab,
-  where the disk is
 
 ### Security
 

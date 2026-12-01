@@ -238,10 +238,6 @@ def BackupTab(inspect_result=None, source="", from_bucket=False, locked=None):
         ), inspect_result is not None or bool(locked)),
         CloudStoragePanel(),
         ImportPanel(),
-        # the Status tab by name: Site health otherwise reopens the tab last
-        # used, where there's no disk to jump to
-        P(A("See what's using the disk", href="/admin/health?tab=status#disk", cls="link"),
-          cls="text-xs text-base-content/60 px-1"),
         cls="flex flex-col gap-3"
     )
 
