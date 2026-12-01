@@ -192,6 +192,8 @@ versions may include breaking changes; they'll always be listed here.
 - The header menu underlines the page you're on
 - A folding section's heading is a heading for screen readers too, with
   the button that folds it inside, and find in page opens a folded one
+- The editor's Help opens over the page as a dialog: Esc closes it, and
+  the keyboard goes back to what opened it
 
 ### Security
 

@@ -1,29 +1,35 @@
 // The Help panel (EditorHelpPanel): a drawer from the right, like Post
 // settings. section: where to open it (start, shortcuts...).
 var MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
-function toggleEditorHelp(open, section) {
+function toggleEditorHelp(open, section, now) {
   var panel = document.getElementById('editor-help-panel');
   if (!panel) return;
-  if (open === undefined) open = panel.classList.contains('translate-x-full');
+  if (open === undefined) open = !panel.open;
   var scroll = document.getElementById('editor-help-scroll');
-  if (open) scroll.classList.remove('hidden');
-  // hidden once it has slid away - laid out off screen, it slows down typing
-  else setTimeout(function () { if (panel.classList.contains('translate-x-full')) scroll.classList.add('hidden'); }, 250);
-  if (!open) panelClosed(panel);
-  var wasOpen = !panel.hasAttribute('inert');
-  panel.classList.toggle('translate-x-full', !open);
-  panel.toggleAttribute('inert', !open);
-  document.getElementById('editor-help-backdrop').classList.toggle('hidden', !open);
   if (open) {
-    if (!wasOpen) _panelFrom.set(panel, document.activeElement);
+    if (!panel.open) panel.showModal();
+    scroll.classList.remove('hidden');
+    // slides in from the side once it's on screen
+    requestAnimationFrame(function () { panel.classList.remove('translate-x-full'); });
     // not on a touch screen: the keyboard would cover the panel
     if (_keyboardToHand()) panel.querySelector('input[type=search]').focus({ preventScroll: true });
-    else if (document.activeElement) document.activeElement.blur();  // the keyboard would cover it
+    else if (document.activeElement) document.activeElement.blur();
     _loadEditorHelp().then(function () {
       var to = section && panel.querySelector('[data-help-section="' + section + '"]');
       scroll.scrollTop = to ? to.offsetTop - _helpHead() : 0;
     });
+    return;
   }
+  panel.classList.add('translate-x-full');
+  // slides away, then closes - or at once, when what's next needs the
+  // page (Insert writes into the post)
+  var shut = function () {
+    if (!panel.classList.contains('translate-x-full')) return;
+    if (panel.open) panel.close();
+    // not laid out while closed - its 2,000 parts slowed typing
+    scroll.classList.add('hidden');
+  };
+  if (now) shut(); else setTimeout(shut, 200);
 }
 function openEditorHelp(section) { toggleEditorHelp(true, section); }
 // its parts come the first time it opens - half the editor's page otherwise
@@ -96,15 +102,16 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     var b = e.target.closest('[data-help-insert]');
     if (!b || !window._activeEasyMDE) return;
-    toggleEditorHelp(false);
+    toggleEditorHelp(false, null, true);
     window._activeEasyMDE.insertBlock(b.closest('[data-help-example], [data-help-entry]').querySelector('code').textContent);
   });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !panel.classList.contains('translate-x-full') &&
-        !document.querySelector('dialog[open], :popover-open')) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleEditorHelp(false);
-    }
-  }, true);
+  // Esc: the browser closes a dialog; it slides away first
+  panel.addEventListener('cancel', function (e) {
+    e.preventDefault();
+    toggleEditorHelp(false);
+  });
+  // a click outside it (on the dimmed page) closes it, as a drawer does
+  panel.addEventListener('click', function (e) {
+    if (e.target === panel) toggleEditorHelp(false);
+  });
 });
