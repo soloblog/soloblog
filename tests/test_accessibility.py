@@ -234,3 +234,19 @@ def test_the_comment_form_fills_in_name_and_email(admin, client):
     html = client.get(f"/post/{slug}").text
     assert re.search(r'<input[^>]*name="author_name"[^>]*autocomplete="name"', html)
     assert re.search(r'<input[^>]*name="email"[^>]*autocomplete="email"', html)
+
+
+def test_the_comment_form_labels_stay_while_typing(admin, client):
+    """Name and Email are labels above the fields, not placeholders that
+    go as soon as typing starts - and the email's reason stays under it,
+    read with the field."""
+    slug = save_post(admin, title="Labelled comment post")
+    html = client.get(f"/post/{slug}").text
+    email = re.search(r'<input[^>]*name="email"[^>]*>', html).group(0)
+    name = re.search(r'<input[^>]*name="author_name"[^>]*>', html).group(0)
+    assert "placeholder" not in email and "placeholder" not in name
+    label = re.search(r'aria-labelledby="([^"]+)"', email).group(1)
+    assert re.search(rf'id="{label}"[^>]*>\s*Email\s*<', html)
+    hint = re.search(r'aria-describedby="([^"]+)"', email).group(1)
+    assert re.search(rf'id="{hint}"[^>]*>\s*Your email confirms the comment and is never shown\.', html)
+    assert "aria-labelledby=" in name

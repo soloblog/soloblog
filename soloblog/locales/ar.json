@@ -133,7 +133,7 @@
  "{n} posts": "{n} مقالة",
  "{n} posts|few": "{n} مقالات",
  "Nothing published yet.": "لم يُنشر شيء بعد.",
- "Email (for confirmation, never shown publicly)": "البريد الإلكتروني (للتأكيد، لا يظهر للعموم)",
+ "Your email confirms the comment and is never shown.": "يؤكد بريدك الإلكتروني التعليق ولا يظهر أبدًا.",
  "Post": "نشر",
  "Discard": "تجاهل",
  "Post comment": "نشر التعليق",

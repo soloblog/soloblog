@@ -126,7 +126,7 @@
  "{n} post": "{n} article",
  "{n} posts": "{n} articles",
  "Nothing published yet.": "Rien de publié pour l'instant.",
- "Email (for confirmation, never shown publicly)": "E-mail (pour confirmer, jamais affiché)",
+ "Your email confirms the comment and is never shown.": "Votre e-mail confirme le commentaire et n'est jamais affiché.",
  "Post": "Publier",
  "Discard": "Annuler",
  "Post comment": "Publier le commentaire",

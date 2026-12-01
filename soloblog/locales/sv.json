@@ -126,7 +126,7 @@
  "{n} post": "{n} inlägg",
  "{n} posts": "{n} inlägg",
  "Nothing published yet.": "Inget publicerat än.",
- "Email (for confirmation, never shown publicly)": "E-post (för bekräftelse, visas aldrig)",
+ "Your email confirms the comment and is never shown.": "Din e-post bekräftar kommentaren och visas aldrig.",
  "Post": "Publicera",
  "Discard": "Släng",
  "Post comment": "Publicera kommentar",

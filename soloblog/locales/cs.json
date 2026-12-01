@@ -127,7 +127,7 @@
  "{n} posts": "{n} příspěvků",
  "{n} posts|few": "{n} příspěvky",
  "Nothing published yet.": "Zatím nic nevyšlo.",
- "Email (for confirmation, never shown publicly)": "E-mail (pro potvrzení, nikde se nezobrazí)",
+ "Your email confirms the comment and is never shown.": "Váš e-mail potvrdí komentář a nikde se nezobrazí.",
  "Post": "Odeslat",
  "Discard": "Zahodit",
  "Post comment": "Odeslat komentář",

@@ -126,7 +126,7 @@
  "{n} post": "{n} innlegg",
  "{n} posts": "{n} innlegg",
  "Nothing published yet.": "Ingenting publisert ennå.",
- "Email (for confirmation, never shown publicly)": "E-post (for bekreftelse, vises aldri)",
+ "Your email confirms the comment and is never shown.": "E-posten din bekrefter kommentaren og vises aldri.",
  "Post": "Send",
  "Discard": "Forkast",
  "Post comment": "Send kommentar",

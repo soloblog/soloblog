@@ -126,7 +126,7 @@
  "{n} post": "{n} kirjoitus",
  "{n} posts": "{n} kirjoitusta",
  "Nothing published yet.": "Mitään ei ole vielä julkaistu.",
- "Email (for confirmation, never shown publicly)": "Sähköposti (vahvistusta varten, ei näy muille)",
+ "Your email confirms the comment and is never shown.": "Sähköpostisi vahvistaa kommentin, eikä sitä näytetä muille.",
  "Post": "Lähetä",
  "Discard": "Hylkää",
  "Post comment": "Lähetä kommentti",

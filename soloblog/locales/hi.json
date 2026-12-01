@@ -126,7 +126,7 @@
  "{n} post": "{n} पोस्ट",
  "{n} posts": "{n} पोस्ट",
  "Nothing published yet.": "अभी कुछ प्रकाशित नहीं हुआ।",
- "Email (for confirmation, never shown publicly)": "ईमेल (पुष्टि के लिए, कभी दिखाया नहीं जाता)",
+ "Your email confirms the comment and is never shown.": "आपका ईमेल टिप्पणी की पुष्टि करता है और कभी दिखाया नहीं जाता।",
  "Post": "भेजें",
  "Discard": "रद्द करें",
  "Post comment": "टिप्पणी भेजें",
