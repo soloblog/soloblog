@@ -831,8 +831,10 @@ def Beside(*content, side="left", cls="", width="data-[beside]:w-52", room=None,
             cls=f"flex flex-col gap-6 {SCROLLS} group-data-[beside]/side:sticky group-data-[beside]/side:overflow-y-auto "
                           "group-data-[beside]/side:top-[calc(var(--header-h,0px)+1.5rem)] "
                           "group-data-[beside]/side:max-h-[calc(100vh-var(--header-h,0px)-var(--footer-h,0px)-3rem)]"),
-        # placed straight away, not after the whole page loads, so it doesn't jump
-        Script("placeSidePanels()", nonce=csp.NONCE),
+        # placed as soon as the page is read, before images load, so it
+        # doesn't jump - app.js, which has it, is deferred until then
+        Script("document.addEventListener('DOMContentLoaded', function () { placeSidePanels(); });",
+               nonce=csp.NONCE),
         data_side_panel=side, data_side_room=room, **attrs,
         # pb: the panel stops short of the page's foot, not flush on the footer
         cls=f"group/side print:hidden {cls} data-[beside]:m-0 data-[beside]:absolute data-[beside]:inset-y-0 data-[beside]:pb-6 "

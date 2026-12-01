@@ -198,6 +198,8 @@ versions may include breaking changes; they'll always be listed here.
   the keyboard goes back to what opened it
 - A wrong password or two-factor code is marked on its field, and a
   screen reader reads the error with it
+- Pages show sooner: the site's scripts load alongside the page instead
+  of holding it up
 
 ### Security
 
