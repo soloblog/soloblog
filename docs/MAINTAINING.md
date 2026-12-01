@@ -165,6 +165,12 @@ holds released code.
   the rate limits). It's squash-merged (one commit per change, its message written as
   [CLAUDE.md](../CLAUDE.md#commit-messages) says) and the branch
   deleted. The maintainer has the last word on every merge.
+- **The maintainer's own small changes** - wording, a layout fix, a
+  setting moved, the docs - are committed straight to `master` and
+  `1.1`, after the same local checks, with no branch or pull request.
+  Larger or riskier work (site-wide scripts, security headers, markup
+  every page shares) keeps the branch and pull request, so it can be
+  read whole before it's merged.
 - **A release:** the version branch is merged into `master` (a merge
   commit, so its history stays), `master` is tagged `v1.1.0`, and the
   next branch, `1.2`, starts from there
