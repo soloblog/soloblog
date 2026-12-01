@@ -191,7 +191,7 @@ def test_the_owner_moves_a_social_link_with_its_button_and_hears_where_it_went(o
     second, the order field follows, and a screen reader is told where
     the row went."""
     owner.go("/admin/settings?tab=profile")
-    owner.page.locator("summary:has-text('Social links')").first.click()
+    owner.page.locator("[data-panel] > h2 button:has-text('Social links')").first.click()
     rows = owner.page.locator("[data-sortable] > li")
     first, second = rows.nth(0).get_attribute("data-key"), rows.nth(1).get_attribute("data-key")
     total = rows.count()

@@ -26,7 +26,7 @@ def test_add_a_passkey_and_log_in_with_it(browser, site, set_up, older):
     try:
         sign_in(w)
         w.go("/admin/settings?tab=security")
-        w.page.locator("summary:has-text('Passkeys')").first.click()
+        w.page.locator("[data-panel] > h2 button:has-text('Passkeys')").first.click()
         w.page.fill("#passkey-name", f"Journey key {older}")
         w.page.get_by_role("button", name="Add a passkey").click()
         w.page.wait_for_url("**toast=Passkey*")

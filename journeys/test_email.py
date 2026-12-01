@@ -19,8 +19,11 @@ def link_in(message, base):
 def open_sending(w):
     """Sending email is set up once: a row whose Edit opens it."""
     panel = w.page.locator("[data-panel=email-sending]")
-    if panel.get_attribute("open") is None:
-        panel.locator("summary").click()
+    if panel.get_attribute("data-open") is None:
+        panel.locator(":scope > h2 button").click()
+        # open, and done sliding open - mid-way its fields are still clipped
+        w.page.wait_for_function("() => { const p = document.querySelector('[data-panel=email-sending]');"
+                                 " return p.hasAttribute('data-open') && !p._fold; }")
 
 
 def set_up_email(w, address="owner@example.com"):
@@ -215,7 +218,7 @@ def test_the_environment_list_leads_to_a_setting_saved_here(owner):
     # Site health > Environment, under its Email heading
     owner.go("/admin/health?tab=env")
     env = owner.page.locator("[data-panel=health-env-email]")
-    assert env.locator("summary").inner_text().strip().startswith("Email")
+    assert env.locator(":scope > h2").inner_text().strip().startswith("Email")
     row = env.locator("div.py-2", has=owner.page.get_by_text("SMTP_HOST", exact=True))
     # set in Settings, not on the host: it's set, and says where
     assert row.locator(".badge").inner_text() == "Set"
