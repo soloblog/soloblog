@@ -239,6 +239,17 @@ def run_remote() -> list:
 
 # ---- kept between visits
 
+# what these checks are - this file's own code. Results kept from other
+# code (an update that rewords or adds a check) are run again, not shown
+# in the old words for a day
+def _code() -> str:
+    import hashlib
+    with open(__file__, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:12]
+
+
+_CODE = _code()
+
 def refresh():
     """Runs them all now and keeps the results."""
     global _running
@@ -246,7 +257,7 @@ def refresh():
         return
     try:
         results = run_remote()
-        settings.set_many({"health_remote_results": json.dumps({"at": utcnow().isoformat(),
+        settings.set_many({"health_remote_results": json.dumps({"at": utcnow().isoformat(), "code": _CODE,
                                                                "results": results})})
     except Exception as e:  # a background thread - never let it die silently
         log.warning("remote checks: %s", e)
@@ -269,7 +280,7 @@ def stored() -> list:
         return []
     data = _kept()
     age = health._ago(data.get("at"))
-    if AUTOMATIC and (age is None or age > timedelta(days=1)):
+    if AUTOMATIC and (age is None or age > timedelta(days=1) or data.get("code") != _CODE):
         _in_background()
     return [r for r in data.get("results") or [] if isinstance(r, dict) and r.get("status") in health.ORDER]
 
