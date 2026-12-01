@@ -12,6 +12,21 @@ function _bufToB64u(buf) {
   new Uint8Array(buf).forEach(function (b) { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+// the browser's own converters where it has them (they keep up with the
+// standard's new fields); the helpers above where it doesn't
+function _creationOptions(opts) {
+  if (PublicKeyCredential.parseCreationOptionsFromJSON) return PublicKeyCredential.parseCreationOptionsFromJSON(opts);
+  opts.challenge = _b64uToBuf(opts.challenge);
+  opts.user.id = _b64uToBuf(opts.user.id);
+  (opts.excludeCredentials || []).forEach(function (c) { c.id = _b64uToBuf(c.id); });
+  return opts;
+}
+function _requestOptions(opts) {
+  if (PublicKeyCredential.parseRequestOptionsFromJSON) return PublicKeyCredential.parseRequestOptionsFromJSON(opts);
+  opts.challenge = _b64uToBuf(opts.challenge);
+  (opts.allowCredentials || []).forEach(function (c) { c.id = _b64uToBuf(c.id); });
+  return opts;
+}
 function _passkeyStatus(id, text) {
   var el = document.getElementById(id);
   if (el) { el.textContent = text; paintStatus(el, 'text-error'); }
@@ -21,13 +36,10 @@ async function addPasskey() {
   if (!passkeysSupported()) return _passkeyStatus('passkey-status', "This browser can't make passkeys");
   try {
     var opts = await (await fetch('/admin/passkeys/options', { method: 'POST' })).json();
-    opts.challenge = _b64uToBuf(opts.challenge);
-    opts.user.id = _b64uToBuf(opts.user.id);
-    (opts.excludeCredentials || []).forEach(function (c) { c.id = _b64uToBuf(c.id); });
-    var cred = await navigator.credentials.create({ publicKey: opts });
+    var cred = await navigator.credentials.create({ publicKey: _creationOptions(opts) });
     var body = {
       name: document.getElementById('passkey-name').value,
-      credential: {
+      credential: typeof cred.toJSON === 'function' ? cred.toJSON() : {
         id: cred.id, rawId: _bufToB64u(cred.rawId), type: cred.type,
         response: {
           clientDataJSON: _bufToB64u(cred.response.clientDataJSON),
@@ -51,10 +63,8 @@ async function loginWithPasskey() {
   if (!passkeysSupported()) return _passkeyStatus('passkey-login-status', "This browser can't use passkeys");
   try {
     var opts = await (await fetch('/login/passkey/options', { method: 'POST' })).json();
-    opts.challenge = _b64uToBuf(opts.challenge);
-    (opts.allowCredentials || []).forEach(function (c) { c.id = _b64uToBuf(c.id); });
-    var cred = await navigator.credentials.get({ publicKey: opts });
-    var body = {
+    var cred = await navigator.credentials.get({ publicKey: _requestOptions(opts) });
+    var body = typeof cred.toJSON === 'function' ? cred.toJSON() : {
       id: cred.id, rawId: _bufToB64u(cred.rawId), type: cred.type,
       response: {
         clientDataJSON: _bufToB64u(cred.response.clientDataJSON),

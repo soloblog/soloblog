@@ -15,7 +15,7 @@ def test_setting_up_and_signing_in(browser, site, set_up):
     other = Window(browser, site["base"])
     other.go("/login")
     other.page.fill("input[name=password]", PASSWORD + "x")
-    other.page.get_by_role("button", name="Log in").click()
+    other.page.get_by_role("button", name="Log in", exact=True).click()
     other.page.wait_for_load_state("networkidle")
     assert "Wrong password" in other.page.content() and "/admin" not in other.page.url
     other.close()

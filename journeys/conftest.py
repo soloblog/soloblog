@@ -156,7 +156,7 @@ def phone(browser, site):
 def sign_in(w):
     w.go("/login")
     w.page.fill("input[name=password]", PASSWORD)
-    w.page.get_by_role("button", name="Log in").click()
+    w.page.get_by_role("button", name="Log in", exact=True).click()
     w.page.wait_for_load_state("networkidle")
     assert "/login" not in w.page.url, "couldn't sign in"
 

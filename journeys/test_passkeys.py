@@ -1,0 +1,43 @@
+"""A passkey: the owner adds one in Settings > Security, logs out, and logs
+back in with it - a virtual authenticator standing in for a fingerprint."""
+import pytest
+
+from conftest import Window, sign_in
+
+# an older browser, without the converters it now has built in
+OLDER = """delete PublicKeyCredential.parseCreationOptionsFromJSON;
+delete PublicKeyCredential.parseRequestOptionsFromJSON;
+delete PublicKeyCredential.prototype.toJSON;"""
+
+
+@pytest.mark.parametrize("older", [False, True], ids=["today", "older-browser"])
+def test_add_a_passkey_and_log_in_with_it(browser, site, set_up, older):
+    # a passkey belongs to a host name - not an IP address
+    w = Window(browser, site["base"].replace("127.0.0.1", "localhost"))
+    if older:
+        w.page.add_init_script(OLDER)
+    cdp = w.context.new_cdp_session(w.page)
+    cdp.send("WebAuthn.enable")
+    cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+        "protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
+        "hasUserVerification": True, "isUserVerified": True, "automaticPresenceSimulation": True}})
+    try:
+        sign_in(w)
+        w.go("/admin/settings?tab=security")
+        w.page.locator("summary:has-text('Passkeys')").first.click()
+        w.page.fill("#passkey-name", f"Journey key {older}")
+        w.page.get_by_role("button", name="Add a passkey").click()
+        w.page.wait_for_url("**toast=Passkey*")
+        w.page.wait_for_load_state("networkidle")
+        assert f"Journey key {older}" in w.page.content()
+        w.go("/admin/posts")
+        w.page.locator("button:has-text('Log out')").first.evaluate("b => b.form.requestSubmit()")
+        w.page.wait_for_load_state("networkidle")
+        w.go("/login")
+        w.page.get_by_role("button", name="Log in with a passkey").click()
+        w.page.wait_for_load_state("networkidle")
+        w.page.wait_for_timeout(500)
+        assert "/login" not in w.page.url, w.page.locator("#passkey-login-status").text_content()
+        assert w.go("/admin/posts").url.endswith("/admin/posts")
+    finally:
+        w.close()
