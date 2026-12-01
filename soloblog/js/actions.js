@@ -63,10 +63,21 @@ function panelClosed(panel) {
 // the search box in it - moved before anything's drawn, so no keyboard comes up
 function showDialog(d) {
   d.showModal();
+  _dialogFocus(d);
+}
+function _dialogFocus(d) {
   if (_keyboardToHand()) return;
   d.tabIndex = -1;
   d.focus({ preventScroll: true });
 }
+// A dialog's buttons say what they do to it (command="show-modal" and
+// "close", commandfor= its id), and a browser that knows them does it
+// itself; the click handler below is for one that doesn't. Opened that
+// way, the dialog still takes the focus on a touch screen (_dialogFocus)
+var _COMMANDS = 'commandForElement' in HTMLButtonElement.prototype;
+document.addEventListener('command', function (e) {
+  if (e.command === 'show-modal' && e.target.tagName === 'DIALOG') setTimeout(function () { _dialogFocus(e.target); });
+}, true);
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (!t.closest) return;
@@ -89,9 +100,10 @@ document.addEventListener('click', function (e) {
     var drawer = el.closest('.drawer-side');
     var toggle = drawer && drawer.parentElement.querySelector(':scope > .drawer-toggle');
     if (d && toggle) toggle.checked = false;
-    if (d) showDialog(d);
+    // the button's own command= opens it where the browser knows how
+    if (d && !_COMMANDS) showDialog(d);
   }
-  if ((el = t.closest('[data-close-dialog]'))) {
+  if ((el = t.closest('[data-close-dialog]')) && !_COMMANDS) {
     var c = document.getElementById(el.getAttribute('data-close-dialog'));
     if (c) c.close();
   }
