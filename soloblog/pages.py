@@ -305,15 +305,17 @@ def _fold(html, heads, level, open_):
         # is hidden "until found": the browser's find-in-page still opens it
         hid = _id_of(heading) or f"fold-{len(parts)}"
         heading = re.sub(r"^(<h[23]\b[^>]*>)(.*)(</h[23]>)$",
-                         lambda m: (f'{m.group(1)}<button type="button" data-fold-toggle '
+                         lambda m, hid=hid, copy=copy: (f'{m.group(1)}<button type="button" data-fold-toggle '
                                     f'aria-expanded="{"true" if open_ else "false"}" aria-controls="{hid}-body" '
+                                    # a phone's 44px to tap, as a fold's own title had
                                     f'class="flex w-full items-start justify-between gap-3 text-start cursor-pointer '
+                                    f'pointer-coarse:min-h-11 '
                                     f'aria-[expanded=true]:[&>svg]:rotate-180">'
                                     # room at its end for the copy-link button, which sits over the row
                                     f'<span class="min-w-0{" pe-8" if copy else ""}">{m.group(2)}</span>'
                                     f'{_FOLD_CHEVRON}</button>{m.group(3)}'),
                          heading.strip(), count=1, flags=re.S)
-        body = f' hidden="until-found"' if not open_ else ""
+        body = ' hidden="until-found"' if not open_ else ""
         parts.append(f'<div class="relative {gap}" data-fold>{heading}'
                      f'<div id="{hid}-body" data-fold-body class="pt-3 [&[hidden]]:pt-0 [&>:first-child]:mt-0"{body}>{inner}</div>'
                      f'{copy or ""}</div>')
