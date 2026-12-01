@@ -212,3 +212,18 @@ def test_the_page_keeps_clear_of_a_phones_notch_and_home_bar(client):
     body = re.search(r"<body[^>]*>", html).group(0)
     assert "pl-[env(safe-area-inset-left)]" in body and "pr-[env(safe-area-inset-right)]" in body
     assert "safe-area-inset-bottom" in to_xml(SoundButton("/uploads/a.mp3"))
+
+
+def test_the_page_says_its_colour_scheme_before_the_stylesheet(client):
+    from soloblog import settings
+    keep = {k: settings.get(k) for k in ("theme_mode", "theme", "theme_dark")}
+    try:
+        settings.set_many({"theme_mode": "dark", "theme": "light", "theme_dark": "dark"})
+        assert re.search(r'<meta[^>]*name="color-scheme"[^>]*content="dark"', client.get("/").text)
+        settings.set_many({"theme_mode": "light"})
+        assert re.search(r'<meta[^>]*name="color-scheme"[^>]*content="light"', client.get("/").text)
+        settings.set_many({"theme_mode": "auto"})
+        assert re.search(r'<meta[^>]*name="color-scheme"[^>]*content="light dark"', client.get("/").text)
+    finally:
+        settings.set_many({k: v or "" for k, v in keep.items()})
+    assert client.get("/").text.count('name="color-scheme"') == 1
