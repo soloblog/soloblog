@@ -24,7 +24,7 @@ def AdminMenuButton():
     rail doesn't show."""
     return Button(HAMBURGER_SVG, Span("Open the admin menu", cls="sr-only"), type="button",
                   data_toggles="admin-drawer", data_tip="Menu",
-                  cls="btn btn-ghost btn-sm btn-square drawer-button tooltip tooltip-bottom lg:hidden")
+                  cls="btn btn-ghost btn-sm btn-square tooltip tooltip-bottom lg:hidden")
 
 
 def AdminMenu(fill="bg-base-100", logout_form=True):

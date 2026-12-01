@@ -439,11 +439,10 @@ def test_update_now_calls_the_hook(admin, monkeypatch):
 def test_admin_sidebar(admin, client):
     settings.set_many({"contact_enabled": "1"})
     html = admin.get("/admin/media").text
-    # two copies: in the rail on a wide screen and in the drawer
-    assert html.count("data-admin-nav") == 2 and 'class="drawer ' in html and "data-admin-rail" in html
-    assert 'for="admin-drawer"' in html and html.count('id="admin-logout-form"') == 1
+    # two copies: in the rail on a wide screen and in the menu over the page on a phone
+    assert html.count("data-admin-nav") == 2 and re.search(r'<dialog[^>]*id="admin-drawer"', html) and "data-admin-rail" in html
+    assert html.count('data-toggles="admin-drawer"') == 2 and html.count('id="admin-logout-form"') == 1
     side = html[html.index("data-admin-nav"):]
-    import re
     def active(h):
         return re.findall(r'<a [^>]*aria-current="page"[^>]*class="menu-active"[^>]*>', h[h.index("data-admin-nav"):])
     assert len(active(html)) == 2 and 'href="/admin/media"' in active(html)[0]
@@ -923,7 +922,7 @@ def test_the_admin_is_a_size_up_and_the_site_menu_14px(admin, client):
         assert c in ADMIN_SCALE
     assert "'" not in ADMIN_SCALE and '"' not in ADMIN_SCALE  # a quote in a class trips themes.lean_css
     css = Path("static/css/input.css").read_text(encoding="utf-8")
-    assert re.search(r'data-admin class="drawer \[&amp;_\.btn-sm\]', admin.get("/admin/posts").text)
+    assert re.search(r'data-admin class="\[&amp;_\.btn-sm\]', admin.get("/admin/posts").text)
     assert "data-admin" not in client.get("/").text
     assert 'text-xl sm:text-2xl font-bold min-w-0">Posts and pages' in admin.get("/admin/posts").text
     home = client.get("/").text
@@ -1046,7 +1045,7 @@ def test_getting_started_says_what_its_buttons_do(admin):
         settings.set_many(before)
     from soloblog import app as app_module
     js = app_module.ACTIONS_JS
-    assert "drawer.parentElement.querySelector(':scope > .drawer-toggle')" in js and "toggle.checked = false" in js
+    assert "el.closest('#admin-drawer')" in js and "toggleAdminMenu(false)" in js
 
 
 def test_every_settings_page_is_in_the_search(admin):

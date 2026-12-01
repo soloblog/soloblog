@@ -179,3 +179,22 @@ def test_a_swipe_on_the_phone_menu_leaves_the_text_where_it_is(owner_phone):
     assert w.page.evaluate("() => document.querySelector('.editor-sheet [data-scroll-hint]').scrollTop") > 30
     assert sheet.get_by_role("tablist").bounding_box()["y"] == tabs_at
     assert w.page.evaluate(PLACE)[0] == top
+
+
+def test_the_admin_menu_opens_over_the_page_on_a_phone(owner_phone):
+    """The menu button opens the admin menu over the page: the browser
+    keeps the page out of reach, Esc closes it, and the keyboard goes back
+    to the button."""
+    w = owner_phone
+    w.go("/admin/posts")
+    button = w.page.locator("header button[data-toggles=admin-drawer]")
+    button.focus()
+    w.page.keyboard.press("Enter")
+    w.page.wait_for_function("() => document.getElementById('admin-drawer').matches(':modal')")
+    w.page.wait_for_timeout(300)
+    menu = w.page.locator("#admin-drawer")
+    assert menu.get_by_role("link", name="Posts and pages").is_visible()
+    w.page.keyboard.press("Escape")
+    w.page.wait_for_timeout(400)
+    assert not menu.evaluate("d => d.open")
+    assert w.page.evaluate("() => document.activeElement.getAttribute('data-toggles')") == "admin-drawer"

@@ -884,7 +884,7 @@ def test_every_sidebar_scrolls_alike(admin):
     # the page showed through Help's foot - so it's on a box inside
     media = admin.get("/admin/media").text
     for html, panel in ((edit, 'id="editor-help-panel"'), (media, 'id="media-details-panel"'),
-                        (media, 'class="drawer-side')):
+                        (media, 'id="admin-drawer"')):
         assert "mask-image" not in tag(html, panel) and "data-scroll-hint" not in tag(html, panel), panel
     inner = next_tag(media, 'id="media-details-panel"')
     assert "data-scroll-hint" in inner and ui.SCROLLS.split()[0] in inner and "bg-base" not in inner

@@ -1,5 +1,5 @@
 // A drawer or sidebar opening closes every menu left open under it - the
-// admin sidebar (its checkbox), and any slide-over (media details, post
+// admin menu (toggleAdminMenu), and any slide-over (media details, post
 // settings, the editor's help), which open by losing translate-x-full -
 // however it was opened: a click, a key, a shortcut
 function closeMenus() {
@@ -8,9 +8,6 @@ function closeMenus() {
     document.activeElement.closest('.dropdown, .easymde-dropdown');
   if (inMenu) document.activeElement.blur();
 }
-document.addEventListener('change', function (e) {
-  if (e.target.classList && e.target.classList.contains('drawer-toggle') && e.target.checked) closeMenus();
-});
 new MutationObserver(function (changes) {
   changes.forEach(function (c) {
     if (c.oldValue && c.oldValue.indexOf('translate-x-full') >= 0 && !c.target.classList.contains('translate-x-full')) {
@@ -118,14 +115,41 @@ document.addEventListener('htmx:afterSettle', function (e) {
   vv.addEventListener('resize', seen);
   seen();
 })();
-// the admin drawer's open and close buttons: real buttons, for the keyboard
-// and screen readers, flipping daisyUI's hidden checkbox (data-toggles)
+// The admin menu on a phone (ui.Layout): a dialog over the page, opened by
+// the top bar's menu button and closed by its ✕ (both data-toggles), Esc
+// or a click on the dimmed page - sliding in from the left and back out.
+// Opened, any menu left open under it closes
+function toggleAdminMenu(open) {
+  var menu = document.getElementById('admin-drawer');
+  if (!menu) return;
+  if (open === undefined) open = !menu.open;
+  if (open) {
+    closeMenus();
+    if (!menu.open) menu.showModal();
+    requestAnimationFrame(function () { menu.classList.remove('-translate-x-full'); });
+    return;
+  }
+  menu.classList.add('-translate-x-full');
+  setTimeout(function () { if (menu.classList.contains('-translate-x-full') && menu.open) menu.close(); }, 200);
+}
 document.addEventListener('click', function (e) {
-  var btn = e.target.closest && e.target.closest('button[data-toggles]');
-  var box = btn && document.getElementById(btn.getAttribute('data-toggles'));
-  if (!box) return;
-  box.checked = !box.checked;
-  box.dispatchEvent(new Event('change', {bubbles: true}));
+  var btn = e.target.closest && e.target.closest('button[data-toggles="admin-drawer"]');
+  if (btn) toggleAdminMenu();
+});
+document.addEventListener('DOMContentLoaded', function () {
+  var menu = document.getElementById('admin-drawer');
+  if (!menu) return;
+  menu.addEventListener('cancel', function (e) { e.preventDefault(); toggleAdminMenu(false); });
+  menu.addEventListener('click', function (e) { if (e.target === menu) toggleAdminMenu(false); });
+});
+// wide enough for the rail, the menu over the page has gone (lg:hidden) -
+// closed too, or the page would stay out of reach behind it
+window.addEventListener('resize', function () {
+  var menu = document.getElementById('admin-drawer');
+  if (menu && menu.open && matchMedia('(min-width: 64rem)').matches) {
+    menu.classList.add('-translate-x-full');
+    menu.close();
+  }
 });
 // A page shown in a Design page's live preview (or a preset's) keeps
 // showing it as you click around in the frame: a link to another page of

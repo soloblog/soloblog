@@ -202,12 +202,15 @@ def Layout(*content, settings, logged_in=False, pinned_tree=(), admin_page=False
     if not admin:
         return title, page
     # admin pages: the menu in the rail on a wide screen (above), else in
-    # a drawer - daisyUI's, opened by the top bar's menu button
+    # a dialog opened by the top bar's menu button (toggleAdminMenu) - over
+    # the page, which the browser keeps out of reach; Esc closes it and the
+    # focus goes back to the button. It slides in from the left, as the
+    # other side panels do from the right
     return title, Div(
-        # the buttons that open and close it are what's pressed and read out
-        Input(type="checkbox", id="admin-drawer", cls="drawer-toggle", aria_hidden="true", tabindex="-1"),
-        Div(page, cls="drawer-content min-w-0"),
-        Div(Label(fr="admin-drawer", aria_label="Close the admin menu", cls="drawer-overlay"),
-            AdminSidebar(settings), cls="drawer-side z-40"),
-        data_admin=True, cls=f"drawer {ADMIN_SCALE}"
+        Div(page, cls="min-w-0"),
+        Dialog(AdminSidebar(settings), id="admin-drawer", aria_label="Admin menu",
+               cls="fixed inset-y-0 start-0 end-auto m-0 h-auto max-h-none max-w-none p-0 border-0 bg-transparent "
+                   "text-base-content -translate-x-full transition-transform duration-200 backdrop:bg-black/40 "
+                   "lg:hidden"),
+        data_admin=True, cls=ADMIN_SCALE
     )
