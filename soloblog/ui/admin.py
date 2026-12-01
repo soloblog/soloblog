@@ -274,8 +274,8 @@ def AdminSidebar(settings, in_margin=False, rail=False):
     if rail:
         # in AdminRail: no card of its own - the rail is the frame
         return Nav(*parts, data_admin_nav=True, aria_label="Admin", cls="w-full flex flex-col flex-1 min-h-0")
-    # daisyUI's drawer-side doesn't scroll a menu taller than the screen
-    # (Settings and Help both open), it cut it off
+    # the screen's height, its own list scrolling - a menu taller than the
+    # screen (Settings and Help both open) was cut off
     return Nav(Div(*parts, cls="h-full p-3 flex flex-col"),
                data_admin_nav=True, data_own_scroll=True, aria_label="Admin",
                cls="h-dvh w-64 bg-base-100 border-r-[length:var(--border)] border-base-300")

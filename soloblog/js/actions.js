@@ -111,9 +111,7 @@ document.addEventListener('click', function (e) {
     var d = document.getElementById(el.getAttribute('data-open-dialog'));
     // opened from a drawer (the admin menu on a phone): the drawer goes -
     // closing the dialog left it open, and it looked as if nothing closed
-    var drawer = el.closest('.drawer-side');
-    var toggle = drawer && drawer.parentElement.querySelector(':scope > .drawer-toggle');
-    if (d && toggle) toggle.checked = false;
+    if (d && el.closest('#admin-drawer') && typeof toggleAdminMenu === 'function') toggleAdminMenu(false);
     // the button's own command= opens it where the browser knows how -
     // unless the click can't carry it out: its default cancelled, or the
     // button made busy (busy.js) as its htmx request started

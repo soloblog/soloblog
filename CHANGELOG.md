@@ -221,6 +221,8 @@ versions may include breaking changes; they'll always be listed here.
   them, and the keyboard goes back to Settings
 - The editor's Go to list always ends with Insert a section…, and on a
   phone it opens the bar's own grid of sections
+- On a phone, the admin menu opens over the page as a dialog: Esc closes
+  it, and the keyboard goes back to the menu button
 
 ### Security
 
