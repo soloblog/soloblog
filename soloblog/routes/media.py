@@ -10,7 +10,7 @@ from soloblog import settings
 from soloblog import posts
 from soloblog import stock
 from soloblog.actions import on, EL
-from soloblog.ui import DRAWER_W, DRAWER_BACKDROP, DOCKED_FILL, SCROLLS, Tabs, TABS_CLS
+from soloblog.ui import DRAWER_W, DOCKED_FILL, SCROLLS, Tabs, TABS_CLS
 from soloblog.ui import rows_per_page
 from soloblog.ui import IconAction, SaveBar, MediaPickerDialog, MediaPickerButton
 from soloblog.ui import (Layout, EmptyState, ListHeader, BulkButton, SearchField, FilterSelect, list_summary, RowCheck, TICK_ROW, TICK_ROW_CLS, FIELD_GAP, FormField, SettingsPanel, TRASH_SVG, RESTORE_SVG, UPLOAD_SVG,
@@ -286,10 +286,11 @@ def MediaDetailsDrawer():
     different content shape, and pulling it into a shared helper would
     mean threading both through one generic API for two call sites."""
     drawer_fill = glass_fill(settings)
+    # a dialog: on a phone it opens over the page (showModal) - the browser
+    # keeps the page out of reach, closes it on Esc and gives the focus
+    # back; beside the page on a wide screen it opens alongside (show)
     return (
-        Div(id="media-details-backdrop", cls=DRAWER_BACKDROP,
-            **on("click", "toggleMediaDetails", False)),
-        Div(Div(
+        Dialog(Div(
             Div(
                 H2("Details", id="media-details-title", cls="font-semibold"),
                 Button(X_SVG, type="button", cls="btn btn-sm btn-ghost btn-square",
@@ -300,10 +301,11 @@ def MediaDetailsDrawer():
                 id="media-details-content"),
             # the fade is a mask: on the panel itself it would fade its fill too
             data_scroll_hint=True, cls=f"h-full overflow-y-auto overscroll-contain p-3 {SCROLLS}"),
-            id="media-details-panel", aria_label="File details", inert=True, data_own_scroll=True,
-            cls=f"fixed inset-y-0 right-0 z-40 {DRAWER_W} translate-x-full {drawer_fill} "
-                f"shadow-xl transition-transform duration-200 {DOCKED_FILL}"
-        )
+            id="media-details-panel", aria_label="File details", data_own_scroll=True,
+            cls=f"fixed inset-y-0 start-auto end-0 z-40 m-0 h-auto max-h-none p-0 border-0 text-base-content "
+                f"{DRAWER_W} translate-x-full {drawer_fill} shadow-xl transition-transform duration-200 "
+                f"backdrop:bg-black/40 {DOCKED_FILL}"
+        ),
     )
 
 
