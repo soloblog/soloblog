@@ -149,3 +149,27 @@ def test_a_list_keeps_its_filters_until_cleared(owner):
     w.go("/admin/posts")
     assert "kind=pages" not in w.page.url, w.page.url
     assert "All" in w.page.locator("button[popovertarget='filter-kind']").inner_text()
+
+
+def test_a_menu_is_moved_through_with_the_arrow_keys(owner):
+    """Opened from the keyboard, a menu's first item has the focus; the
+    arrows go down and up it, End to the last, and it wraps round."""
+    w = owner
+    w.go("/")
+    w.page.locator("button[popovertarget=nav-admin-menu]").focus()
+    w.page.keyboard.press("Enter")
+    # the menu takes the focus as it opens, a moment after the key
+    w.page.wait_for_function("() => document.activeElement.closest('#nav-admin-menu')")
+
+    def focused():
+        return w.page.evaluate("() => document.activeElement.textContent.trim()")
+    items = w.page.evaluate("() => [...document.querySelectorAll('#nav-admin-menu a, #nav-admin-menu button')]"
+                            ".filter(e => e.offsetParent).map(e => e.textContent.trim())")
+    assert focused() == items[0]
+    w.page.keyboard.press("ArrowDown")
+    assert focused() == items[1]
+    w.page.keyboard.press("ArrowUp")
+    w.page.keyboard.press("ArrowUp")
+    assert focused() == items[-1]
+    w.page.keyboard.press("Home")
+    assert focused() == items[0]
