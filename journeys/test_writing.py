@@ -317,7 +317,7 @@ def test_the_editors_help_opens_jumps_inserts_and_steps_out_of_the_way(owner):
     w.page.locator("#editor-bar [aria-label=Help]").first.click()
     panel = w.page.locator("#editor-help-panel")
     w.page.wait_for_timeout(300)
-    assert panel.get_attribute("inert") is None and w.page.evaluate(shown)
+    assert panel.evaluate("d => d.open && d.matches(':modal')") and w.page.evaluate(shown)
     assert panel.locator("#editor-help-guide").is_visible()
     # a part's name, then Insert on its first example
     panel.locator("[data-help-jump=sections]").click()
@@ -328,9 +328,19 @@ def test_the_editors_help_opens_jumps_inserts_and_steps_out_of_the_way(owner):
     part.locator("details summary").first.click()
     part.locator("[data-help-insert]:visible").first.click()
     w.page.wait_for_timeout(400)
-    assert panel.get_attribute("inert") is not None
+    assert not panel.evaluate("d => d.open")
     assert "Section:" in w.page.evaluate("() => window._activeEasyMDE.value()")
     assert not w.page.evaluate(shown)
+    # Esc closes it, and the keyboard is back on the button that opened it
+    help_button = w.page.locator("#editor-bar [aria-label=Help]").first
+    help_button.focus()
+    w.page.keyboard.press("Enter")
+    w.page.wait_for_timeout(300)
+    assert panel.evaluate("d => d.open")
+    w.page.keyboard.press("Escape")
+    w.page.wait_for_timeout(400)
+    assert not panel.evaluate("d => d.open")
+    assert w.page.evaluate("() => document.activeElement.getAttribute('aria-label')") == "Help"
 
 
 def _link_by_title(w, tag):
