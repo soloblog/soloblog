@@ -276,11 +276,22 @@ function copyHeadingLink(btn) {
 // way to it before the jump, from a link or from the address itself
 function openFoldsTo(id) {
   var el = id && document.getElementById(id);
+  return openFoldsAround(el) ? el : null;
+}
+// every fold around el opened - a <details>, or a folding section's body
+// (its heading's button says so); true when one was shut
+function openFoldsAround(el) {
   var opened = false;
-  for (var d = el && el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
-    if (!d.open) { d.open = true; opened = true; }
+  for (var p = el && el.parentElement; p; p = p.parentElement) {
+    if (p.tagName === 'DETAILS' && !p.open) { p.open = true; opened = true; }
+    if (p.hasAttribute('data-fold-body') && p.hidden) {
+      p.hidden = false;
+      var btn = document.querySelector('[aria-controls="' + p.id + '"]');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      opened = true;
+    }
   }
-  return opened ? el : null;
+  return opened;
 }
 // A link to a heading on the same page (the contents, a heading's own
 // link, a footnote) moves there without adding a step to the browser's

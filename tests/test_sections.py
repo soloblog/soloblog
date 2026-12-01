@@ -213,7 +213,10 @@ def test_hero_and_bento_and_a_sections_width(admin, client):
         assert 'id="fix-it"' in hero and "Come along" in hero and "[--glass-opacity:85%]" in hero
         # not inside the fold of the heading before it
         before = page[page.index('id="before"'):page.index('data-section="hero"')]
-        assert "</details>" in before  # the fold before it ends before it
+        # the fold before it ends before it - the section isn't in its body
+        from bs4 import BeautifulSoup
+        hero_tag = BeautifulSoup(page, "html.parser").find(attrs={"data-section": "hero"})
+        assert "data-fold-body" in before and not hero_tag.find_parent(attrs={"data-fold-body": True})
         # wide by default, full, and kept in the column when it says so
         assert page.count("w-screen mx-[calc(50%-50vw)]") == 3
         assert '@lg:col-span-2 @lg:row-span-2' in page and 'data-section="bento"' in page
@@ -958,7 +961,7 @@ def test_a_sections_heading_appears_with_its_section(admin, client):
     head = re.search(r'<h2 [^>]*id="plans"[^>]*>', page).group(0)
     assert "reveal-item" in head and 'data-reveal="zoom"' in head
     folded = _headed(admin, client, "Appear: Rise", heading_fold="open")
-    assert "<summary" in folded and re.search(r'<h2 [^>]*id="plans"[^>]*data-reveal="rise"', folded)
+    assert "data-fold>" in folded and re.search(r'<h2 [^>]*id="plans"[^>]*data-reveal="rise"', folded)
 
 
 def test_every_section_follows_one_design(admin, client):

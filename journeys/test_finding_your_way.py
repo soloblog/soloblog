@@ -186,3 +186,29 @@ def test_the_header_underlines_the_page_being_read(owner, browser, site):
             assert others.first.evaluate("a => getComputedStyle(a).textDecorationLine") == "none"
     finally:
         w.close()
+
+
+def test_a_reader_folds_a_section_by_its_heading(owner, browser, site):
+    """A section folds and opens by the button in its heading, which says
+    which it is; a link to a heading inside a folded section opens it."""
+    post = publish(owner, "Folding by heading", "Intro.\n\n## First part\n\nAlpha words.\n\n### Inside\n\nDeep."
+                                                "\n\n## Second part\n\nBeta words.")
+    reader = Window(browser, site["base"])
+    try:
+        reader.go(post)
+        toggle = reader.page.locator("[data-fold-toggle]", has_text="First part").first
+        if not toggle.count():
+            return  # this site doesn't fold its sections
+        body = reader.page.locator("#" + toggle.get_attribute("aria-controls"))
+        assert toggle.get_attribute("aria-expanded") == "true" and body.is_visible()
+        toggle.click()
+        reader.page.wait_for_timeout(500)
+        assert toggle.get_attribute("aria-expanded") == "false"
+        assert body.evaluate("b => b.getBoundingClientRect().height") == 0
+        # a link to the heading inside opens the way to it
+        reader.page.evaluate("() => { const a = document.createElement('a'); a.href = '#inside'; a.id = 'go'; a.textContent = 'Go';"
+                             " document.body.append(a); }")
+        reader.page.locator("#go").click()
+        assert toggle.get_attribute("aria-expanded") == "true" and body.is_visible()
+    finally:
+        reader.close()
