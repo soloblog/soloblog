@@ -1005,7 +1005,7 @@ stays at `/post/` and its name instead:
   `reset-password`, `search`, `series`, `setup`, `signin`, `signout`,
   `tag`, `tags`, `wiki`
 - **Feeds, files and connections:** `.well-known`, `admin`, `admin.js`,
-  `ads.txt`, `ap`, `api`, `app.js`, `atom.xml`, `card.png`, `favicon.ico`,
+  `ads.txt`, `ap`, `api`, `app.js`, `atom.xml`, `card.png`, `csp-report`, `favicon.ico`,
   `feed.json`, `ghost`, `healthz`, `indieauth`, `manifest.webmanifest`,
   `mcp`, `micropub`, `nodeinfo`, `robots.txt`, `rss`, `sitemap.xml`,
   `static`, `stripe`, `uploads`, `webmention`
