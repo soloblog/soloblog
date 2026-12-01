@@ -129,8 +129,7 @@ html[data-popover-open] .tooltip:after {
    browser can't blur inside something still fading, so it snapped on
    at the end. */
 html[data-glass] .drawer-side,
-html[data-glass] .drawer-backdrop,
-html[data-glass] :is(#editor-help-panel, #media-details-panel)::backdrop,
+html[data-glass] :is(#editor-help-panel, #media-details-panel, #post-settings-panel)::backdrop,
 html[data-glass] :is(.modal[open], .modal-open, .modal-toggle:checked + .modal) {
   /* a light blur - the page stays recognisable behind, just quieter */
   -webkit-backdrop-filter: blur(4px);
@@ -161,20 +160,15 @@ html[data-glass] .modal { -webkit-backdrop-filter: blur(0); backdrop-filter: blu
     transition-behavior: allow-discrete;
   }
 }
-/* the editor's and Media's drawers (DRAWER_BACKDROP, ui) fade their
-   backdrop in and out with the panel's slide, like the admin sidebar's */
+/* the side panels opened over the page - Help, Post settings, Media's
+   details - are dialogs, their dimming the dialog's own backdrop: faded
+   in like the admin sidebar's, so they all open alike */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-animate] .drawer-backdrop {
-    transition: opacity 0.3s ease-out, display 0.3s;
-    transition-behavior: allow-discrete;
+  html[data-animate] :is(#editor-help-panel, #media-details-panel, #post-settings-panel)::backdrop {
+    transition: opacity 0.3s ease-out;
   }
-  html[data-animate] .drawer-backdrop.hidden { opacity: 0; }
-  /* the editor's Help is a dialog, its dimming the dialog's own backdrop:
-     faded in the same, so all three side panels open alike */
-  html[data-animate] :is(#editor-help-panel, #media-details-panel)::backdrop { transition: opacity 0.3s ease-out; }
   @starting-style {
-    html[data-animate] .drawer-backdrop:not(.hidden) { opacity: 0; }
-    html[data-animate] :is(#editor-help-panel, #media-details-panel)[open]::backdrop { opacity: 0; }
+    html[data-animate] :is(#editor-help-panel, #media-details-panel, #post-settings-panel)[open]::backdrop { opacity: 0; }
   }
 }
 

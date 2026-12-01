@@ -470,7 +470,9 @@ def test_post_settings_sits_beside_the_editor_where_theres_room(admin):
     assert "panel.style.transition = 'none'" in place and "b.hidden = dock" in place
     assert "localStorage" not in js
     assert "if (panel.hasAttribute('data-docked')) return;" in js
-    assert "if (e.key === 'Escape' && !postSettingsDocked() && !document.querySelector('dialog[open], :popover-open'))" in js
+    # a dialog: over the editor it's modal (Esc is the browser's, sliding away
+    # first); beside it, shown - Esc does nothing
+    assert "panel.showModal()" in js and "panel.show();" in js and "addEventListener('cancel'" in js
     page = admin.get("/admin/new").text
     inner = page[page.rindex("<", 0, page.index('id="post-settings"')):page.index(">", page.index('id="post-settings"'))]
     assert "data-scroll-hint" in inner and "overflow-y-auto" in inner

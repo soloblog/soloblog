@@ -2,8 +2,8 @@
 // room for it, always there, as the admin's rail is on the left (ui.AdminRail);
 // a sidebar, opened over the text with Settings, everywhere else and in
 // Focus mode. open: true, false, or 'button' (the Settings button). Between
-// the two it changes at once. As a rail it's under a sidebar's backdrop
-// (z-[39]), dimmed with the page; as a sidebar it's over it
+// the two it changes at once. A dialog either way: shown beside the
+// editor, opened over it (showModal) as a sidebar
 // a line on its right, where it meets the room past it - the page's
 // column has the one on its left (ui.Layout)
 var _DOCKED_CLS = ['z-30', 'top-12', 'border-r-[length:var(--border)]', 'border-base-300'];
@@ -14,20 +14,23 @@ function postSettingsDocked() {
 }
 function togglePostSettings(open) {
   var panel = document.getElementById('post-settings-panel');
-  var backdrop = document.getElementById('post-settings-backdrop');
   if (!panel) return;
   // beside the editor it's always there - nothing to open or close
   if (panel.hasAttribute('data-docked')) return;
   if (open === 'button') open = true;
-  var wasOpen = !panel.hasAttribute('inert');
-  if (!open) panelClosed(panel);
-  panel.classList.toggle('translate-x-full', !open);
-  // closed, it's off-screen: out of reach of Tab and screen readers too
-  panel.toggleAttribute('inert', !open);
-  backdrop.classList.toggle('hidden', !open);
-  if (open && !wasOpen) panelOpened(panel);
-  // on a touch screen the keyboard would cover it
-  if (open && !matchMedia('(hover: hover)').matches && document.activeElement) document.activeElement.blur();
+  if (open) {
+    // over the editor: the browser keeps the page out of reach, closes it
+    // on Esc and gives the focus back when it closes
+    if (!panel.open) panel.showModal();
+    requestAnimationFrame(function () { panel.classList.remove('translate-x-full'); });
+    // on a touch screen the keyboard would cover it
+    if (!matchMedia('(hover: hover)').matches && document.activeElement) document.activeElement.blur();
+  } else {
+    panel.classList.add('translate-x-full');
+    setTimeout(function () {
+      if (panel.classList.contains('translate-x-full') && panel.open && !panel.hasAttribute('data-docked')) panel.close();
+    }, 200);
+  }
   // the back-to-top button checks the drawer on every scroll
   // (SCROLL_TOP_JS, app.py) - a scroll event makes it look now
   window.dispatchEvent(new Event('scroll'));
@@ -53,13 +56,14 @@ function placePostSettings() {
     document.documentElement.toggleAttribute('data-settings-docked', dock);
     _DOCKED_CLS.forEach(function (c) { panel.classList.toggle(c, dock); });
     _SLIDING_CLS.forEach(function (c) { panel.classList.toggle(c, !dock); });
-    document.getElementById('post-settings-backdrop').classList.add('hidden');
+    // the other way of being open: over the editor, or beside it - closed,
+    // then opened as that. Beside it, it's always open
+    if (panel.open) panel.close();
     if (dock) {
       panel.classList.remove('translate-x-full');
-      panel.removeAttribute('inert');
+      panel.show();
     } else {
       panel.classList.add('translate-x-full');
-      panel.setAttribute('inert', '');
     }
     // its ✕ and the Settings button are the sidebar's: as a rail it's
     // always there, nothing to open or close
@@ -81,11 +85,14 @@ document.addEventListener('DOMContentLoaded', placePostSettings);
 window.addEventListener('resize', placePostSettings);
 new MutationObserver(placePostSettings).observe(document.documentElement, { attributes: true,
                                                                             attributeFilter: ['data-focus-mode'] });
-// Esc closes a slide-over; a card beside the editor stays
-document.addEventListener('keydown', function (e) {
-  // what's on top first: closing Compare's dialog closed the panel under it too
-  if (e.key === 'Escape' && !postSettingsDocked() && !document.querySelector('dialog[open], :popover-open'))
-    togglePostSettings(false);
+// Esc: the browser closes the dialog over the editor at once - it slides
+// away first; and a click outside it, on the dimmed page, closes it too.
+// Beside the editor, Esc does nothing (a dialog opened with show)
+document.addEventListener('DOMContentLoaded', function () {
+  var panel = document.getElementById('post-settings-panel');
+  if (!panel) return;
+  panel.addEventListener('cancel', function (e) { e.preventDefault(); togglePostSettings(false); });
+  panel.addEventListener('click', function (e) { if (e.target === panel) togglePostSettings(false); });
 });
 
 // a time to publish means it's meant to be published - without this, a
