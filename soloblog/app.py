@@ -484,6 +484,11 @@ class SecurityHeaders:
                     headers.append((b"cache-control", b"public, max-age=31536000, immutable"))
                 elif admin and not static and not has_cache:
                     headers.append((b"cache-control", b"private, no-store"))
+                # another site can't load the admin's pages or JSON into its
+                # own; never the public pages or /uploads, which newsletters
+                # in webmail and other sites' embeds load
+                if scope["path"].startswith("/admin"):
+                    headers.append((b"cross-origin-resource-policy", b"same-origin"))
                 if hsts:
                     headers.append((b"strict-transport-security", b"max-age=31536000"))
                 message = {**message, "headers": headers}
