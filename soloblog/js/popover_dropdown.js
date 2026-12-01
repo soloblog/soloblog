@@ -167,3 +167,41 @@ document.addEventListener('toggle', function (e) {
   if (e.target.hasAttribute && e.target.hasAttribute('popover')) _syncPopoverOpen();
 }, true);
 document.addEventListener('htmx:afterSwap', _syncPopoverOpen);
+
+// A menu (a popover .menu): moved through as menus are everywhere - the
+// arrows go up and down its items, Home and End to the first and last.
+// Opened from the keyboard, its first item has the focus. Tab still
+// leaves it, and Esc closes it (the browser's own).
+var _menuByKey = 0;
+// a row's ⋯ menu only on a phone - from sm up the same popover is the row's own icons
+var _phoneRow = window.matchMedia('(width < 40rem)');
+function _openMenu(el) {
+  var menu = el.closest && el.closest('[popover]:popover-open');
+  if (!menu) return null;
+  if (menu.matches('.menu, [data-more-menu]') || (menu.matches('[data-row-menu]') && _phoneRow.matches)) return menu;
+  return null;
+}
+function _menuItems(menu) {
+  return [].filter.call(menu.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]), [tabindex="0"]'),
+    function (el) { return el.offsetParent !== null && !el.closest('[hidden]'); });
+}
+document.addEventListener('keydown', function (e) {
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Enter' || e.key === ' ') _menuByKey = Date.now();
+  var menu = _openMenu(e.target);
+  if (!menu || e.target.matches('input, textarea, select')) return;
+  var step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  var items = _menuItems(menu), at = items.indexOf(document.activeElement);
+  var to = step ? (at + step + items.length) % items.length
+                : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : -1;
+  if (to < 0 || !items.length) return;
+  e.preventDefault();
+  items[to].focus();
+});
+document.addEventListener('toggle', function (e) {
+  var menu = e.target;
+  if (e.newState !== 'open' || !menu.matches || _openMenu(menu) !== menu) return;
+  if (Date.now() - _menuByKey > 500) return;
+  var first = _menuItems(menu)[0];
+  if (first) first.focus();
+}, true);
