@@ -711,3 +711,11 @@ def test_results_kept_from_other_code_are_checked_again(monkeypatch):
         assert ran == [1]
     finally:
         settings.set_many({"health_remote": keep or "", "health_remote_results": ""})
+
+
+def test_the_disk_link_opens_the_status_tab(admin):
+    """Backup's "See what's using the disk" names the Status tab: without it
+    Site health reopened the tab last used, which has no disk to jump to."""
+    backup = admin.get("/admin/settings?tab=backup").text
+    assert 'href="/admin/health?tab=status#disk"' in backup
+    assert 'id="disk"' in admin.get("/admin/health?tab=status").text
