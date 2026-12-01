@@ -291,3 +291,19 @@ def test_slides_and_the_slider_are_named_carousels(admin, client):
     deck = client.get(f"/post/{slug}").text
     assert 'aria-label="Slides"' in deck and 'aria-roledescription="slide"' in deck
     assert 'aria-label="1 of 3"' in deck and re.search(r'role="status" class="slides-count', deck)
+
+
+def test_a_wrong_password_is_tied_to_its_field(app):
+    """The login's error names the field it's about: the password is
+    marked wrong, and the error is read with it."""
+    from starlette.testclient import TestClient
+    c = TestClient(app, follow_redirects=True)
+    html = c.post("/login", data={"password": "not the password at all"}).text
+    field = re.search(r'<input[^>]*name="password"[^>]*>', html).group(0)
+    assert 'aria-invalid="true"' in field and 'aria-describedby="form-error"' in field
+    assert re.search(r'id="form-error"[^>]*role="alert"|role="alert"[^>]*id="form-error"', html)
+    from soloblog.ui.forms import FormField
+    from fasthtml.common import Input
+    from soloblog.ui import WRONG
+    both = to_xml(FormField("Code", Input(name="code", **WRONG("Wrong")), help="Help line."))
+    assert re.search(r'aria-describedby="form-error ff-\d+-h"', both)
