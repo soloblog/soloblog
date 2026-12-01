@@ -180,6 +180,8 @@
  "This post is protected with a password.": "Det här inlägget är lösenordsskyddat.",
  "Open it": "Öppna det",
  "Password": "Lösenord",
+ "Show password": "Visa lösenord",
+ "Hide password": "Dölj lösenord",
  "Open": "Öppna",
  "That's not the password.": "Det är inte rätt lösenord.",
  "Blog": "Blogg",

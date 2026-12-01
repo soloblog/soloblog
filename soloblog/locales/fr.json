@@ -180,6 +180,8 @@
  "This post is protected with a password.": "Cet article est protégé par un mot de passe.",
  "Open it": "L'ouvrir",
  "Password": "Mot de passe",
+ "Show password": "Afficher le mot de passe",
+ "Hide password": "Masquer le mot de passe",
  "Open": "Ouvrir",
  "That's not the password.": "Ce n'est pas le bon mot de passe.",
  "Blog": "Blog",

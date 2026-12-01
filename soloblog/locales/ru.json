@@ -185,6 +185,8 @@
  "This post is protected with a password.": "Эта запись защищена паролем.",
  "Open it": "Открыть",
  "Password": "Пароль",
+ "Show password": "Показать пароль",
+ "Hide password": "Скрыть пароль",
  "Open": "Открыть",
  "That's not the password.": "Неверный пароль.",
  "Blog": "Блог",

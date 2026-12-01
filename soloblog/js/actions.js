@@ -99,6 +99,19 @@ document.addEventListener('click', function (e) {
     var det = el.closest('details');
     if (det) det.removeAttribute('open');
   }
+  // a password field's eye (ui.PasswordInput): shows what's typed, and
+  // hides it again; its words say which it does next
+  if ((el = t.closest('[data-password-toggle]'))) {
+    var pw = el.parentNode.querySelector('input');
+    var showing = pw.type === 'password';
+    pw.type = showing ? 'text' : 'password';
+    var word = showing ? el.dataset.hide : el.dataset.show;
+    el.setAttribute('aria-label', word);
+    el.setAttribute('data-tip', word);
+    el.querySelector('[data-shown-off]').classList.toggle('hidden', showing);
+    el.querySelector('[data-shown-on]').classList.toggle('hidden', !showing);
+    pw.focus();
+  }
   if ((el = t.closest('[data-copy]'))) {
     var copyBtn = el;
     // "Copied" for a moment, in a button that keeps its width - a

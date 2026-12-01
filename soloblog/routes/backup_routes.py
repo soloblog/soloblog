@@ -16,6 +16,7 @@ from soloblog import storage
 from datetime import datetime
 from soloblog.tz import utcnow
 from soloblog.render import format_date
+from soloblog.ui import PasswordInput
 from soloblog.ui import IconAction, STATUS_BESIDE, STATUS_ROW
 from soloblog.ui import RowActions
 from soloblog.ui import SCROLLS
@@ -491,7 +492,7 @@ def _RestoreLockedPanel(source="", from_bucket=False, error=""):
         P("This backup is locked with a passphrase. Type the one it was made with.",
           cls="text-sm text-base-content/60 mb-3"),
         Form(
-            FormField("Passphrase", Input(type="password", name="passphrase", required=True, autofocus=True,
+            FormField("Passphrase", PasswordInput(name="passphrase", required=True, autofocus=True,
                                           autocomplete="off", maxlength=str(PASSPHRASE_MAX),
                                           cls="input input-sm w-full" + (" input-error" if error else ""))),
             P(error, cls="text-xs text-error mt-1", role="alert") if error else None,

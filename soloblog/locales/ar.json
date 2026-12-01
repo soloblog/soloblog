@@ -187,6 +187,8 @@
  "This post is protected with a password.": "هذه المقالة محمية بكلمة مرور.",
  "Open it": "افتحها",
  "Password": "كلمة المرور",
+ "Show password": "إظهار كلمة المرور",
+ "Hide password": "إخفاء كلمة المرور",
  "Open": "فتح",
  "That's not the password.": "كلمة المرور غير صحيحة.",
  "Blog": "المدونة",

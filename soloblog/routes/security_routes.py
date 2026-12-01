@@ -11,6 +11,7 @@ from soloblog import totp
 from soloblog import passkeys
 from soloblog.actions import on
 from soloblog.render import format_date, format_when
+from soloblog.ui import PasswordInput
 from soloblog.ui import IconAction, STATUS_BESIDE, STATUS_ROW
 from soloblog.ui import RowActions
 from soloblog.ui import (FIELD_GAP, FormField, SettingsPanel,
@@ -94,7 +95,7 @@ def TwoFactorBody(state=None, secret="", codes=None, error=""):
         P(Span("On", cls="badge badge-sm badge-success mr-2"),
           f"Logging in asks for a code from your authenticator app. {left} recovery "
           f"code{'s' if left != 1 else ''} left.", cls="text-sm text-base-content/70 mb-3"),
-        FormField("Password", Input(type="password", name="password", required=True,
+        FormField("Password", PasswordInput(name="password", required=True,
                                     autocomplete="current-password", cls="input input-sm w-full"),
                   help="To make a change here, confirm it's you."),
         _action_row(
@@ -172,7 +173,7 @@ def RecoveryKeyBody(state=None, key="", error=""):
         P(Span("Not made", cls="badge badge-sm badge-ghost mr-2"),
           "A recovery key resets your password if you forget it. Make one and keep it safe.",
           cls="text-sm text-base-content/70 mb-3"),
-        FormField("Password", Input(type="password", name="password", required=True,
+        FormField("Password", PasswordInput(name="password", required=True,
                                     autocomplete="current-password", cls="input input-sm w-full"),
                   help="To make a new key, confirm it's you."),
         _action_row(
@@ -213,7 +214,7 @@ def SecurityTab():
                 "Password",
                 AccountName(),
                 FormField("Current password",
-                           Input(type="password", name="current", required=True, autocomplete="current-password",
+                           PasswordInput(name="current", required=True, autocomplete="current-password",
                                  cls="input input-sm w-full"), cls=FIELD_GAP),
                 *NewPasswordFields("New password"),
                 _action_row(Button(KEY_SVG, Span("Change password", cls="ml-1"), type="submit", cls="btn btn-sm"),
