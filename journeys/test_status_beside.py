@@ -69,14 +69,20 @@ def test_a_mistake_beside_its_button_on_a_phone(owner_phone):
 
 
 def test_the_save_dot_has_a_shape_for_each_state(owner):
-    """Not saved yet a ring, saved a filled dot - told apart by more than
-    their colour."""
+    """All round, told apart by more than their colour: not saved yet a
+    hollow ring, saved a filled dot, a save that failed a dot with "!"."""
     from conftest import save, write
     w = owner
     w.go("/admin/new")
     dot = w.page.locator("[data-save-dot]")
-    assert "ring-1" in dot.get_attribute("class") and "status-success" not in dot.get_attribute("class")
+    cls = dot.get_attribute("class")
+    assert "ring-2" in cls and "bg-transparent!" in cls and "status-success" not in cls
     write(w, "A dot of its own", "Words.")
     save(w)
     cls = dot.get_attribute("class")
-    assert "status-success" in cls and "ring-1" not in cls
+    assert "status-success" in cls and "ring-2" not in cls and "rounded-none" not in cls and dot.inner_text() == ""
+    # a failed save: the dot says so with a mark, not its colour alone
+    w.page.evaluate("() => { const s = document.getElementById('save-status'); s.textContent = 'Couldn\\'t save';"
+                    " s.className = 'text-xs text-error'; }")
+    w.page.wait_for_timeout(200)
+    assert "status-error" in dot.get_attribute("class") and dot.inner_text() == "!"

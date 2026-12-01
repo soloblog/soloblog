@@ -1112,18 +1112,24 @@ document.addEventListener('DOMContentLoaded', function () {
     var syncDot = function () {
       var s = document.getElementById('save-status'), text = s ? s.textContent.trim() : '', kind = '';
       // whole class names - Tailwind only builds what it can read. Each
-      // state has its own shape too, not only its colour: saved a dot,
-      // not saved a ring, a warning a square, an error a diamond
-      var ring = 'bg-transparent! bg-none! ring-1 ring-base-content/60';
-      if (s && s.classList.contains('text-error')) kind = 'status-error rounded-none! rotate-45';
-      else if (s && s.classList.contains('text-warning')) kind = 'status-warning rounded-none!';
+      // state differs by more than its colour, all of them round: saved a
+      // filled dot, not saved (new, or changed since) a hollow ring, an
+      // error a dot with "!" in it
+      var unsaved = 'bg-transparent! bg-none! ring-2 ring-warning ring-inset';
+      var error = 'status-error size-3! flex! items-center justify-center text-[0.5rem] font-bold leading-none ' +
+                  'text-error-content';
+      var mark = '';
+      if (s && s.classList.contains('text-error')) { kind = error; mark = '!'; }
+      else if (s && s.classList.contains('text-warning')) kind = unsaved;
       else if (s && s.classList.contains('text-success')) kind = 'status-success';
-      else kind = ring;
+      else kind = 'bg-transparent! bg-none! ring-1 ring-inset ring-base-content/60';
       if (!text) {
         text = form.dataset.draftKey === 'new' ? 'Not saved yet' : 'Saved';
-        kind = form.dataset.draftKey === 'new' ? ring : 'status-success';
+        kind = form.dataset.draftKey === 'new' ? unsaved : 'status-success';
+        mark = '';
       }
       dot.className = 'status status-md ' + kind;
+      dot.textContent = mark;
       dot.parentNode.dataset.tip = text;
       dot.setAttribute('aria-label', text);
     };
