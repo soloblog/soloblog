@@ -59,27 +59,52 @@ async function addPasskey() {
       ? 'This device already has a passkey here' : 'No passkey was added');
   }
 }
+// the sign-in page offers the passkey in the password field's own list as
+// soon as it's tapped (conditional mediation), with no button to find. The
+// button below still works; it ends this quiet request first, since a
+// browser takes one at a time
+var _passkeyAutofill = null;
+async function passkeyAutofill() {
+  if (!passkeysSupported() || !PublicKeyCredential.isConditionalMediationAvailable) return;
+  try {
+    if (!(await PublicKeyCredential.isConditionalMediationAvailable())) return;
+    _passkeyAutofill = new AbortController();
+    var opts = await (await fetch('/login/passkey/options', { method: 'POST' })).json();
+    var cred = await navigator.credentials.get({ publicKey: _requestOptions(opts), mediation: 'conditional',
+                                                 signal: _passkeyAutofill.signal });
+    await _passkeySignIn(cred);
+  } catch (e) {
+    // ended for the button, or nothing chosen: nothing to say
+  }
+}
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('[data-passkey-autofill]')) passkeyAutofill();
+});
 async function loginWithPasskey() {
   if (!passkeysSupported()) return _passkeyStatus('passkey-login-status', "This browser can't use passkeys");
+  if (_passkeyAutofill) { _passkeyAutofill.abort(); _passkeyAutofill = null; }
   try {
     var opts = await (await fetch('/login/passkey/options', { method: 'POST' })).json();
     var cred = await navigator.credentials.get({ publicKey: _requestOptions(opts) });
-    var body = typeof cred.toJSON === 'function' ? cred.toJSON() : {
-      id: cred.id, rawId: _bufToB64u(cred.rawId), type: cred.type,
-      response: {
-        clientDataJSON: _bufToB64u(cred.response.clientDataJSON),
-        authenticatorData: _bufToB64u(cred.response.authenticatorData),
-        signature: _bufToB64u(cred.response.signature),
-        userHandle: cred.response.userHandle ? _bufToB64u(cred.response.userHandle) : null
-      }
-    };
-    var keep = document.getElementById('keep-signed-in');
-    var r = await (await fetch('/login/passkey/verify' + (!keep || keep.checked ? '?keep=1' : ''), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    })).json();
-    if (r.error) return _passkeyStatus('passkey-login-status', r.error);
-    location.href = r.redirect || '/';
+    await _passkeySignIn(cred);
   } catch (e) {
     _passkeyStatus('passkey-login-status', 'No passkey was used');
   }
+}
+async function _passkeySignIn(cred) {
+  var body = typeof cred.toJSON === 'function' ? cred.toJSON() : {
+    id: cred.id, rawId: _bufToB64u(cred.rawId), type: cred.type,
+    response: {
+      clientDataJSON: _bufToB64u(cred.response.clientDataJSON),
+      authenticatorData: _bufToB64u(cred.response.authenticatorData),
+      signature: _bufToB64u(cred.response.signature),
+      userHandle: cred.response.userHandle ? _bufToB64u(cred.response.userHandle) : null
+    }
+  };
+  var keep = document.getElementById('keep-signed-in');
+  var r = await (await fetch('/login/passkey/verify' + (!keep || keep.checked ? '?keep=1' : ''), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  })).json();
+  if (r.error) return _passkeyStatus('passkey-login-status', r.error);
+  location.href = r.redirect || '/';
 }
