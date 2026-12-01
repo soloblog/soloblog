@@ -200,6 +200,8 @@ versions may include breaking changes; they'll always be listed here.
   screen reader reads the error with it
 - Pages show sooner: the site's scripts load alongside the page instead
   of holding it up
+- Site health says the HTTPS certificate's date in its title, as it does
+  the domain's
 
 ### Security
 

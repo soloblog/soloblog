@@ -134,13 +134,15 @@ def cert_check(host: str):
     when = _date(expires)
     if left < 7:
         return check("cert", "domain", CRITICAL, f"Your HTTPS certificate runs out in {max(left, 0)} days",
-                     f"On {when}. Hosts renew it automatically about a month ahead - if yours hasn't, check "
-                     "its certificate settings now, or visitors will be warned away.")
+                     f"The certificate ends on {when}. Hosts renew it automatically about a month ahead - if "
+                     "yours hasn't, check its certificate settings now, or visitors will be warned away.")
     if left < 14:
         return check("cert", "domain", RECOMMENDED, f"Your HTTPS certificate runs out in {left} days",
-                     f"On {when}. The certificate should have renewed by now - check your host's certificate settings.")
-    return check("cert", "domain", GOOD, "Your HTTPS certificate is valid",
-                 f"Until {when}. Your host renews it on its own.")
+                     f"The certificate ends on {when}. It should have renewed by now - check your host's "
+                     "certificate settings.")
+    # the date in the title, as the domain's own check has it
+    return check("cert", "domain", GOOD, f"Your HTTPS certificate is valid until {when}",
+                 "Your host renews it on its own.")
 
 
 def domain_check(host: str):
