@@ -1070,6 +1070,33 @@ document.addEventListener('DOMContentLoaded', function () {
   // dot, its words the dot's tooltip (and beside it when something went
   // wrong, input.css). It sticks under the header, the toolbar under it.
   var toolbar = mde.gui.toolbar, bar = document.getElementById('editor-bar');
+  // the toolbar is one stop for Tab, as a toolbar is in any app: the
+  // arrows go along its buttons (Home and End to the ends), and Tab goes
+  // on to the writing - not through twenty-odd buttons first
+  if (toolbar) {
+    toolbar.setAttribute('role', 'toolbar');
+    toolbar.setAttribute('aria-label', 'Formatting');
+    var toolButtons = function () {
+      return [].filter.call(toolbar.querySelectorAll('button'), function (b) {
+        return !b.closest('.easymde-dropdown-content') && b.offsetParent !== null;
+      });
+    };
+    var rove = function (on) { toolButtons().forEach(function (b) { b.tabIndex = b === on ? 0 : -1; }); };
+    rove(toolButtons()[0]);
+    toolbar.addEventListener('focusin', function (e) {
+      if (toolButtons().indexOf(e.target) >= 0) rove(e.target);
+    });
+    toolbar.addEventListener('keydown', function (e) {
+      var list = toolButtons(), at = list.indexOf(e.target);
+      if (at < 0) return;
+      var to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: list.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      var next = list[(to + list.length) % list.length];
+      rove(next);
+      next.focus();
+    });
+  }
   // Go to and Insert at the toolbar's right end, their divider and a
   // space setting them apart (important: the toolbar's parts start from all: unset)
   var goToBtn = toolbar ? toolbar.querySelector(':scope > button.goto') : null;
