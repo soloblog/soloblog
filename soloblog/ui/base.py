@@ -417,28 +417,46 @@ def EmptyState(message: str, icon: str = "📭", title: str = None, actions=None
 
 
 def SettingsPanel(title, *content, key, open_=True, custom=None):
+    """A section that folds - a real heading holding the button that opens
+    and closes it (aria-expanded), not a heading inside a <details>
+    summary, which some screen readers read as a button and drop from the
+    page's headings. daisyUI's collapse look: collapse-open and
+    collapse-close draw its arrow and show or hide its body; data-open
+    says which, for group-data-[open] (PANEL_STATE_JS, setPanel). Each
+    remembers being opened or folded per browser (localStorage), which
+    wins over open_ from then on - so key must be unique across every
+    panel that can be on a page at once. custom: how many of its settings
+    this page sets differently from the site (the bar beside each,
+    CUSTOM_TAGS_JS) - counted after the title, kept up as they change."""
     title = i18n.spell(title)
-    """A collapsible section for a settings sidebar - daisyUI collapse
-    on a real <details>, not a checkbox hack. data_panel + PANEL_STATE_JS
-    (app.py) is what lets each section's open/closed state persist
-    across page loads (localStorage, per browser) - once you've toggled
-    one, that choice wins over open_'s own default from then on. key
-    must be unique across every panel that can appear on the same page
-    at once (the post editor's own Publishing/Details/Series, Media's
-    own Info/Edit, ...), since it's the localStorage key. custom: how
-    many of its settings this page sets differently from the site (the
-    bar beside each, CUSTOM_TAGS_JS) - counted after the title, kept up as
-    they change."""
-    return Details(
-        # a real heading, so a screen reader's list of headings has the page's
-        # panels in it, not only its title
-        Summary(H2(title, Span(f" · {custom} changed" if custom else "", data_custom_count=True,
-                               cls="font-normal text-base-content/60") if custom is not None else None,
-                   cls="inline"),
-                cls="collapse-title font-semibold text-sm min-h-0 py-3"),
-        Div(*content, cls="collapse-content"),
-        cls="collapse collapse-arrow bg-base-100 border border-base-300", open=open_, data_panel=key
+    body = f"panel-{key}"
+    return Section(
+        H2(Button(Span(title, Span(f" · {custom} changed" if custom else "", data_custom_count=True,
+                                   cls="font-normal text-base-content/60") if custom is not None else None),
+                  type="button", data_panel_toggle=True, aria_expanded="true" if open_ else "false",
+                  aria_controls=body,
+                  cls="flex items-center gap-3 w-full min-h-0 py-3 ps-4 pe-10 text-start font-semibold text-sm "
+                      "cursor-pointer"),
+           # the button fills the heading; daisyUI's arrow is drawn on the heading
+           cls="collapse-title p-0 min-h-0"),
+        Div(*content, id=body, cls="collapse-content"),
+        cls=f"collapse collapse-arrow {'collapse-open' if open_ else 'collapse-close'} bg-base-100 border "
+            "border-base-300 group",
+        data_panel=key, data_open=True if open_ else None
     )
+
+
+def panel_button(panel):
+    """A SettingsPanel's button - its title's line."""
+    return panel.children[0].children[0]
+
+
+def close_panel(panel):
+    """A SettingsPanel drawn folded - unless the browser remembers it open."""
+    panel.attrs.pop("data-open", None)
+    panel.attrs["class"] = panel.attrs["class"].replace("collapse-open", "collapse-close")
+    panel_button(panel).attrs["aria-expanded"] = "false"
+    return panel
 
 
 # Every side panel - Post settings, Help, Media's details: 360px, the

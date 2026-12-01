@@ -18,7 +18,7 @@ def link_in(message, base):
 
 def open_sending(w):
     """Sending email is set up once: a row whose Edit opens it."""
-    panel = w.page.locator("details[data-panel=email-sending]")
+    panel = w.page.locator("[data-panel=email-sending]")
     if panel.get_attribute("open") is None:
         panel.locator("summary").click()
 
@@ -61,7 +61,7 @@ def test_a_provider_from_the_list_and_a_test_without_saving(owner, site):
     choose(owner, "smtp_provider", "gmail")
     # the server is the provider's: not asked for, and the app password is explained
     assert not owner.page.locator("input[name=smtp_host]").is_visible()
-    assert "app password" in owner.page.locator("details[data-panel=email-sending]").inner_text()
+    assert "app password" in owner.page.locator("[data-panel=email-sending]").inner_text()
     choose(owner, "smtp_provider", "outlook")
     assert not owner.page.locator("input[name=smtp_from]").is_visible()
     choose(owner, "smtp_provider", "gmail")
@@ -210,11 +210,11 @@ def test_the_environment_list_leads_to_a_setting_saved_here(owner):
     set_up_email(owner)
     owner.go("/admin/settings?tab=email")
     # the owner folds Sending email away once it's done
-    owner.page.locator("details[data-panel=email-sending] summary").click()
+    owner.page.locator("[data-panel=email-sending] > h2 button").click()
     owner.page.wait_for_timeout(400)
     # Site health > Environment, under its Email heading
     owner.go("/admin/health?tab=env")
-    env = owner.page.locator("details[data-panel=health-env-email]")
+    env = owner.page.locator("[data-panel=health-env-email]")
     assert env.locator("summary").inner_text().strip().startswith("Email")
     row = env.locator("div.py-2", has=owner.page.get_by_text("SMTP_HOST", exact=True))
     # set in Settings, not on the host: it's set, and says where

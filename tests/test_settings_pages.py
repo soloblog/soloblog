@@ -23,7 +23,7 @@ def test_pages_save_as_they_change_and_groups_together(admin):
     html = admin.get("/admin/settings?tab=analytics").text
     assert 'data-autosave' in html
     # set up once: a row with how it stands, and Edit
-    analytics = re.search(r'<details[^>]*data-panel="analytics-main"[^>]*>', html).group(0)
+    analytics = re.search(r'<section[^>]*data-panel="analytics-main"[^>]*>', html).group(0)
     assert "data-autosave-off" in analytics and " open" not in analytics
     assert re.search(r'data-panel="analytics-main".*?Off</span>.*?>Edit<', html, re.S)
     # rare ones fold away at the foot
@@ -331,7 +331,7 @@ def test_folded_sections_say_how_they_stand(admin):
         assert re.search(r'data-panel="url-redirects".*?2 redirects</span>', site, re.S)
         assert re.search(r'data-panel="url-verify".*?Not set</span>', site, re.S)
         sharing = admin.get("/admin/settings?tab=sharing").text
-        webmentions = re.search(r'data-panel="sharing-webmentions".*?</summary>', sharing, re.S).group(0)
+        webmentions = re.search(r'data-panel="sharing-webmentions".*?</h2>', sharing, re.S).group(0)
         assert ">On</span>" in webmentions and ">Edit</span>" in webmentions
         assert re.search(r'data-panel="integrations-apikeys".*?(No keys|\d+ keys?)</span>',
                          admin.get("/admin/settings?tab=integrations").text, re.S)
@@ -418,7 +418,7 @@ def test_blocked_words_and_alerts_wait_for_either_switch_and_email_is_asked_for_
     import re
     keys = ("comments_enabled", "contact_enabled", "email_provider")
     before = {k: settings.get(k) for k in keys}
-    panel = lambda html, key: re.search(rf'<details[^>]*data-panel="{key}"[^>]*>', html).group(0)  # noqa: E731
+    panel = lambda html, key: re.search(rf'<section[^>]*data-panel="{key}"[^>]*>', html).group(0)  # noqa: E731
     try:
         settings.set_many({"email_provider": "", "comments_enabled": "0", "contact_enabled": "0"})
         page = admin.get("/admin/settings?tab=messages").text
@@ -438,4 +438,4 @@ def test_a_folded_cards_summary_goes_when_its_open(admin):
     # how it stands, beside a folded card's name - open, its fields say it
     html = admin.get("/admin/settings?tab=posts").text
     state = re.search(r'<span data-panel-state[^>]*>', html)
-    assert state and "group-open:hidden" in state.group(0)
+    assert state and "group-data-[open]:hidden" in state.group(0)

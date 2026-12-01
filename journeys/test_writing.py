@@ -277,7 +277,7 @@ def test_a_section_appears_its_own_way_then_the_pages_then_the_sites(owner, brow
     assert w.page.evaluate(cm + f".getLine({line_of('Appear:')})") == "Appear: Rise"
     # the page's own, in Post settings > Page
     w.page.evaluate("() => { togglePostSettings(true); document.querySelectorAll('#post-settings-panel "
-                    "details[data-panel]').forEach(d => d.open = true); }")
+                    "[data-panel]').forEach(d => setPanel(d, true)); }")
     field = w.page.locator("#post-settings-panel fieldset:has([name=section_motion])").first
     assert field.get_attribute("data-changed") is None
     field.locator("button[popovertarget]").click()

@@ -313,13 +313,13 @@ function _arrive() {
   if (!find && !params.get('panel') && !next) return;
   var target = null;
   if (next) {
-    if (next.tagName === 'DETAILS') next.open = true;
+    if (next.hasAttribute('data-panel') || next.tagName === 'DETAILS') setPanel(next, true);
     target = next;
     params.delete('find');
   } else if (params.get('panel')) {
-    var panel = document.querySelector('details[data-panel="' + CSS.escape(params.get('panel')) + '"]');
+    var panel = document.querySelector('[data-panel="' + CSS.escape(params.get('panel')) + '"]');
     if (panel) {
-      panel.open = true;
+      setPanel(panel, true);
       target = panel;
       var name = params.get('setting');
       if (name) panel.querySelectorAll('fieldset').forEach(function (f) {
@@ -335,7 +335,7 @@ function _arrive() {
   // a help section: the words looked for, marked in it
   if (!params.get('panel') && !next) {
     var words = _fold(find).split(/\s+/).filter(function (w) { return w.length > 1; });
-    var scope = target.closest('details, [data-fold]') || target.parentElement;
+    var scope = target.closest('details, [data-fold], [data-panel]') || target.parentElement;
     var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function (n) {
