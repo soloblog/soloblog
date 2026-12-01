@@ -2933,6 +2933,10 @@ def _render_story(out, row, s, html, toc, logged_in, series):
     the one before it held; none at all, a plain layer."""
     intro, secs = sections(html)
     steps, frames, marks, picture = [], [], [], None
+    # each picture after the first comes in with the step that brings it,
+    # as that step's words do: a timeline of its own, named on the step and
+    # read by the picture (input.css, story-scroll) - the story shares them
+    scope = []
     for n, (h, inner, body) in enumerate(secs):
         img, credit, rest = _take_image(body)
         href, label, rest = _take_button(rest)
@@ -2943,7 +2947,10 @@ def _render_story(out, row, s, html, toc, logged_in, series):
             held = re.sub(r'<a\b', '<a tabindex="-1"', credit)
             frames.append(Div(Div(NotStr(_scroll_story_picture(img, not frames)),
                                   Div(NotStr(held), cls=_SCROLL_CREDIT) if credit else None, cls=_SCROLL_WRAP),
-                              data_story_picture=str(picture), cls=_SCROLL_FRAME))
+                              data_story_picture=str(picture), cls=_SCROLL_FRAME,
+                              style=f"--story-pic: --story-pic-{picture}" if picture else None))
+            if picture:
+                scope.append(f"--story-pic-{picture}")
         steps.append(Div(
             Div(_card_image(sized, credit, f"{_FRAME} object-cover"),
                 data_story_real=True, cls="mb-2 mx-auto w-full max-w-3xl group-data-[live]/story:sr-only") if img else None,
@@ -2953,6 +2960,7 @@ def _render_story(out, row, s, html, toc, logged_in, series):
                     cls=_SCROLL_WORDS_INNER),
                 data_story_words=True, cls=_SCROLL_WORDS),
             id=_id_of(h) or None, data_story_step=str(n), data_story_pic="" if picture is None else str(picture),
+            style=f"view-timeline-name: --story-step, --story-pic-{picture}" if img and picture else None,
             cls=_SCROLL_STEP))
         marks.append(Span(data_story_mark=str(n), cls="block w-1 rounded-full bg-base-content/20 h-4 "
                           "data-[active]:h-10 data-[active]:bg-primary transition-all duration-500 "
@@ -2996,7 +3004,8 @@ def _render_story(out, row, s, html, toc, logged_in, series):
             cls="group-data-[live]/story:grid @5xl:group-data-[live]/story:grid-cols-[2fr_3fr] "
                 f"@5xl:group-data-[live]/story:gap-16 {_STORY_CAP} "
                 "@5xl:group-data-[live]/story:mx-auto @5xl:group-data-[live]/story:px-8"),
-        data_story=True, cls="group/story relative")
+        data_story=True, style=f"timeline-scope: {', '.join(scope)}" if scope else None,
+        cls="group/story relative")
 
 
 def _render_team(out, row, s, html, toc, logged_in, series):

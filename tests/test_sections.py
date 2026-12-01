@@ -1181,3 +1181,17 @@ def test_a_page_made_of_sections_keeps_the_gap_between_them(admin, client):
     # the opening line is a heading's room away; one section to the next, the page's gap
     assert pages.SECTION_AFTER_WORDS in heads["numbers"]
     assert pages.HEADING_GAP in heads["next"]
+
+
+def test_a_storys_pictures_come_in_with_the_scroll(admin, client):
+    """Each picture after the first is tied to the step that brings it: the
+    step names a timeline, the picture reads it, the story shares them."""
+    from conftest import save_post
+    pic = "/static/brand/logo.svg"
+    body = "\n\n".join(["Section: Story"] + [f"### Step {n}\n\n![Step {n}]({pic})\n\nWords {n}." for n in range(3)])
+    page = client.get(f"/post/{save_post(admin, title='Scrolled story', body='## A story' + chr(10) + chr(10) + body)}").text
+    assert "timeline-scope: --story-pic-1, --story-pic-2" in page
+    assert re.search(r'data-story-step="1"[^>]*style="view-timeline-name: --story-step, --story-pic-1"', page)
+    assert 'style="--story-pic: --story-pic-2"' in page
+    css = Path("static/css/input.css").read_text()
+    assert "animation-timeline: var(--story-pic)" in css and "@keyframes story-picture" in css

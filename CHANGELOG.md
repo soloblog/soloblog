@@ -202,6 +202,8 @@ versions may include breaking changes; they'll always be listed here.
   of holding it up
 - Site health says the HTTPS certificate's date in its title, as it does
   the domain's
+- A Story's pictures come in with the scroll, in step with their words,
+  instead of changing all at once
 
 ### Security
 
