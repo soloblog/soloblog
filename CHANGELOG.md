@@ -207,6 +207,8 @@ versions may include breaking changes; they'll always be listed here.
   the domain's
 - A Story's pictures come in with the scroll, in step with their words,
   instead of changing all at once
+- On the setup, restore and reset pages too, an error is marked on the
+  field it's about and read with it
 
 ### Security
 

@@ -164,7 +164,7 @@ def FormField(label, *content, help=None, cls="", custom=None):
     if len(fields) == 1 and not ({"aria-label", "aria-labelledby"} & set(fields[0].attrs)):
         fields[0].attrs["aria-labelledby"] = f"{key}-l"
         if help:
-            # after an error that names it (WRONG), the help too
+            # after an error that names it (auth_routes._tie_error), the help too
             fields[0].attrs["aria-describedby"] = " ".join(
                 filter(None, [fields[0].attrs.get("aria-describedby"), f"{key}-h"]))
     # a field with a rule (required, an email, a pattern) shows it's wrong

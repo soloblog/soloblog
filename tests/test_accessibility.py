@@ -294,16 +294,23 @@ def test_slides_and_the_slider_are_named_carousels(admin, client):
 
 
 def test_a_wrong_password_is_tied_to_its_field(app):
-    """The login's error names the field it's about: the password is
-    marked wrong, and the error is read with it."""
+    """A sign-in page's error names the field it's about: the field is
+    marked wrong, and the error is read with it - before its help line."""
     from starlette.testclient import TestClient
+    from soloblog.routes import auth_routes
     c = TestClient(app, follow_redirects=True)
     html = c.post("/login", data={"password": "not the password at all"}).text
     field = re.search(r'<input[^>]*name="password"[^>]*>', html).group(0)
     assert 'aria-invalid="true"' in field and 'aria-describedby="form-error"' in field
-    assert re.search(r'id="form-error"[^>]*role="alert"|role="alert"[^>]*id="form-error"', html)
-    from soloblog.ui.forms import FormField
-    from fasthtml.common import Input
-    from soloblog.ui import WRONG
-    both = to_xml(FormField("Code", Input(name="code", **WRONG("Wrong")), help="Help line."))
-    assert re.search(r'aria-describedby="form-error ff-\d+-h"', both)
+    assert re.search(r'role="alert"[^>]*id="form-error"|id="form-error"[^>]*role="alert"', html)
+    from fasthtml.common import Div
+    from soloblog.ui import Alert
+
+    def page(message):
+        return to_xml(auth_routes._tie_error(Div(Alert(message, "error"), auth_routes.RecoveryKeyForm())))
+    html = page("That recovery key isn't right - check it and try again.")
+    key = re.search(r'<input[^>]*name="key"[^>]*>', html).group(0)
+    assert 'aria-invalid="true"' in key and re.search(r'aria-describedby="form-error ff-\d+-h"', key)
+    for message, name in (("Passwords didn't match.", "confirm"), ("Password needs to be at least 8 characters.", "password")):
+        html = page(message)
+        assert 'aria-invalid="true"' in re.search(rf'<input[^>]*name="{name}"[^>]*>', html).group(0), message
