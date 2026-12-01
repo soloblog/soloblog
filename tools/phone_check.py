@@ -105,7 +105,7 @@ CHECK_JS = r"""
     found.push(`the page scrolls sideways (${document.documentElement.scrollWidth}px wide)`);
   const out = [...document.body.querySelectorAll('*')].filter(el => {
     // a row of logos that drifts sideways is clipped by its box on purpose
-    if (!shown(el) || scrolls(el) || el.closest('[popover]:not(:popover-open), dialog:not([open]), .drawer-side, [data-drift]'))
+    if (!shown(el) || scrolls(el) || el.closest('[popover]:not(:popover-open), dialog:not([open]), [data-drift]'))
       return false;
     const r = el.getBoundingClientRect();
     // a closed drawer waits wholly off the screen; CodeMirror's scroller
@@ -151,7 +151,7 @@ CHECK_JS = r"""
   const touch = matchMedia('(pointer: coarse)').matches, big = touch ? 44 : 24, choice = touch ? 24 : 16;
   document.querySelectorAll('.btn, button, select, input:not([type=hidden]), textarea, summary, .tab, ' +
                             '.menu li > a, a.badge, button.badge').forEach(el => {
-    if (!shown(el) || el.disabled || el.closest('.drawer-side, [popover]:not(:popover-open)')) return;
+    if (!shown(el) || el.disabled || el.closest('dialog:not([open]), [popover]:not(:popover-open)')) return;
     // a field's own parts (a search's clear button sits inside its field)
     if (el.closest('.input, .select') && el.closest('.input, .select') !== el) return;
     const r = el.getBoundingClientRect();

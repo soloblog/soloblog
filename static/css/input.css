@@ -128,8 +128,7 @@ html[data-popover-open] .tooltip:after {
    that fades in (the dialog, the whole drawer), never inside it: a
    browser can't blur inside something still fading, so it snapped on
    at the end. */
-html[data-glass] .drawer-side,
-html[data-glass] :is(#editor-help-panel, #media-details-panel, #post-settings-panel)::backdrop,
+html[data-glass] :is(#editor-help-panel, #media-details-panel, #post-settings-panel, #admin-drawer)::backdrop,
 html[data-glass] :is(.modal[open], .modal-open, .modal-toggle:checked + .modal) {
   /* a light blur - the page stays recognisable behind, just quieter */
   -webkit-backdrop-filter: blur(4px);
@@ -155,20 +154,18 @@ html[data-glass] .modal { -webkit-backdrop-filter: blur(0); backdrop-filter: blu
   @starting-style {
     html[data-glass][data-animate] .modal[open] { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
   }
-  html[data-animate] .drawer-side {
-    transition: opacity 0.3s ease-out, visibility 0.3s ease-out;
-    transition-behavior: allow-discrete;
-  }
 }
 /* the side panels opened over the page - Help, Post settings, Media's
-   details - are dialogs, their dimming the dialog's own backdrop: faded
-   in like the admin sidebar's, so they all open alike */
+   details and the admin menu on a phone - are dialogs, their dimming the
+   dialog's own backdrop, faded in alike */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-animate] :is(#editor-help-panel, #media-details-panel, #post-settings-panel)::backdrop {
+  html[data-animate] :is(#editor-help-panel, #media-details-panel, #post-settings-panel, #admin-drawer)::backdrop {
     transition: opacity 0.3s ease-out;
   }
   @starting-style {
-    html[data-animate] :is(#editor-help-panel, #media-details-panel, #post-settings-panel)[open]::backdrop { opacity: 0; }
+    html[data-animate] :is(#editor-help-panel, #media-details-panel, #post-settings-panel, #admin-drawer)[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
 
@@ -1055,7 +1052,7 @@ html:not([data-animate]) :is(*, *::before, *::after):not(.loading) {
 /* Animations off: nothing moves - the drawers, folding sections and
    dialogs daisyUI animates too. !important because daisyUI's own open
    and closed states set their transitions more specifically. */
-html:not([data-animate]) :is(.drawer-side, .drawer-side > *, .collapse, .collapse > *, .modal, .modal-box) {
+html:not([data-animate]) :is(.collapse, .collapse > *, .modal, .modal-box) {
   transition: none !important;
   animation: none !important;
 }

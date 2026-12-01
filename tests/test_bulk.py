@@ -418,7 +418,8 @@ def test_accessibility_fixes_stay(admin, client):
     attrs = re.sub(r'class="[^"]*"', "", tag.split(">")[0])
     assert tag.startswith("dialog") and not re.search(r"\sopen(\s|=|$)", attrs)
     page = admin.get("/admin/posts").text
-    assert 'data-toggles="admin-drawer"' in page and 'aria-hidden="true" tabindex="-1"' in page
+    # the admin menu on a phone is a dialog: closed, it isn't drawn at all
+    assert 'data-toggles="admin-drawer"' in page and re.search(r'<dialog[^>]*id="admin-drawer"', page)
 
 
 def test_one_author_section_and_wide_templates_keep_panels_below(admin, client):
