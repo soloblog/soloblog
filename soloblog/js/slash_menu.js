@@ -681,6 +681,8 @@ function setupSlashMenu(mde, slashOn) {
   function sectionRow(it, i) {
     var li = document.createElement('li'), a = document.createElement('a');
     li.setAttribute('role', 'presentation');
+    // adding one comes after the sections, set apart from them
+    if (it.adds && i) li.className = 'border-t border-base-300 mt-1 pt-1';
     a.className = 'flex items-center gap-3 w-full min-w-0 whitespace-nowrap';
     a.dataset.index = i;
     a.setAttribute('role', 'option');
@@ -721,22 +723,30 @@ function setupSlashMenu(mde, slashOn) {
     else start = cm.getCursor();  // from the / menu: at the cursor
     var found = mde.sections ? mde.sections() : [], from = anchor;
     shown = [];
-    if (found.length) {
-      found.forEach(function (sec) {
-        shown.push({ label: sec.kind, about: sec.heading, here: sec.here,
-                     run: function () { mde.goToLine(sec.line); } });
-      });
-    } else {
+    found.forEach(function (sec) {
+      shown.push({ label: sec.kind, about: sec.heading, here: sec.here,
+                   run: function () { mde.goToLine(sec.line); } });
+    });
+    if (!found.length) {
       var none = document.createElement('li');
       none.className = 'px-3 py-2 text-sm slash-about';
       none.setAttribute('role', 'presentation');
       none.textContent = 'No sections yet';
       listEl.appendChild(none);
-      var plus = (window.EDITOR_PREFS.commands || []).filter(function (c) { return c.id === 'insert'; })[0];
-      shown.push({ label: 'Insert a section…', icon: plus ? plus.icon : '',
-                   // after the press that chose it, or Insert's own outside-click closes it
-                   run: function () { setTimeout(function () { mde.openInsert(from, 'Sections'); }); } });
     }
+    // a way to add one is always at the foot, with sections or without -
+    // on a phone the bar's own grid of sections, for a thumb; else Insert's
+    // list at its Sections group
+    var plus = (window.EDITOR_PREFS.commands || []).filter(function (c) { return c.id === 'insert'; })[0];
+    var onPhoneBar = !!(from && from.closest('.editor-phonebar'));
+    shown.push({ label: 'Insert a section…', icon: plus ? plus.icon : '', adds: true,
+                 // after the press that chose it, or Insert's own outside-click closes it
+                 run: function () {
+                   setTimeout(function () {
+                     if (onPhoneBar && mde.openPhoneSections) mde.openPhoneSections(from);
+                     else mde.openInsert(from, 'Sections');
+                   });
+                 } });
     shown.forEach(function (it, i) { listEl.appendChild(sectionRow(it, i)); });
     // the one the cursor's in is where the arrows start
     active = Math.max(0, shown.map(function (it) { return it.here; }).indexOf(true));

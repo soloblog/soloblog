@@ -219,6 +219,8 @@ versions may include breaking changes; they'll always be listed here.
   Esc closes them, and the keyboard goes back to where it was
 - On a phone, Post settings open over the editor as a dialog: Esc closes
   them, and the keyboard goes back to Settings
+- The editor's Go to list always ends with Insert a section…, and on a
+  phone it opens the bar's own grid of sections
 
 ### Security
 

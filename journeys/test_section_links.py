@@ -36,7 +36,8 @@ def _check_menu(w):
     w.page.locator(BUTTON).click()
     assert w.page.locator(BUTTON).get_attribute("aria-expanded") == "true"
     # one row per section, two of a kind both there, the heading's words beside the kind
-    assert _rows(w) == ["Pricing Plans", "Testimonials Kind words", "FAQ Questions", "Pricing More plans"]
+    assert _rows(w) == ["Pricing Plans", "Testimonials Kind words", "FAQ Questions", "Pricing More plans",
+        "Insert a section…"]
     _choose(w, 1)
     assert w.page.locator(ROWS).count() == 0
     assert w.page.locator(BUTTON).get_attribute("aria-expanded") == "false"
@@ -94,7 +95,8 @@ def test_the_menu_by_keyboard(owner):
     # Esc closes it and the focus goes back to the button
     button.focus()
     owner.page.keyboard.press("Space")
-    assert owner.page.locator(ROWS).count() == 4
+    # four sections, then Insert a section…
+    assert owner.page.locator(ROWS).count() == 5
     owner.page.keyboard.press("Escape")
     assert owner.page.locator(ROWS).count() == 0
     assert owner.page.evaluate("() => document.activeElement.classList.contains('goto')")
@@ -184,7 +186,8 @@ def test_go_to_a_section_from_the_slash_menu_with_no_toolbar(owner):
         text = owner.page.evaluate("() => window._activeEasyMDE.value()")
         assert "/go" not in text and text == before.replace("Intro.", "Intro.\n\n", 1)
         # the same list, at the cursor, worked from the keyboard
-        assert _rows(owner) == ["Pricing Plans", "Testimonials Kind words", "FAQ Questions", "Pricing More plans"]
+        assert _rows(owner) == ["Pricing Plans", "Testimonials Kind words", "FAQ Questions", "Pricing More plans",
+        "Insert a section…"]
         owner.page.keyboard.press("ArrowDown")
         owner.page.keyboard.press("ArrowDown")
         owner.page.keyboard.press("Enter")
@@ -224,7 +227,8 @@ def test_the_menu_on_a_phone(owner_phone):
     assert box["width"] >= 44 and box["height"] >= 44 and box["x"] + box["width"] <= 375
     button.tap()
     w.page.wait_for_timeout(300)
-    assert _rows(w) == ["Pricing Plans", "Testimonials Kind words", "FAQ Questions", "Pricing More plans"]
+    assert _rows(w) == ["Pricing Plans", "Testimonials Kind words", "FAQ Questions", "Pricing More plans",
+        "Insert a section…"]
     # a sheet over the bar: the width of the screen
     sheet = w.page.locator("#slash-list").evaluate("el => el.closest('.fixed').getBoundingClientRect().toJSON()")
     assert sheet["left"] >= 0 and sheet["right"] <= 375
