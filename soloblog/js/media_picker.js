@@ -100,14 +100,6 @@ document.addEventListener('click', function (e) {
   var img = e.target.closest('.media-picker-row');
   if (img) applyPickedMedia(img.dataset.url, img);
 });
-// a picture is picked from the keyboard as a button is: Enter or Space
-document.addEventListener('keydown', function (e) {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  var img = e.target.closest && e.target.closest('img.media-picker-row, img.stock-picker-row');
-  if (!img) return;
-  e.preventDefault();
-  img.click();
-});
 // a stock result isn't in the library yet - import it first (server
 // downloads it into uploads, routes/media.py), then fill in the new
 // /uploads/ url like any other pick.
