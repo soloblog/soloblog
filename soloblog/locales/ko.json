@@ -180,6 +180,8 @@
  "This post is protected with a password.": "이 글은 비밀번호로 보호되어 있습니다.",
  "Open it": "열기",
  "Password": "비밀번호",
+ "Show password": "비밀번호 표시",
+ "Hide password": "비밀번호 숨기기",
  "Open": "열기",
  "That's not the password.": "비밀번호가 맞지 않습니다.",
  "Blog": "블로그",

@@ -180,6 +180,8 @@
  "This post is protected with a password.": "Bu yazı parolayla korunuyor.",
  "Open it": "Aç",
  "Password": "Parola",
+ "Show password": "Şifreyi göster",
+ "Hide password": "Şifreyi gizle",
  "Open": "Aç",
  "That's not the password.": "Parola yanlış.",
  "Blog": "Blog",

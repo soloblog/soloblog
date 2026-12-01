@@ -180,6 +180,8 @@
  "This post is protected with a password.": "この記事はパスワードで保護されています。",
  "Open it": "開く",
  "Password": "パスワード",
+ "Show password": "パスワードを表示",
+ "Hide password": "パスワードを隠す",
  "Open": "開く",
  "That's not the password.": "パスワードが違います。",
  "Blog": "ブログ",

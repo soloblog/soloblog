@@ -180,6 +180,8 @@
  "This post is protected with a password.": "यह पोस्ट पासवर्ड से सुरक्षित है।",
  "Open it": "इसे खोलें",
  "Password": "पासवर्ड",
+ "Show password": "पासवर्ड दिखाएँ",
+ "Hide password": "पासवर्ड छिपाएँ",
  "Open": "खोलें",
  "That's not the password.": "यह सही पासवर्ड नहीं है।",
  "Blog": "ब्लॉग",

@@ -181,6 +181,8 @@
  "This post is protected with a password.": "Tento příspěvek je chráněn heslem.",
  "Open it": "Otevřít",
  "Password": "Heslo",
+ "Show password": "Zobrazit heslo",
+ "Hide password": "Skrýt heslo",
  "Open": "Otevřít",
  "That's not the password.": "To není správné heslo.",
  "Blog": "Blog",

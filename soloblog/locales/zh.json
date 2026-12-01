@@ -180,6 +180,8 @@
  "This post is protected with a password.": "这篇文章受密码保护。",
  "Open it": "打开",
  "Password": "密码",
+ "Show password": "显示密码",
+ "Hide password": "隐藏密码",
  "Open": "打开",
  "That's not the password.": "密码不正确。",
  "Blog": "博客",

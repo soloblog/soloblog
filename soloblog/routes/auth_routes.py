@@ -15,6 +15,7 @@ from soloblog import passkeys
 from soloblog import config
 from soloblog import mail
 from soloblog import notify
+from soloblog.ui import PasswordInput
 from soloblog.ui import (Layout, Alert, FormField, FIELD_GAP, IDENTIFIER, CHECK_SVG, LOGIN_SVG, KEY_SVG, COPY_SVG, DOWNLOAD_SVG,
                          RESTORE_SVG)
 
@@ -63,10 +64,10 @@ def NewPasswordFields(label="Password"):
     """A new password, typed twice - the second has to match as it's typed
     (data-must-match, app.js), and again when it's sent."""
     return (
-        FormField(label, Input(type="password", name="password", required=True, minlength="8",
+        FormField(label, PasswordInput(name="password", required=True, minlength="8",
                                autocomplete="new-password", cls="input input-sm w-full"),
                   help="At least 8 characters.", cls=FIELD_GAP),
-        FormField("Type it again", Input(type="password", name="confirm", required=True, minlength="8",
+        FormField("Type it again", PasswordInput(name="confirm", required=True, minlength="8",
                                          autocomplete="new-password", aria_label=f"{label}, again",
                                          data_must_match="password", data_mismatch="The passwords don't match",
                                          cls="input input-sm w-full")),
@@ -214,7 +215,7 @@ def BringBackCard(error="", token="", key=""):
                                                 selected=b["key"] == key) for b in backups],
                                        name="key", cls="select select-sm w-full"),
                       cls=FIELD_GAP) if backups else None,
-            FormField("Passphrase", Input(type="password", name="passphrase", autocomplete="off",
+            FormField("Passphrase", PasswordInput(name="passphrase", autocomplete="off",
                                           maxlength=str(PASSPHRASE_MAX), cls="input input-sm w-full"),
                       help="The passphrase the backup was made with", cls=FIELD_GAP) if why == "locked" else None,
             Span(data_status_slot=True, role="status", cls="text-xs block mt-2"),
@@ -240,7 +241,7 @@ def RestoreFileCard(error="", token=""):
                       cls=FIELD_GAP),
             FormField("Backup", Input(type="file", name="backup_zip", required=True, accept=".zip,.enc",
                                       cls="file-input file-input-sm w-full"), cls=FIELD_GAP),
-            FormField("Passphrase", Input(type="password", name="passphrase", autocomplete="off",
+            FormField("Passphrase", PasswordInput(name="passphrase", autocomplete="off",
                                           maxlength=str(PASSPHRASE_MAX), cls="input input-sm w-full"),
                       help="Only for a backup locked with a passphrase", cls=FIELD_GAP),
             Span(data_status_slot=True, role="status", cls="text-xs block mt-2"),
@@ -434,7 +435,7 @@ def login_page(hdrs=None, error: str = "", back: str = ""):
         if config.DEMO_MODE else None,
         Form(
             AccountName(),
-            FormField("Password", Input(type="password", name="password", required=True, autofocus=True,
+            FormField("Password", PasswordInput(name="password", required=True, autofocus=True,
                                         autocomplete="current-password", cls="input input-sm w-full")),
             KeepSignedIn(),
             _submit("Log in", LOGIN_SVG),

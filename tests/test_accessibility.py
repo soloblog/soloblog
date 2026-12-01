@@ -250,3 +250,15 @@ def test_the_comment_form_labels_stay_while_typing(admin, client):
     hint = re.search(r'aria-describedby="([^"]+)"', email).group(1)
     assert re.search(rf'id="{hint}"[^>]*>\s*Your email confirms the comment and is never shown\.', html)
     assert "aria-labelledby=" in name
+
+
+def test_every_password_field_can_show_what_is_typed(app):
+    """Each password box in the code is a PasswordInput, with its eye."""
+    import pathlib
+    from soloblog.ui.forms import PasswordInput
+    html = to_xml(PasswordInput(name="password"))
+    assert 'type="password"' in html and "data-password-toggle" in html and 'aria-label="Show password"' in html
+    assert "aria-pressed" not in html
+    left = [str(p) for p in pathlib.Path("soloblog").rglob("*.py")
+            if 'Input(type="password"' in p.read_text(encoding="utf-8") and p.name != "forms.py"]
+    assert left == []

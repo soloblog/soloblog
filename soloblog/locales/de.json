@@ -180,6 +180,8 @@
  "This post is protected with a password.": "Dieser Beitrag ist passwortgeschützt.",
  "Open it": "Öffnen",
  "Password": "Passwort",
+ "Show password": "Passwort anzeigen",
+ "Hide password": "Passwort verbergen",
  "Open": "Öffnen",
  "That's not the password.": "Das ist nicht das Passwort.",
  "Blog": "Blog",

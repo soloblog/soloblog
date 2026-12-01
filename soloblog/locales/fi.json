@@ -180,6 +180,8 @@
  "This post is protected with a password.": "Tämä kirjoitus on suojattu salasanalla.",
  "Open it": "Avaa se",
  "Password": "Salasana",
+ "Show password": "Näytä salasana",
+ "Hide password": "Piilota salasana",
  "Open": "Avaa",
  "That's not the password.": "Salasana ei ole oikea.",
  "Blog": "Blogi",

@@ -180,6 +180,8 @@
  "This post is protected with a password.": "Αυτή η ανάρτηση προστατεύεται με κωδικό.",
  "Open it": "Ανοίξτε την",
  "Password": "Κωδικός",
+ "Show password": "Εμφάνιση κωδικού",
+ "Hide password": "Απόκρυψη κωδικού",
  "Open": "Άνοιγμα",
  "That's not the password.": "Αυτός δεν είναι ο κωδικός.",
  "Blog": "Ιστολόγιο",

@@ -3,7 +3,7 @@ from fasthtml.common import *
 from soloblog import i18n
 from soloblog.actions import on, EL
 from soloblog import settings
-from soloblog.ui.icons import CHEVRON_DOWN_SVG, CHEVRON_UP_SVG, RESTORE_SVG
+from soloblog.ui.icons import CHEVRON_DOWN_SVG, CHEVRON_UP_SVG, RESTORE_SVG, EYE_SVG, EYE_OFF_SVG
 from soloblog.ui.base import FIELD_GAP, MenuLabel, RowActions, SCROLLS, SearchBox, glass_fill
 
 
@@ -112,6 +112,21 @@ def TimezoneCombobox(selected: str):
         if place:
             options.append((zone, place.replace("_", " ").replace("/", " - "), region))
     return Combobox("timezone", options, selected or "UTC", "Time zone", search="Type a city or region…")
+
+
+def PasswordInput(cls="input input-sm w-full", **attrs):
+    """A password field with a button at its end that shows what's typed
+    and hides it again (togglePassword, actions.js) - the button's words
+    change, so it isn't also marked pressed. cls: the box's, which the
+    field sits in."""
+    show, hide = i18n.t("Show password"), i18n.t("Hide password")
+    return Label(
+        Input(type="password", cls="grow min-w-0", **attrs),
+        Button(Span(EYE_SVG, data_shown_off=True), Span(EYE_OFF_SVG, data_shown_on=True, cls="hidden"),
+               type="button", aria_label=show, data_tip=show, data_show=show, data_hide=hide,
+               data_password_toggle=True, cls="btn btn-ghost btn-xs btn-square -me-2 tooltip tooltip-left"),
+        cls=cls
+    )
 
 
 def SecretInput(name, saved, placeholder="", **attrs):

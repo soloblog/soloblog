@@ -185,6 +185,8 @@
  "This post is protected with a password.": "Ten wpis jest chroniony hasłem.",
  "Open it": "Otwórz go",
  "Password": "Hasło",
+ "Show password": "Pokaż hasło",
+ "Hide password": "Ukryj hasło",
  "Open": "Otwórz",
  "That's not the password.": "To nie jest właściwe hasło.",
  "Blog": "Blog",

@@ -180,6 +180,8 @@
  "This post is protected with a password.": "Questo articolo è protetto da password.",
  "Open it": "Aprilo",
  "Password": "Password",
+ "Show password": "Mostra password",
+ "Hide password": "Nascondi password",
  "Open": "Apri",
  "That's not the password.": "Non è la password giusta.",
  "Blog": "Blog",

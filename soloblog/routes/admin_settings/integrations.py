@@ -4,6 +4,7 @@ from soloblog import settings
 from soloblog import ratelimit
 from soloblog import mail
 from soloblog.render import format_date, format_when
+from soloblog.ui import PasswordInput
 from soloblog.ui import PLUS_SVG
 from soloblog.ui import EmailFields, SEND_SVG
 from soloblog.ui import IconAction
@@ -210,7 +211,7 @@ def YourEmailPanel(s):
                         + "For password resets, sign-in alerts and comment emails. Never shown on your site."),
             cls=FIELD_GAP),
         # only once there's an address to change from (live.js, data-shown-while-changed)
-        Div(FormField("Password", Input(type="password", name="current_password", autocomplete="current-password",
+        Div(FormField("Password", PasswordInput(name="current_password", autocomplete="current-password",
                                         cls="input input-sm w-full"),
                       help="Your password, to change the admin email"),
             hidden=True, data_shown_while_changed="admin_email", cls=FIELD_GAP),
