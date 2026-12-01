@@ -126,7 +126,7 @@
  "{n} post": "{n} ανάρτηση",
  "{n} posts": "{n} αναρτήσεις",
  "Nothing published yet.": "Τίποτα δημοσιευμένο ακόμη.",
- "Email (for confirmation, never shown publicly)": "Email (για επιβεβαίωση, δεν εμφανίζεται ποτέ)",
+ "Your email confirms the comment and is never shown.": "Το email σας επιβεβαιώνει το σχόλιο και δεν εμφανίζεται ποτέ.",
  "Post": "Δημοσίευση",
  "Discard": "Απόρριψη",
  "Post comment": "Δημοσίευση σχολίου",

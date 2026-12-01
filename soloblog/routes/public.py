@@ -760,19 +760,23 @@ REPLY_INDENT = ["", "ml-8", "ml-16", "ml-24"]
 
 def CommenterFields(member):
     """Who's commenting: a signed-in member is known already - only a name,
-    if they've none yet; anyone else gives a name and an email to confirm."""
+    if they've none yet; anyone else gives a name and an email to confirm.
+    Each field has its label above it - a placeholder went as soon as
+    typing started, and the email's reason with it."""
+    from soloblog.ui import FormField
     if member and member["name"]:
         return P(i18n.t("Commenting as {name}", name=member["name"]), cls="text-sm text-base-content/60 mb-2 w-full")
+    name = FormField(i18n.t("Name"), Input(name="author_name", required=True, autocomplete="name", maxlength="80" if member else None,
+                                           cls="input input-sm w-full remember-name-field" if not member
+                                           else "input input-sm w-full"))
     if member:
-        return Input(name="author_name", placeholder=i18n.t("Name"), aria_label=i18n.t("Name"), required=True,
-                     autocomplete="name", maxlength="80", cls="input input-sm w-full mb-2")
+        return Div(name, cls="mb-2 w-full")
     return Div(
-        Input(name="author_name", placeholder=i18n.t("Name"), aria_label=i18n.t("Name"), required=True,
-              autocomplete="name", cls="input input-sm w-full remember-name-field"),
-        Input(name="email", type="email", placeholder=i18n.t("Email (for confirmation, never shown publicly)"),
-              aria_label=i18n.t("Email"), autocomplete="email",
-              required=True, cls="input input-sm w-full"),
-        cls="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 w-full"
+        name,
+        FormField(i18n.t("Email"), Input(name="email", type="email", required=True, autocomplete="email",
+                                         cls="input input-sm w-full"),
+                  help=i18n.t("Your email confirms the comment and is never shown.")),
+        cls="grid grid-cols-1 sm:grid-cols-2 gap-x-2 mb-2 w-full items-start"
     )
 
 

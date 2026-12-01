@@ -124,7 +124,11 @@ def test_empty_field_is_named(admin, client):
     # "Please fill out this field" beside the buttons didn't say which one
     slug = save_post(admin, title="Say which field")
     page = client.get(f"/post/{slug}").text
-    assert 'aria-label="Name"' in page and 'aria-label="Email"' in page and 'aria-label="Comment"' in page
+    # the script names a field by its aria-label or its fieldset's legend
+    for field, label in (("author_name", "Name"), ("email", "Email")):
+        box = page[page.rindex("<fieldset", 0, page.index(f'name="{field}"')):page.index(f'name="{field}"')]
+        assert re.search(rf'<legend[^>]*>\s*{label}\s*<', box), field
+    assert 'aria-label="Comment"' in page
     before = settings.get("site_language")
     settings.set_many({"site_language": "de"})
     try:

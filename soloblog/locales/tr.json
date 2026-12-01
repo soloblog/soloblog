@@ -126,7 +126,7 @@
  "{n} post": "{n} yazı",
  "{n} posts": "{n} yazı",
  "Nothing published yet.": "Henüz bir şey yayımlanmadı.",
- "Email (for confirmation, never shown publicly)": "E-posta (onay için, asla gösterilmez)",
+ "Your email confirms the comment and is never shown.": "E-postanız yorumu onaylar ve asla gösterilmez.",
  "Post": "Gönder",
  "Discard": "Vazgeç",
  "Post comment": "Yorumu gönder",

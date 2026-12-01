@@ -126,7 +126,7 @@
  "{n} post": "글 {n}편",
  "{n} posts": "글 {n}편",
  "Nothing published yet.": "아직 발행된 글이 없습니다.",
- "Email (for confirmation, never shown publicly)": "이메일(확인용, 공개되지 않음)",
+ "Your email confirms the comment and is never shown.": "이메일은 댓글을 확인하는 데 쓰이며 공개되지 않습니다.",
  "Post": "게시",
  "Discard": "취소",
  "Post comment": "댓글 게시",
