@@ -31,6 +31,8 @@ versions may include breaking changes; they'll always be listed here.
   again
 - Site health > Log lists what your site's security policy kept out -
   an embed or a script from a site it doesn't trust - and on which page
+- With a passkey set up, the login page offers it in the password field's
+  own list, so a tap logs you in
 
 ### Changed
 

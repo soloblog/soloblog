@@ -435,11 +435,13 @@ def login_page(hdrs=None, error: str = "", back: str = ""):
         if config.DEMO_MODE else None,
         Form(
             AccountName(),
+            # with a passkey, the field's own list offers it (passkeyAutofill)
             FormField("Password", PasswordInput(name="password", required=True, autofocus=True,
-                                        autocomplete="current-password", cls="input input-sm w-full")),
+                                                autocomplete="current-password webauthn" if passkeys.count()
+                                                else "current-password", cls="input input-sm w-full")),
             KeepSignedIn(),
             _submit("Log in", LOGIN_SVG),
-            action="/login", method="post"
+            action="/login", method="post", data_passkey_autofill=True if passkeys.count() else None
         ),
         A("Forgot password?", href="/forgot-password", cls="link link-hover text-xs text-base-content/60 mt-2 self-center"),
         # only once a passkey exists - no dead-end button on a new blog
