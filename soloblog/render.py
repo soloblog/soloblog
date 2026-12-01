@@ -307,7 +307,7 @@ def _embed(url: str):
                     f'flex flex-col items-center justify-center gap-2 p-4 text-center" data-embed-src="{escape(src)}" '
                     f'data-embed-title="{escape(provider)}">'
                     f'<button type="button" {on_attrs("click", "loadEmbed", EL)} class="btn btn-primary btn-sm">{_PLAY}'
-                    f'<span class="ml-1">{escape(i18n.t("Load from {service}", service=provider))}</span></button>'
+                    f'<span class="ms-1">{escape(i18n.t("Load from {service}", service=provider))}</span></button>'
                     f'<span class="text-xs text-base-content/60">'
                     f'{escape(i18n.t("Nothing from {service} loads until you click.", service=provider))} '
                     f'<a class="link" href="{escape(url)}" target="_blank" rel="noopener">'

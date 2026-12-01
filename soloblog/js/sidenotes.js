@@ -44,7 +44,7 @@
         note.setAttribute('role', 'note');
         note.dataset.for = item.id;
         var number = document.createElement('span');
-        number.className = 'font-semibold text-base-content mr-1';
+        number.className = 'font-semibold text-base-content me-1';
         number.textContent = ref.textContent;
         note.appendChild(number);
         [].forEach.call(item.childNodes, function (child) { note.appendChild(child.cloneNode(true)); });

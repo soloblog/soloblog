@@ -173,7 +173,7 @@ def SearchModal(settings):
             Div(id="search-modal-results", data_scroll_hint=True, data_scroll_more="search-modal-more",
                 cls=f"mt-3 {RESULTS_CLS}"),
             Div(MoreBelowSlot("search-modal-more"),
-                Button(X_SVG, Span(i18n.t("Close"), cls="ml-1"), type="button", cls="btn btn-sm",
+                Button(X_SVG, Span(i18n.t("Close"), cls="ms-1"), type="button", cls="btn btn-sm",
                        data_close_dialog="search-modal", command="close", commandfor="search-modal"),
                 cls=SEARCH_DIALOG_ACTION),
             cls=f"{SEARCH_DIALOG_BOX} max-w-lg {glass_fill(settings)}"
@@ -392,7 +392,7 @@ def Nav(settings, logged_in, pinned_tree=(), admin_page=False):
         # beside four buttons a finger can hit
         outer_cls = "fixed top-4 inset-x-0 z-30 px-4 max-sm:px-2"
     elif fixed:
-        outer_cls = f"{fill} fixed top-0 left-0 right-0 z-30 shadow-sm"
+        outer_cls = f"{fill} fixed top-0 start-0 end-0 z-30 shadow-sm"
     else:
         outer_cls = f"{fill} border-b-[length:var(--border)] border-base-200"
     # data-site-header - CHROME_OFFSETS_JS (app.py) measures it

@@ -38,9 +38,9 @@ def ErrorPage(code: int, settings, logged_in=False, pinned_tree=()):
     title, message, icon = ERROR_PAGES.get(code, ERROR_PAGES[500])
     title, message = i18n.t(title), i18n.t(message)
     actions = [
-        Button(SEARCH_BTN_SVG, Span(i18n.t("Search"), cls="ml-1"), type="button", cls="btn btn-sm",
+        Button(SEARCH_BTN_SVG, Span(i18n.t("Search"), cls="ms-1"), type="button", cls="btn btn-sm",
                data_open_dialog="search-modal", command="show-modal", commandfor="search-modal"),
-        A(HOME_SVG, Span(i18n.t("Home"), cls="ml-1"), href="/", cls="btn btn-primary btn-sm"),
+        A(HOME_SVG, Span(i18n.t("Home"), cls="ms-1"), href="/", cls="btn btn-primary btn-sm"),
     ]
     from soloblog import seo
     seo._page_title.set(f"{title} — {settings['site_title']}")
@@ -71,7 +71,7 @@ def AdminFooter(s):
                cls="link link-hover"), " · ",
              A("Ideas and questions", href=f"{config.PROJECT_URL}/discussions", target="_blank", rel="noopener",
                cls="link link-hover"), " · ",
-             A(HEART_SVG, Span("Support Soloblog", cls="ml-1"), href="/admin/help?tab=sponsor",
+             A(HEART_SVG, Span("Support Soloblog", cls="ms-1"), href="/admin/help?tab=sponsor",
                cls="link link-hover inline-flex items-center [&>svg]:h-3 [&>svg]:w-3 text-error"),
              cls="text-xs text-base-content/50 text-center mt-8")
 
@@ -148,7 +148,7 @@ def Layout(*content, settings, logged_in=False, pinned_tree=(), admin_page=False
         # jump past the nav; hidden until focused
         None if bare else A(
             i18n.t("Skip to content"), href="#main",
-            cls="btn btn-sm btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100]"),
+            cls="btn btn-sm btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100]"),
         # the admin's own frame: a thin bar, the rail on a wide screen, and
         # no site header or footer
         AdminTopBar(settings) if admin else None if bare else Nav(settings, logged_in, pinned_tree, admin_page=admin),

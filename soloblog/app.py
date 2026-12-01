@@ -200,7 +200,15 @@ def apply_site_config(req, session):
         req.htmlkw["data-dark-theme"] = dark
     from soloblog import translate
     lang = translate.site_language()
-    req.htmlkw["lang"] = i18n.ENGLISH_LANG.get(settings.get("english_spelling"), "en-US") if lang == "en" else lang
+    english = i18n.ENGLISH_LANG.get(settings.get("english_spelling"), "en-US")
+    # the admin's own pages are in English, left to right, whatever the
+    # site's language; a site in Arabic reads right to left
+    if req.url.path.startswith(csp.OWN_PAGES) or lang == "en":
+        req.htmlkw["lang"] = english
+    else:
+        req.htmlkw["lang"] = lang
+        if lang in translate.RTL:
+            req.htmlkw["dir"] = "rtl"
     if i18n.lang() != "en":
         req.htmlkw["data-i18n"] = json.dumps(i18n.script_words(), ensure_ascii=False)
     s = settings.get_all()

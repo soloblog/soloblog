@@ -227,6 +227,8 @@ versions may include breaking changes; they'll always be listed here.
   phone it opens the bar's own grid of sections
 - On a phone, the admin menu opens over the page as a dialog: Esc closes
   it, and the keyboard goes back to the menu button
+- A site whose posts are in Arabic reads right to left, galleries and
+  slides included
 
 ### Security
 

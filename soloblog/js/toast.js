@@ -82,7 +82,7 @@ function _isUndoPath(p) {
 function _undoButton(undo) {
   var btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'btn btn-xs btn-ghost ml-1';
+  btn.className = 'btn btn-xs btn-ghost ms-1';
   btn.textContent = 'Undo';
   btn.onclick = function () {
     var url = new URL(undo, location.href);

@@ -263,8 +263,11 @@ var _rowWatch = window.ResizeObserver && new ResizeObserver(function (rows) {
   rows.forEach(function (r) { _scrollHintX(r.target); });
 });
 function _scrollHintX(el) {
-  el.toggleAttribute('data-left', el.scrollLeft > 4);
-  el.toggleAttribute('data-right', el.scrollWidth - el.scrollLeft - el.clientWidth > 4);
+  // more to come at its start and at its end - on the left and the right,
+  // the other way round on a right-to-left page
+  var before = _along(el) > 4, after = el.scrollWidth - _along(el) - el.clientWidth > 4, rtl = _rtl(el);
+  el.toggleAttribute('data-left', rtl ? after : before);
+  el.toggleAttribute('data-right', rtl ? before : after);
   if (_rowWatch && !el._watched) { el._watched = true; _rowWatch.observe(el); }
 }
 function _scrollHints(root) {
@@ -280,10 +283,10 @@ document.addEventListener('scroll', function (e) {
 document.addEventListener('wheel', function (e) {
   var row = e.target.closest && e.target.closest('[data-scroll-x]');
   if (!row || row.tagName === 'INPUT' || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-  var room = e.deltaY > 0 ? row.scrollWidth - row.clientWidth - row.scrollLeft : row.scrollLeft;
+  var room = e.deltaY > 0 ? row.scrollWidth - row.clientWidth - _along(row) : _along(row);
   if (room <= 1) return;
   e.preventDefault();
-  row.scrollLeft += e.deltaY;
+  row.scrollLeft += _rtl(row) ? -e.deltaY : e.deltaY;
 }, { passive: false });
 document.addEventListener('toggle', function (e) { if (e.target.querySelectorAll) _scrollHints(e.target); }, true);
 document.addEventListener('htmx:afterSettle', function () { _scrollHints(); });

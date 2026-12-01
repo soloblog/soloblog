@@ -77,7 +77,7 @@ def SoundButton(url):
         Button(Span(SPEAKER_SVG, data_sound_off=True), Span(PAUSE_SVG, data_sound_on=True, cls="hidden"),
                type="button", aria_label=play, data_tip=play, data_play=play, data_stop=stop,
                cls="btn btn-neutral btn-circle btn-sm tooltip tooltip-left", **on("click", "toggleSound", EL)),
-        id="sound-float", cls="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-[calc(1.5rem+env(safe-area-inset-right))] z-20 print:hidden"
+        id="sound-float", cls="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] end-[calc(1.5rem+env(safe-area-inset-right))] z-20 print:hidden"
     )
 
 
@@ -211,7 +211,7 @@ def RowActions(*actions, id):
 def MenuLabel(text):
     """An icon-only row button's words - shown in the phone's ⋯ menu,
     and in a row's own ⋯ (RowActions) at any width."""
-    return Span(text, cls="ml-1 sm:hidden [[data-more-menu]_&]:inline")
+    return Span(text, cls="ms-1 sm:hidden [[data-more-menu]_&]:inline")
 
 
 def IconAction(icon, label, href=None, danger=False, confirm=None, menu_label=True, size="xs", tip="", **attrs):
@@ -224,7 +224,7 @@ def IconAction(icon, label, href=None, danger=False, confirm=None, menu_label=Tr
     tooltip's side, when not above. menu_label="folded": its words only
     once it's folded into a ⋯ menu (the editor's buttons), at any width."""
     cls = f"btn btn-{size} join-item tooltip {tip}{' text-error' if danger else ''}".replace("  ", " ")
-    words = Span(label, cls="hidden [[data-row-menu]_&]:inline ml-1") if menu_label == "folded" else \
+    words = Span(label, cls="hidden [[data-row-menu]_&]:inline ms-1") if menu_label == "folded" else \
         MenuLabel(label) if menu_label else None
     content = (icon, words)
     attrs = {"aria_label": label, "data_tip": label, **attrs}
@@ -311,7 +311,7 @@ def MoreBelowSlot(id):
     """Where a dialog's list puts "More below" (data-scroll-more=id,
     LIVE_JS): the start of its row, Close at the end - one line, not two."""
     return Span(id=id, cls="me-auto")
-RESULT_ROW = ("block w-full text-left px-3 py-2 rounded-field cursor-pointer hover:bg-base-200 "
+RESULT_ROW = ("block w-full text-start px-3 py-2 rounded-field cursor-pointer hover:bg-base-200 "
               "focus-visible:bg-base-200 focus-visible:outline-none")
 RESULT_TITLE = "block font-medium text-sm text-primary"
 RESULT_ABOUT = "block text-xs text-base-content/60 mt-0.5 line-clamp-2"
@@ -352,7 +352,7 @@ def CancelButton(compact=False, label="Discard"):
     plain reset() misses: the editor's text and the parent-page field."""
     # compact - label hidden below sm (icon only), for the post editor's
     # action bar where phone width has no room for four labels
-    return Button(X_SVG, Span(label, cls="ml-1 hidden sm:inline" if compact else "ml-1"), type="button",
+    return Button(X_SVG, Span(label, cls="ms-1 hidden sm:inline" if compact else "ms-1"), type="button",
                   **on("click", "discardForm", EL), cls="btn btn-sm", aria_label="Discard unsaved changes" if compact else None)
 
 

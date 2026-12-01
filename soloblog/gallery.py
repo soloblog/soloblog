@@ -29,10 +29,11 @@ STYLES = {
 # /uploads/ files, or an outside https image - nothing else is an image here
 _SRC = re.compile(r"^(/uploads/[A-Za-z0-9._-]+|https://[^\s\"'<>]+)$")
 
-CHEVRON_LEFT = ('<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" '
+# they point the way the page reads: turned round on a right-to-left page
+CHEVRON_LEFT = ('<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" '
                 'stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" '
                 'd="M15.75 19.5 8.25 12l7.5-7.5" /></svg>')
-CHEVRON_RIGHT = ('<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" '
+CHEVRON_RIGHT = ('<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" '
                  'stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" '
                  'd="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>')
 
@@ -130,7 +131,7 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
         # its caption over its foot, as the lightbox shows it: on a pointer's
         # hover, and always on a phone, where there's no hovering
         over = (f'<span class="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-box px-3 pb-2 pt-8 '
-                f'text-xs text-white text-left bg-linear-to-t from-black/75 to-transparent opacity-0 '
+                f'text-xs text-white text-start bg-linear-to-t from-black/75 to-transparent opacity-0 '
                 f'transition-opacity group-hover:opacity-100 pointer-coarse:opacity-100 line-clamp-2">'
                 f'{escape(named)}</span>') if named and overlay else ""
         # the link itself is the full-size original, for the lightbox
@@ -163,9 +164,9 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
         body = (f'<div class="gallery-slider relative">'
                 f'<div class="carousel carousel-start w-full gap-2 rounded-box pb-4 px-1" '
                 f'{on_attrs("scroll", "syncSlider", EL)}>{inner}</div>'
-                f'<button type="button" class="btn btn-circle btn-sm absolute left-2 top-1/2 -translate-y-1/2" '
+                f'<button type="button" class="btn btn-circle btn-sm absolute start-2 top-1/2 -translate-y-1/2" '
                 f'aria-label="{escape(i18n.t("Previous images"))}" {on_attrs("click", "slideGallery", EL, -1)}>{CHEVRON_LEFT}</button>'
-                f'<button type="button" class="btn btn-circle btn-sm absolute right-2 top-1/2 -translate-y-1/2" '
+                f'<button type="button" class="btn btn-circle btn-sm absolute end-2 top-1/2 -translate-y-1/2" '
                 f'aria-label="{escape(i18n.t("Next images"))}" {on_attrs("click", "slideGallery", EL, 1)}>{CHEVRON_RIGHT}</button>'
                 f'</div>')
     else:  # slider - daisyUI's carousel, one image across, our own arrows and counter
@@ -194,9 +195,9 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
                 f'aria-roledescription="{escape(i18n.t("carousel"))}" aria-label="{escape(i18n.t("Images"))}">'
                 f'<div class="carousel w-full overscroll-x-contain rounded-box border border-base-content/10 shadow-xl" '
                 f'{on_attrs("scroll", "syncSlider", EL)}>{slides}</div>'
-                f'<button type="button" class="btn btn-circle btn-sm absolute left-2 top-1/2 -translate-y-1/2" '
+                f'<button type="button" class="btn btn-circle btn-sm absolute start-2 top-1/2 -translate-y-1/2" '
                 f'aria-label="{escape(i18n.t("Previous image"))}" {on_attrs("click", "slideGallery", EL, -1)}>{CHEVRON_LEFT}</button>'
-                f'<button type="button" class="btn btn-circle btn-sm absolute right-2 top-1/2 -translate-y-1/2" '
+                f'<button type="button" class="btn btn-circle btn-sm absolute end-2 top-1/2 -translate-y-1/2" '
                 f'aria-label="{escape(i18n.t("Next image"))}" {on_attrs("click", "slideGallery", EL, 1)}>{CHEVRON_RIGHT}</button>'
                 f'</div>'
                 # under it, not over the picture: the slide's caption, the count -

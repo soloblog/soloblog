@@ -1312,7 +1312,7 @@ def test_the_lightbox_fits_each_picture_and_never_flashes_the_last(client):
     # its caption a line of its own on a phone, not squeezed by the buttons
     assert "w-full sm:w-auto sm:flex-1" in box
     # the count and buttons on the right, a caption beside them or none
-    assert "tabular-nums ml-auto\"" in box and "sm:ml-0" not in box
+    assert "tabular-nums ms-auto\"" in box and "sm:ms-0" not in box
     script = Path(os.path.join(os.path.dirname(js.__file__), "lightbox.js")).read_text()
     # opening empties it first and opens once the picture's there; moving
     # fades the old into the new (no slide, no empty box between), with the

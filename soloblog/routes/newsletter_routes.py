@@ -129,7 +129,7 @@ def SubscriberRow(sub, relative, member=None):
     return Li(Div(
         RowCheck("subscribers-bulk", "ids", sub["id"], sub["email"]),
         Div(Div(Strong(sub["email"], cls="break-all"), " ", state,
-                Span("Paid member" if paid else "Member", cls="badge badge-sm badge-outline ml-1" if state
+                Span("Paid member" if paid else "Member", cls="badge badge-sm badge-outline ms-1" if state
                      else "badge badge-sm badge-outline") if member else None),
             Div(" · ".join(x for x in (member["name"] if member else "", *when) if x),
                 cls="text-xs text-base-content/50 mt-0.5"),
@@ -176,7 +176,7 @@ def subscribers_page(session, page: int = 1, q: str = "", state: str = "", sort:
         # how it'll look, in your own inbox first
         Button("Send me a test", type="submit", formaction="/admin/newsletter/test", cls="btn btn-sm join-item")
         if s.get("admin_email") else None,
-        Button(SEND_SVG, Span(f"Send to {total}", cls="ml-1"), type="button", cls="btn btn-sm btn-primary join-item",
+        Button(SEND_SVG, Span(f"Send to {total}", cls="ms-1"), type="button", cls="btn btn-sm btn-primary join-item",
                data_confirm=f"Email this post to {total} subscriber{'s' if total != 1 else ''} now?")
         if total else None,
         action="/admin/newsletter/send", method="post", cls="join w-full sm:w-auto"
@@ -206,7 +206,7 @@ def subscribers_page(session, page: int = 1, q: str = "", state: str = "", sort:
         # Upload works: pick a file, it goes. Export is ticking, as on Posts
         PageHeader("Newsletter", Div(
             # just their icons on a narrow phone, where the words pushed past the edge
-            Form(Label(UPLOAD_SVG, Span("Import", cls="ml-1 hidden sm:inline", aria_hidden="true"),
+            Form(Label(UPLOAD_SVG, Span("Import", cls="ms-1 hidden sm:inline", aria_hidden="true"),
                        Span("Import subscribers", cls="sr-only"),
                        Input(type="file", name="csv", accept=".csv,text/csv", required=True, aria_label="CSV file",
                              cls="hidden", data_autosubmit=True),

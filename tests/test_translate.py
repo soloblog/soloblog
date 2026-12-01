@@ -67,3 +67,24 @@ def test_languages_settings(admin):
         assert translate.targets() == ["en", "de"]
     finally:
         settings.set_many(before)
+
+
+def test_an_arabic_site_reads_right_to_left(admin, client, monkeypatch):
+    """A site in Arabic reads right to left; the admin's own pages stay
+    English, left to right, and so does the site's English copy of a post."""
+    monkeypatch.setattr(translate, "translate_texts", _fake)
+    settings.set_many({"site_language": "ar", "translate_provider": "deepl", "translate_api_key": "k:fx",
+                       "translate_languages": "en"})
+    try:
+        slug = save_post(admin, title="Hello", body="Some words.")
+        translate.wait()
+        top = client.get("/").text.split("<head>")[0]
+        assert 'lang="ar"' in top and 'dir="rtl"' in top
+        assert 'dir="rtl"' in client.get(f"/post/{slug}").text.split("<head>")[0]
+        admin_top = admin.get("/admin/posts").text.split("<head>")[0]
+        assert 'lang="en' in admin_top and "dir=" not in admin_top
+        english = client.get(f"/en/post/{slug}").text.split("<head>")[0]
+        assert 'lang="en"' in english and "dir=" not in english
+    finally:
+        settings.set_many({"site_language": "en", "translate_provider": "", "translate_api_key": "",
+                           "translate_languages": ""})

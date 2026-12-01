@@ -20,6 +20,9 @@ from soloblog.ui.base import (
     tag_url,
 )
 
+# a text arrow that points the way the page reads
+TURN = '<span aria-hidden="true" class="inline-block rtl:-scale-x-100">'
+
 
 def ReactionBar(slug: str, s, counts: dict, logged_in: bool = False):
     """The emoji row under a post (reactions.py). Same pill buttons as
@@ -55,7 +58,7 @@ def LikeButton(slug: str, likes: int, logged_in: bool = False):
     no button at all."""
     if logged_in:
         return Div(
-            HEART_OUTLINE_SVG, Span(str(likes), cls="ml-1.5 text-sm font-medium tabular-nums"),
+            HEART_OUTLINE_SVG, Span(str(likes), cls="ms-1.5 text-sm font-medium tabular-nums"),
             cls="flex items-center text-base-content/50"
         )
     return Button(
@@ -89,7 +92,7 @@ def ReadingProgress():
     READING_JS (app.py) as the reader scrolls through the article."""
     # the scrollbar already says how far along a reader is
     return Progress(value="0", max="100", id="reading-progress", aria_hidden="true",
-                    cls="progress progress-primary fixed top-0 left-0 w-full h-1 rounded-none z-50 bg-transparent")
+                    cls="progress progress-primary fixed top-0 start-0 w-full h-1 rounded-none z-50 bg-transparent")
 
 
 # exact versions with integrity hashes, loaded only on a post that needs
@@ -127,7 +130,7 @@ def LightboxDialog(settings):
                 P(id="lightbox-caption", cls="text-sm text-base-content/70 w-full sm:w-auto sm:flex-1 min-w-0 "
                                              "empty:hidden"),
                 # pushed right with the buttons - with a caption beside it or none
-                Span(id="lightbox-count", cls="text-xs text-base-content/50 tabular-nums ml-auto"),
+                Span(id="lightbox-count", cls="text-xs text-base-content/50 tabular-nums ms-auto"),
                 Div(
                     Button(NotStr(gallery.CHEVRON_LEFT), type="button", cls="btn btn-sm join-item",
                            aria_label=i18n.t("Previous image"), **on("click", "stepLightbox", -1)),
@@ -135,7 +138,7 @@ def LightboxDialog(settings):
                            aria_label=i18n.t("Next image"), **on("click", "stepLightbox", 1)),
                     id="lightbox-nav", cls="join"
                 ),
-                Button(X_SVG, Span(i18n.t("Close"), cls="ml-1"), type="button", cls="btn btn-sm",
+                Button(X_SVG, Span(i18n.t("Close"), cls="ms-1"), type="button", cls="btn btn-sm",
                        data_close_dialog="lightbox", command="close", commandfor="lightbox"),
                 # as wide as the picture, however long the caption
                 cls="flex flex-wrap items-center gap-3 mt-3 w-0 min-w-full"
@@ -501,7 +504,7 @@ def TagList(tags_csv: str, small=False):
     tags = [t.strip() for t in tags_csv.split(",") if t.strip()]
     if not tags:
         return None
-    # flex-wrap + gap, not a per-tag mr-1 - mr-1 only ever gave
+    # flex-wrap + gap, not a per-tag me-1 - me-1 only ever gave
     # horizontal spacing, so tags sat right on top of each other
     # vertically the moment they wrapped to a second line. Matches the
     # flex-wrap gap-* pattern already used everywhere else in the app
@@ -558,7 +561,7 @@ def SocialLinks(settings, cls_extra="", icons=False):
                    cls=f"flex flex-wrap items-center gap-1 pointer-coarse:gap-2 mt-2 [&.justify-start]:-ms-2 "
                        f"pointer-coarse:[&.justify-start]:-ms-3.5 {cls_extra}")
     return Div(*[A(label, href=url, target="_blank", rel="me",
-                   cls="link link-hover text-sm text-base-content/70 mr-3")
+                   cls="link link-hover text-sm text-base-content/70 me-3")
                  for url, label, icon in present], cls=f"mt-2 {cls_extra}")
 
 
@@ -925,9 +928,9 @@ def SeriesNav(current_slug, siblings):
               cls="text-base font-semibold text-accent mb-2"),
             Div(
                 # 44 px tall on a touch screen, as a footer's links are
-                A(f"← {prev_p['title']}", href=f"/post/{prev_p['slug']}", cls="link link-hover text-sm inline-flex items-center pointer-coarse:min-h-11")
+                A(NotStr(f'{TURN}←</span>&nbsp;'), prev_p['title'], href=f"/post/{prev_p['slug']}", cls="link link-hover text-sm inline-flex items-center pointer-coarse:min-h-11")
                 if prev_p else Span(),
-                A(f"{next_p['title']} →", href=f"/post/{next_p['slug']}", cls="link link-hover text-sm ml-auto inline-flex items-center pointer-coarse:min-h-11")
+                A(next_p['title'], NotStr(f'&nbsp;{TURN}→</span>'), href=f"/post/{next_p['slug']}", cls="link link-hover text-sm ms-auto inline-flex items-center pointer-coarse:min-h-11")
                 if next_p else Span(),
                 cls="flex justify-between gap-4"
             ),
@@ -1076,7 +1079,7 @@ def SiteFooter(settings, logged_in=False, admin_page=False):
     order = footer_order(settings)
     cut = order.index(FOOTER_SPLIT)
     align = {"center": ("items-center text-center", "justify-center"),
-             "left": ("items-start text-left", "justify-start")}
+             "left": ("items-start text-start", "justify-start")}
     if layout == "columns":
         # what comes before the pages beside them (you, your links), the
         # pages in columns, and what's after along the bottom
@@ -1085,7 +1088,7 @@ def SiteFooter(settings, logged_in=False, admin_page=False):
         side = [p for k in keys[:at] if (p := piece(k, "justify-start")) is not None]
         grid = PinnedLinkColumns(footer_pins, settings) if footer_pins else None
         foot = [p for k in keys[at + 1:] if (p := piece(k, "justify-start sm:justify-end")) is not None]
-        top = [Div(*side, cls="flex flex-col items-start text-left gap-3 min-w-0 lg:max-w-xs")] if side else []
+        top = [Div(*side, cls="flex flex-col items-start text-start gap-3 min-w-0 lg:max-w-xs")] if side else []
         top += [ft("nav", grid, aria_label=i18n.t("Footer"), cls="flex-1 min-w-0")] if grid else []
         pieces = [Div(*top, cls="flex flex-col lg:flex-row gap-8 lg:gap-16")] if top else []
         if foot:
@@ -1094,9 +1097,9 @@ def SiteFooter(settings, logged_in=False, admin_page=False):
     elif layout == "split":
         left = [p for k in order[:cut] if (p := piece(k, "justify-start")) is not None]
         right = [p for k in order[cut + 1:] if (p := piece(k, "justify-start sm:justify-end")) is not None]
-        columns = [Div(*left, cls="flex flex-col items-start text-left gap-3 min-w-0")] if left else []
+        columns = [Div(*left, cls="flex flex-col items-start text-start gap-3 min-w-0")] if left else []
         if right:
-            columns.append(Div(*right, cls="flex flex-col items-start text-left sm:items-end sm:text-right "
+            columns.append(Div(*right, cls="flex flex-col items-start text-start sm:items-end sm:text-end "
                                            "gap-3 min-w-0"))
         pieces = columns
     else:
@@ -1127,7 +1130,7 @@ def SiteFooter(settings, logged_in=False, admin_page=False):
         # be visible, or hand-authoring an upward-only one ourselves.
         outer_cls = f"{fill} text-base-content border-t-[length:var(--border)] border-base-200"
         if fixed:
-            outer_cls += " sm:fixed sm:bottom-0 sm:left-0 sm:right-0 z-20"
+            outer_cls += " sm:fixed sm:bottom-0 sm:start-0 sm:end-0 z-20"
     return Footer(inner, cls=f"{outer_cls} print:hidden")
 
 
@@ -1152,13 +1155,13 @@ def ConfirmDialog(settings):
         Div(
             P(id="confirm-message", cls="mb-4"),
             Div(
-                Button(X_SVG, Span("Cancel", cls="ml-1"), type="button", cls="btn btn-sm",
+                Button(X_SVG, Span("Cancel", cls="ms-1"), type="button", cls="btn btn-sm",
                        data_close_dialog="confirm-dialog", command="close", commandfor="confirm-dialog"),
-                Button(CHECK_SVG, Span("Confirm", id="confirm-yes-label", cls="ml-1"), id="confirm-yes-btn", type="button",
+                Button(CHECK_SVG, Span("Confirm", id="confirm-yes-label", cls="ms-1"), id="confirm-yes-btn", type="button",
                        cls="btn btn-sm btn-error"),
                 # only when there's something to save first - leaving a
                 # page with unsaved changes (confirmAction's onSave)
-                Button(CHECK_SVG, Span("Save", id="confirm-save-label", cls="ml-1"), id="confirm-save-btn",
+                Button(CHECK_SVG, Span("Save", id="confirm-save-label", cls="ms-1"), id="confirm-save-btn",
                        type="button", hidden=True, cls="btn btn-sm btn-primary"),
                 # three don't fit a phone's row: full width, one under
                 # another in the same order as on a wide screen, so Tab
@@ -1191,6 +1194,6 @@ def ScrollToTopButton():
         cls="btn btn-neutral btn-circle btn-sm fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] "
             "[html[data-sound]_&]:bottom-[calc(4rem+env(safe-area-inset-bottom))] "
             "[html[data-unsaved]_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))] "
-            "right-[calc(1.5rem+env(safe-area-inset-right))] z-20 opacity-0 "
+            "end-[calc(1.5rem+env(safe-area-inset-right))] z-20 opacity-0 "
             "pointer-events-none transition-opacity tooltip tooltip-left", data_tip=i18n.t("Back to top")
     )
