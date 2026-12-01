@@ -181,6 +181,8 @@ versions may include breaking changes; they'll always be listed here.
 - Slides and the gallery slider are named for screen readers, which
   hear the count change, and the slider's arrows are in your site's
   language
+- Menus move with the arrow keys, and one opened from the keyboard
+  starts on its first item
 
 ### Security
 
