@@ -4,10 +4,12 @@ import pytest
 
 from conftest import Window, sign_in
 
-# an older browser, without the converters it now has built in
+# an older browser, without the converters it now has built in, nor
+# passkeys offered in a field's own list
 OLDER = """delete PublicKeyCredential.parseCreationOptionsFromJSON;
 delete PublicKeyCredential.parseRequestOptionsFromJSON;
-delete PublicKeyCredential.prototype.toJSON;"""
+delete PublicKeyCredential.prototype.toJSON;
+delete PublicKeyCredential.isConditionalMediationAvailable;"""
 
 
 @pytest.mark.parametrize("older", [False, True], ids=["today", "older-browser"])
@@ -33,10 +35,17 @@ def test_add_a_passkey_and_log_in_with_it(browser, site, set_up, older):
         w.go("/admin/posts")
         w.page.locator("button:has-text('Log out')").first.evaluate("b => b.form.requestSubmit()")
         w.page.wait_for_load_state("networkidle")
-        w.go("/login")
-        w.page.get_by_role("button", name="Log in with a passkey").click()
-        w.page.wait_for_load_state("networkidle")
-        w.page.wait_for_timeout(500)
+        if not older:
+            # the password field's own list offers the passkey - the test's
+            # authenticator picks it at once, where a person would tap it
+            w.page.goto("/login")
+            w.page.wait_for_url(lambda url: "/login" not in url, timeout=10000)
+        else:
+            w.go("/login")
+            assert "webauthn" in w.page.locator("input[name=password]").get_attribute("autocomplete")
+            w.page.get_by_role("button", name="Log in with a passkey").click()
+            w.page.wait_for_load_state("networkidle")
+            w.page.wait_for_timeout(500)
         assert "/login" not in w.page.url, w.page.locator("#passkey-login-status").text_content()
         assert w.go("/admin/posts").url.endswith("/admin/posts")
     finally:
