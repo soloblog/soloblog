@@ -174,4 +174,9 @@ def test_the_big_scripts_dont_hold_up_the_page(client, admin):
     admin_page = admin.get("/admin/posts").text
     order = re.findall(r'<script[^>]*src="(/static/vendor/htmx|/app\.js|/admin\.js)[^"]*"[^>]*defer', admin_page)
     assert order == ["/static/vendor/htmx", "/app.js", "/admin.js"]
+    # the editor's own bundle builds on both, so it's deferred after them
+    from conftest import save_post
+    editor = admin.get(f"/admin/edit/{save_post(admin, title='Deferred editor')}").text
+    order = re.findall(r'<script[^>]*src="(/app\.js|/admin\.js|/admin/editor\.js)[^"]*"[^>]*defer', editor)
+    assert order == ["/app.js", "/admin.js", "/admin/editor.js"]
     assert "placeSidePanels()" not in page.replace("function () { placeSidePanels(); }", "")
