@@ -74,9 +74,9 @@ decision.
 - **A branch ruleset** for `master` and the version branches (the
   pattern `[0-9]*.[0-9]*`): no deletions and no force pushes, for
   anyone, admins included. It requires no checks, since CI runs only on
-  pull requests, tags and by hand: CI is the gate on a pull request, and
-  the local checks (CLAUDE.md > Every change) are the gate before a
-  maintainer's push.
+  a contributor's pull request, a tag and by hand: CI is the gate on a
+  contributor's pull request, and the local checks (CLAUDE.md > Every
+  change) are the gate on the maintainer's own.
 - **Pull requests from first-time contributors** wait for approval before
   CI runs. The workflows use `pull_request`, never
   `pull_request_target`, so a fork's run never sees the repository's
@@ -160,7 +160,9 @@ holds released code.
   by kind: `feat/...`, `docs/...`, `chore/...` - a pull request into
   `1.1`, the template filled in and a changelog line under
   `[Unreleased]`. Tests, the smoke test and the security checks must
-  pass. It's squash-merged (one commit per change, its message written as
+  pass - CI's on a contributor's pull request, the local ones on the
+  maintainer's own (CI skips those, to spare the Actions minutes and
+  the rate limits). It's squash-merged (one commit per change, its message written as
   [CLAUDE.md](../CLAUDE.md#commit-messages) says) and the branch
   deleted. The maintainer has the last word on every merge.
 - **A release:** the version branch is merged into `master` (a merge
@@ -205,8 +207,10 @@ holds released code.
   check reads it). Then a post on the website's blog, and the same post
   in Discussions > Announcements.
 - **Continuous integration** (tests on both Pythons, the journeys, the
-  smoke test, the security checks) runs on a version tag, a pull request,
-  or by hand from Actions > Run workflow - not on every push, while the
+  smoke test, the security checks) runs on a version tag, a pull request
+  from a contributor's fork, or by hand from Actions > Run workflow - not
+  on every push, nor on a pull request from this repository's own
+  branches, while the
   repository is private and its Actions minutes are counted. So before
   each commit the same checks run locally (CLAUDE.md > Every change), and
   before tagging a release, run the workflow by hand on what's to be
@@ -324,7 +328,7 @@ needs to carry on, and where it is:
   messages, which say *why*.
 - **What's next:** the roadmap board and open issues.
 - **That it still works:** the tests and journeys, run before every
-  commit, and by CI on every release and pull request.
+  commit, and by CI on every release and contributor's pull request.
 
 Nothing important should live only in someone's head, a chat, or one
 person's machine. If a conversation settles something, it goes into one

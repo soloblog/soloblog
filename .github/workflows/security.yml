@@ -2,7 +2,7 @@ name: Security
 
 on:
   # not every push, to save Actions minutes (docker.yml) - releases,
-  # pull requests, by hand, and the weekly check below
+  # contributors' pull requests, by hand, and the weekly check below
   push:
     tags: ["v*"]
   pull_request:
@@ -18,6 +18,7 @@ jobs:
   # known vulnerabilities in the pinned dependencies (the Python
   # advisory database, the same one GitHub's Dependabot alerts use)
   dependencies:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,7 +35,7 @@ jobs:
   # and the like, in the Python and the JavaScript. Free on a public
   # repository; a private one needs a paid plan, so it waits until then.
   codeql:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
