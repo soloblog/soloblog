@@ -376,10 +376,11 @@ def EditorHelpPanel():
     you can write with an example of each and Insert, the editor's own
     buttons, the templates and every shortcut - searchable, and the
     full user guide at its foot."""
+    # a dialog in the browser's top layer: the rest of the page is out of
+    # reach while it's open, Esc closes it and the focus goes back to what
+    # opened it - the browser's own, not this page's scripts
     return (
-        Div(id="editor-help-backdrop", cls=DRAWER_BACKDROP,
-            **on("click", "toggleEditorHelp", False)),
-        Aside(Div(
+        Dialog(Div(
             # its title, search and where to jump stay at the top as it scrolls
             Div(
                 Div(H2("Help", cls="font-semibold"),
@@ -414,9 +415,10 @@ def EditorHelpPanel():
             # still laid out on every key typed, slowing the editor down
             id="editor-help-scroll", data_scroll_hint=True,
             cls=f"relative hidden h-full overflow-y-auto overscroll-contain px-3 pb-3 {SCROLLS}"),
-            id="editor-help-panel", aria_label="Help", inert=True, data_own_scroll=True,
-            cls=f"fixed inset-y-0 right-0 z-40 {DRAWER_W} translate-x-full "
-                f"{glass_fill(settings.get_all())} text-sm shadow-xl transition-transform duration-200"
+            id="editor-help-panel", aria_label="Help", data_own_scroll=True,
+            cls=f"fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none p-0 border-0 {DRAWER_W} translate-x-full "
+                f"{glass_fill(settings.get_all())} text-base-content text-sm shadow-xl transition-transform "
+                "duration-200 backdrop:bg-black/40"
         ),
     )
 
