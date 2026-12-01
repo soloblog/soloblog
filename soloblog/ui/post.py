@@ -136,7 +136,7 @@ def LightboxDialog(settings):
                     id="lightbox-nav", cls="join"
                 ),
                 Button(X_SVG, Span(i18n.t("Close"), cls="ml-1"), type="button", cls="btn btn-sm",
-                       data_close_dialog="lightbox"),
+                       data_close_dialog="lightbox", command="close", commandfor="lightbox"),
                 # as wide as the picture, however long the caption
                 cls="flex flex-wrap items-center gap-3 mt-3 w-0 min-w-full"
             ),
@@ -1153,7 +1153,7 @@ def ConfirmDialog(settings):
             P(id="confirm-message", cls="mb-4"),
             Div(
                 Button(X_SVG, Span("Cancel", cls="ml-1"), type="button", cls="btn btn-sm",
-                       data_close_dialog="confirm-dialog"),
+                       data_close_dialog="confirm-dialog", command="close", commandfor="confirm-dialog"),
                 Button(CHECK_SVG, Span("Confirm", id="confirm-yes-label", cls="ml-1"), id="confirm-yes-btn", type="button",
                        cls="btn btn-sm btn-error"),
                 # only when there's something to save first - leaving a

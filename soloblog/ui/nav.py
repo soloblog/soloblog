@@ -147,7 +147,7 @@ def SearchButton():
     hover/focus-close behavior to get right here at all."""
     return Button(SEARCH_SVG, type="button",
                   cls=f"btn btn-ghost btn-xs {TOUCH_BTN} tooltip tooltip-bottom", data_tip=i18n.t("Search"), aria_label=i18n.t("Search"),
-                  data_open_dialog="search-modal")
+                  data_open_dialog="search-modal", command="show-modal", commandfor="search-modal")
 
 
 def SearchModal(settings):
@@ -174,7 +174,7 @@ def SearchModal(settings):
                 cls=f"mt-3 {RESULTS_CLS}"),
             Div(MoreBelowSlot("search-modal-more"),
                 Button(X_SVG, Span(i18n.t("Close"), cls="ml-1"), type="button", cls="btn btn-sm",
-                       data_close_dialog="search-modal"),
+                       data_close_dialog="search-modal", command="close", commandfor="search-modal"),
                 cls=SEARCH_DIALOG_ACTION),
             cls=f"{SEARCH_DIALOG_BOX} max-w-lg {glass_fill(settings)}"
         ),

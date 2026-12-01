@@ -314,3 +314,14 @@ def test_a_wrong_password_is_tied_to_its_field(app):
     for message, name in (("Passwords didn't match.", "confirm"), ("Password needs to be at least 8 characters.", "password")):
         html = page(message)
         assert 'aria-invalid="true"' in re.search(rf'<input[^>]*name="{name}"[^>]*>', html).group(0), message
+
+
+def test_every_dialog_button_says_what_it_does(admin, client):
+    """A button that opens or closes a dialog carries command= and
+    commandfor=, so a browser that knows them does it without the script."""
+    slug = save_post(admin, title="Dialog buttons post")
+    for html in (client.get("/").text, client.get(f"/post/{slug}").text, admin.get(f"/admin/edit/{slug}").text):
+        for m in re.finditer(r'<button\b[^>]*data-(open|close)-dialog="([^"]+)"[^>]*>', html):
+            kind, target = m.groups()
+            want = "show-modal" if kind == "open" else "close"
+            assert f'command="{want}"' in m.group(0) and f'commandfor="{target}"' in m.group(0), m.group(0)[:160]

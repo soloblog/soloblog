@@ -161,7 +161,7 @@ def GettingStartedEntry(s):
         FLAG_ICON,
         Span("Getting started", cls="flex-1 text-left"),
         Span(f"{done} of {len(steps)}", cls="text-xs text-base-content/60"),
-        type="button", data_open_dialog="getting-started"))
+        type="button", data_open_dialog="getting-started", command="show-modal", commandfor="getting-started"))
 
 
 def StepRow(icon, title, what, where, finished=False):
@@ -392,7 +392,7 @@ def GettingStartedLink(s):
         return None
     if s.get("getting_started_hidden") == "1":
         return Button(label, type="submit", form="show-getting-started", cls="btn btn-sm")
-    return Button(label, type="button", data_open_dialog="getting-started", cls="btn btn-sm")
+    return Button(label, type="button", data_open_dialog="getting-started", command="show-modal", commandfor="getting-started", cls="btn btn-sm")
 
 
 def SetupAgain(s):

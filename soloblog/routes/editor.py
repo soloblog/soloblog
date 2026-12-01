@@ -523,7 +523,7 @@ def RevisionsList(slug, oob=False):
         # with words, two buttons squeezed the date to a word a line
         # the list scrolls in its box, which cuts off a tooltip above the first row
         return IconAction(VIEW_SVG, "Compare", menu_label=False, size="sm", type="button", tip="tooltip-left",
-                          data_open_dialog="revision-diff-dialog", hx_get=url, hx_target="#revision-diff",
+                          data_open_dialog="revision-diff-dialog", command="show-modal", commandfor="revision-diff-dialog", hx_get=url, hx_target="#revision-diff",
                           hx_swap="innerHTML")
 
     def row(when, version, buttons, current=False):
@@ -558,7 +558,7 @@ def RevisionDiffDialog():
             Div(Span(cls="loading loading-spinner loading-sm"), id="revision-diff",
                 cls="max-h-[60vh] overflow-y-auto"),
             Div(Button(X_SVG, Span("Close", cls="ml-1"), type="button", cls="btn btn-sm",
-                       data_close_dialog="revision-diff-dialog"), cls="modal-action"),
+                       data_close_dialog="revision-diff-dialog", command="close", commandfor="revision-diff-dialog"), cls="modal-action"),
             cls="modal-box max-w-3xl"
         ),
         Form(Button(cls="cursor-default", aria_label="Close"), method="dialog", cls="modal-backdrop"),
@@ -720,7 +720,7 @@ def TemplateDialog(start_key=None):
             Div(*TemplateCards(card, group_cls, start_key or "", apply=not start), data_scroll_hint=True,
                 cls=f"grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[60vh] min-h-0 overflow-y-auto {SCROLLS}"),
             Div(Button(X_SVG, Span("Close", cls="ml-1"), type="button", cls="btn btn-sm",
-                       data_close_dialog=dialog_id), cls=SEARCH_DIALOG_ACTION),
+                       data_close_dialog=dialog_id, command="close", commandfor=dialog_id), cls=SEARCH_DIALOG_ACTION),
             data_combo="template-start" if start else "template-apply", cls=f"{SEARCH_DIALOG_BOX} max-w-3xl"),
         Form(Button(cls="cursor-default", aria_label="Close"), method="dialog", cls="modal-backdrop"),
         id=dialog_id, aria_labelledby=f"{dialog_id}-title", cls="modal modal-top sm:modal-middle"
@@ -1331,7 +1331,7 @@ def TemplatePanel(title):
     return SettingsPanel(
         "Template",
         Div(Button(TEMPLATE_SVG, Span("Apply a template", cls="ml-1"), type="button",
-                   data_open_dialog="template-dialog", cls="btn btn-sm"), cls=FIELD_GAP),
+                   data_open_dialog="template-dialog", command="show-modal", commandfor="template-dialog", cls="btn btn-sm"), cls=FIELD_GAP),
         FormField("Save as a template",
                   # the post's title, as text you can change - and it follows
                   # the title until you do (data-follows, ACTIONS_JS)
@@ -1811,7 +1811,7 @@ def EditorPills(where, visibility, password, started_from):
         # the pills' size, with a ▾ for what opens a picker - on a touch
         # screen its tap area reaches past its edges (touch-size, input.css)
         Span(Button(Span(f"Template: {started_from}", data_template_name=True),
-                    CHEVRON_DOWN_SVG, type="button", data_open_dialog="template-start-dialog", data_tap_area=True,
+                    CHEVRON_DOWN_SVG, type="button", data_open_dialog="template-start-dialog", command="show-modal", commandfor="template-start-dialog", data_tap_area=True,
                     aria_label="Choose another template",
                     cls="badge badge-sm badge-outline gap-1 whitespace-nowrap cursor-pointer hover:border-primary"),
              data_tip="Choose another template", cls="tooltip tooltip-bottom") if started_from is not None else None,
