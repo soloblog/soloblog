@@ -39,7 +39,7 @@ def ErrorPage(code: int, settings, logged_in=False, pinned_tree=()):
     title, message = i18n.t(title), i18n.t(message)
     actions = [
         Button(SEARCH_BTN_SVG, Span(i18n.t("Search"), cls="ml-1"), type="button", cls="btn btn-sm",
-               data_open_dialog="search-modal"),
+               data_open_dialog="search-modal", command="show-modal", commandfor="search-modal"),
         A(HOME_SVG, Span(i18n.t("Home"), cls="ml-1"), href="/", cls="btn btn-primary btn-sm"),
     ]
     from soloblog import seo

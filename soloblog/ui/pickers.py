@@ -173,7 +173,7 @@ def MediaPickerDialog(settings):
                     cls="gallery-mode-only hidden flex items-center gap-2 mr-auto"
                 ),
                 Button(X_SVG, Span(i18n.t("Close"), cls="ml-1"), type="button", cls="btn btn-sm",
-                       data_close_dialog="media-picker-dialog"),
+                       data_close_dialog="media-picker-dialog", command="close", commandfor="media-picker-dialog"),
                 Button(CHECK_SVG, Span("Insert gallery", cls="ml-1"), type="button", id="gallery-insert-btn",
                        cls="gallery-mode-only hidden btn btn-primary btn-sm", disabled=True,
                        **on("click", "insertGallery")),
@@ -228,7 +228,7 @@ def LinkPickerDialog():
             body,
             Div(MoreBelowSlot("link-picker-more"),
                 Button(X_SVG, Span(i18n.t("Close"), cls="ml-1"), type="button", cls="btn btn-sm",
-                       data_close_dialog="link-picker-dialog"),
+                       data_close_dialog="link-picker-dialog", command="close", commandfor="link-picker-dialog"),
                 cls=SEARCH_DIALOG_ACTION),
             cls=f"{SEARCH_DIALOG_BOX} max-w-lg {glass_fill(settings.get_all())}"
         ),
