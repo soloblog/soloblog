@@ -153,6 +153,22 @@ def InfoTab(host=""):
     )
 
 
+def EnvTab():
+    """What's set on the host - the site, its email, cloud storage and
+    backups - each group under its own heading. Read only: they're changed
+    on the host, and the ones a setting here stands in for say so."""
+    from soloblog.routes.admin_settings import ENV_GROUPS, EnvStatusRow
+    return Div(
+        P("Set on your host, not here - as secrets or in a .env file. ",
+          A("What each does", href="/admin/help?tab=deployment#settings-on-the-host", cls="link"), ".",
+          cls="text-sm text-base-content/60 mb-1"),
+        *[SettingsPanel(group, *[EnvStatusRow(name, help_text) for name, help_text in names],
+                        key=f"health-env-{group.split()[0].lower()}")
+          for group, names in ENV_GROUPS],
+        cls="flex flex-col gap-3"
+    )
+
+
 def LogTab():
     """The problems from the last two weeks, newest first - the same one
     over and over shown once, with how many times."""
@@ -204,13 +220,15 @@ def LogTab():
 def health_page(session, request, tab: str = "status"):
     from soloblog import health_remote
     from soloblog.routes.backup_routes import DiskPanel
-    tab = tab if tab in ("info", "log") else "status"
+    tab = tab if tab in ("info", "log", "env") else "status"
     tabs = Tabs(*[A(label, href=f"/admin/health?tab={key}",
                     cls=f"tab tab-sm whitespace-nowrap shrink-0 {'tab-active font-semibold' if key == tab else ''}")
-                  for key, label in (("status", "Status"), ("log", "Log"), ("info", "Info"))],
+                  for key, label in (("status", "Status"), ("log", "Log"), ("info", "Info"), ("env", "Environment"))],
                 id="health-tabs", cls=f"{TABS_CLS} mb-4")
     if tab == "info":
         body = InfoTab(request.url.hostname or "")
+    elif tab == "env":
+        body = EnvTab()
     elif tab == "log":
         body = LogTab()
     else:

@@ -25,7 +25,7 @@ from soloblog.ui import (Layout, Alert, FIELD_GAP, FormField, ToggleField, Setti
                 SaveStatus,
                 DOWNLOAD_SVG, UPLOAD_SVG, RESTORE_SVG, PageHeader, X_SVG, SYNC_SVG, TRASH_SVG)
 
-from soloblog.routes.admin_settings import EnvStatusRow, S3_ENV_VARS, SettingsNav, _toast_redirect
+from soloblog.routes.admin_settings import SettingsNav, _toast_redirect
 
 log = logging.getLogger(__name__)
 
@@ -92,9 +92,9 @@ def CloudStoragePanel(now=False):
         return SettingsPanel(
             "Cloud storage",
             P(Span("Off", cls="badge badge-sm badge-ghost mr-2"),
-              "Keep your images and backups in your own S3, Cloudflare R2 or Backblaze B2 bucket. Set these "
-              "on your host:", cls=f"text-sm text-base-content/70 {FIELD_GAP}"),
-            *[EnvStatusRow(name, help_text) for name, help_text in S3_ENV_VARS],
+              "Keep your images and backups in your own S3, Cloudflare R2 or Backblaze B2 bucket - set on your "
+              "host. ", A("What to set", href="/admin/health?tab=env", cls="link"), ".",
+              cls=f"text-sm text-base-content/70 {FIELD_GAP}"),
             key="backup-cloud"
         )
     problem = storage.check()
@@ -202,9 +202,7 @@ def CloudStoragePanel(now=False):
             ),
             method="post"
         ) if not problem else None,
-        Details(Summary("Environment variables", cls="text-xs link link-hover w-fit py-1"),
-                Div(*[EnvStatusRow(name, help_text) for name, help_text in S3_ENV_VARS], cls="mt-1"),
-                cls="mt-3"),
+        A("What's set on your host", href="/admin/health?tab=env", cls="text-xs link link-hover w-fit block mt-3"),
         key="backup-cloud"
     )
 

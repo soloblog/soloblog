@@ -89,7 +89,7 @@ def test_the_host_key_is_in_no_page(host, admin):
     assert "Set on your host" in page
     for path in ("/admin/health", "/admin/welcome", "/admin"):
         assert SECRET not in admin.get(path).text, path
-    assert "RESEND_API_KEY" in admin.get("/admin/settings?tab=integrations").text
+    assert "RESEND_API_KEY" in admin.get("/admin/health?tab=env").text and SECRET not in admin.get("/admin/health?tab=env").text
 
 
 def test_saving_the_email_page_does_not_copy_the_host_key(host, admin):
@@ -134,11 +134,12 @@ def test_when_smtp_fails_resend_takes_it(smtp_host, monkeypatch):
 def test_the_host_smtp_password_is_in_no_page(smtp_host, admin):
     for tab in ("email", "integrations"):
         assert SMTP_SECRET not in admin.get(f"/admin/settings?tab={tab}").text, tab
-    assert "SMTP_HOST" in admin.get("/admin/settings?tab=integrations").text
+    assert "SMTP_HOST" in admin.get("/admin/health?tab=env").text
+    assert SMTP_SECRET not in admin.get("/admin/health?tab=env").text
 
 
 def _env_row(page, name):
-    """The Environment list's row for one variable: its badge and the rest."""
+    """Site health > Environment's row for one variable: its badge and the rest."""
     import re
     row = page.split(f">{name}</span>")[1].split("font-mono text-sm font-medium")[0]
     return re.search(r'class="badge [\w-]+ badge-sm">([^<]+)<', row).group(1), row
@@ -146,14 +147,14 @@ def _env_row(page, name):
 
 def test_the_environment_list_says_what_settings_sets(host, admin, monkeypatch):
     monkeypatch.setenv("RESEND_API_KEY", SECRET)
-    page = admin.get("/admin/settings?tab=integrations").text
+    page = admin.get("/admin/health?tab=env").text
     badge, row = _env_row(page, "RESEND_API_KEY")
     assert badge == "Set" and "Saved in" not in row
     assert _env_row(page, "RESEND_FROM")[0] == "Not set"
     # saved on the Email page, Settings' value is the one used: the row
     # says so and links to the field, never showing a key
     settings.set_many({"email_provider": "api", "email_api_key": "re_saved_98765", "email_api_from": "hi@site.example"})
-    page = admin.get("/admin/settings?tab=integrations").text
+    page = admin.get("/admin/health?tab=env").text
     badge, row = _env_row(page, "RESEND_API_KEY")
     assert badge == "Set"
     assert 'href="/admin/settings?tab=email#email_api_key"' in row and "Settings &gt; Email" in row
@@ -170,7 +171,7 @@ def test_the_environment_list_says_what_settings_sets(host, admin, monkeypatch):
 def test_the_environment_list_names_an_email_provider_from_the_list(host, admin):
     settings.set_many({"email_provider": "smtp", "smtp_provider": "gmail", "smtp_user": "me@gmail.example",
                        "email_api_key": "re_saved_98765"})
-    page = admin.get("/admin/settings?tab=integrations").text
+    page = admin.get("/admin/health?tab=env").text
     badge, row = _env_row(page, "SMTP_HOST")
     assert badge == "Set" and "Gmail" in row and 'href="/admin/settings?tab=email#smtp_provider"' in row
     assert _env_row(page, "SMTP_USER")[0] == "Set" and "Saved in" in _env_row(page, "SMTP_USER")[1]

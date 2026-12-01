@@ -402,7 +402,9 @@ def ReaderPanels(s):
 # set); the other four are plain deployment config, shown for the
 # same "is this actually set" visibility but never worth calling a
 # secret, and their current effective value is safe to print.
-ENV_VARS = [
+# Set on the host, by what each is for - Site health > Environment shows
+# them under these headings
+SITE_ENV_VARS = [
     ("SESSION_SECRET", "Keeps logins safe. Made for you if you don't set one."),
     ("BASE_URL", "The site URL. Without it, the one in Settings is used."),
     ("SITE_TITLE", "Only a new site's first name."),
@@ -410,6 +412,9 @@ ENV_VARS = [
                     "server's log."),
     ("DATA_DIR", "Where your posts, images and database are kept."),
     ("ENV", "\"production\" on a live site."),
+]
+EMAIL_ENV_VARS = [
+    ("ADMIN_EMAIL", "Your email, until you set one in Settings."),
     ("SMTP_HOST", "Your email provider's SMTP server - sends your email, until you set it up in Settings."),
     ("SMTP_PORT", "The SMTP server's port: 587, or 465. Empty: 587."),
     ("SMTP_USER", "The username, usually your email address."),
@@ -418,8 +423,8 @@ ENV_VARS = [
     ("RESEND_API_KEY", "Sends through Resend instead - for a host that blocks SMTP. With SMTP set too, "
                        "it's used when SMTP fails."),
     ("RESEND_FROM", "The address Resend sends from."),
-    ("ADMIN_EMAIL", "Your email, until you set one in Settings."),
 ]
+ENV_VARS = SITE_ENV_VARS + EMAIL_ENV_VARS
 
 
 # optional storage settings (storage.py) - "Not set" is a normal state
@@ -436,6 +441,7 @@ S3_ENV_VARS = [
     ("BACKUP_PASSPHRASE", "Locks your backups and images in the bucket. Without this passphrase they can't be restored, so "
                           "keep it in a password manager."),
 ]
+ENV_GROUPS = [("Site", SITE_ENV_VARS), ("Email", EMAIL_ENV_VARS), ("Cloud storage and backups", S3_ENV_VARS)]
 SECRET_ENV = {"SESSION_SECRET", "SETUP_TOKEN", "RESEND_API_KEY", "SMTP_PASSWORD", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "BACKUP_PASSPHRASE"}
 OPTIONAL_ENV = {name for name, _ in S3_ENV_VARS} | {"SETUP_TOKEN", "RESEND_API_KEY", "RESEND_FROM", "ADMIN_EMAIL",
                                                    "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM"}
@@ -557,13 +563,6 @@ def SecretPanels(s):
     provider = s["email_provider"]
     return Form(
         Div(
-            SettingsPanel(
-                "Environment",
-                P("Set on your host, not here - as secrets or in a .env file.",
-                  cls=f"text-xs text-base-content/60 {FIELD_GAP}"),
-                *[EnvStatusRow(name, help_text) for name, help_text in ENV_VARS],
-                key="integrations-env"
-            ),
             SettingsPanel(
                 "Updates",
                 P("Gives you an Update now button when a new version is out.",

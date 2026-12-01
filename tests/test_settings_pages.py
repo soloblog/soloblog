@@ -333,9 +333,6 @@ def test_folded_sections_say_how_they_stand(admin):
         sharing = admin.get("/admin/settings?tab=sharing").text
         webmentions = re.search(r'data-panel="sharing-webmentions".*?</summary>', sharing, re.S).group(0)
         assert ">On</span>" in webmentions and ">Edit</span>" in webmentions
-        secrets = admin.get("/admin/settings?tab=integrations").text
-        env = re.search(r'data-panel="integrations-env".*?</summary>', secrets, re.S).group(0)
-        assert ">Show</span>" in env and ">Edit</span>" not in env
         assert re.search(r'data-panel="integrations-apikeys".*?(No keys|\d+ keys?)</span>',
                          admin.get("/admin/settings?tab=integrations").text, re.S)
     finally:

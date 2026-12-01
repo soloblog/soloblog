@@ -1,6 +1,5 @@
 """Putting the Settings pages together: which panels make a page, what's shown
 as changed, the search over them and the page itself."""
-import os
 from urllib.parse import quote
 from fasthtml.common import *
 from soloblog import csp
@@ -21,7 +20,7 @@ from soloblog.routes.admin_settings.design import (
     _extras_of,
 )
 from soloblog.routes.admin_settings.panels import (
-    BannerTab, ENV_VARS, EditorTab, GeneralPanels, MembersTab, ProfileTab, ReaderPanels, SecretPanels, SitePanels,
+    BannerTab, EditorTab, GeneralPanels, MembersTab, ProfileTab, ReaderPanels, SecretPanels, SitePanels,
     SpamNote,
 )
 from soloblog.routes.admin_settings.integrations import ApiKeysPanel, WebhooksPanel, YourEmailPanel
@@ -129,10 +128,6 @@ def _open_link(word="Edit"):
     return Span(word, cls="text-xs font-normal link shrink-0 group-open:hidden")
 
 
-# folded groups there's nothing to change in - what's set on the host
-_READ_ONLY = {"integrations-env"}
-
-
 def _setup(panel, state):
     """Something set up once: closed, one row - its
     name, how it's set up now, and Edit; open, its fields, saved
@@ -163,7 +158,6 @@ def _folded_states(s) -> dict:
     redirects = [line for line in (s.get("redirects") or "").splitlines() if line.strip()]
     verified = [n for n, k in (("Google", "google_site_verification"), ("Bing", "bing_site_verification")) if s.get(k)]
     code = [n for n, k in (("code", "custom_head"), ("CSS", "custom_css")) if (s.get(k) or "").strip()]
-    host = sum(1 for name, _ in ENV_VARS if os.environ.get(name))
     from soloblog import apikeys, webhooks
     return {
         "url-redirects": count(len(redirects), "redirect", "redirects", "None"),
@@ -174,7 +168,6 @@ def _folded_states(s) -> dict:
         "header-app": "Your own icon" if s.get("app_icon_url") else "Your favicon",
         "sharing-webmentions": "On" if s.get("webmention_receive") == "1" else "Off",
         "integrations-code": "Your " + " and ".join(code) if code else "Nothing added",
-        "integrations-env": count(host, "set on your host", "set on your host", "None set on your host"),
         "integrations-apikeys": count(len(apikeys.listed()), "key", "keys", "No keys"),
         "integrations-webhooks": count(len(webhooks.listed()), "webhook", "webhooks", "No webhooks"),
     }
@@ -187,7 +180,7 @@ def Advanced(*panels):
         p.attrs.pop("open", None)
         key = p.attrs.get("data-panel")
         if key in states:
-            _with_state(p, states[key], _open_link("Show" if key in _READ_ONLY else "Edit"))
+            _with_state(p, states[key], _open_link("Edit"))
     return Div(P("Advanced", cls="text-xs font-semibold text-base-content/60 px-1 mt-3"), *panels,
                cls="flex flex-col gap-3")
 
@@ -310,7 +303,7 @@ def _pages(s):
         return Div(_with_state(ApiKeysPanel(), folded["integrations-apikeys"], _open_link()),
                    _with_state(WebhooksPanel(), folded["integrations-webhooks"], _open_link()),
                    SettingsForm("/admin/settings/integrations", _setup(p["integrations-stock"], st["stock"]),
-                                _setup(p["integrations-updates"], st["updates"]), Advanced(code, p["integrations-env"])),
+                                _setup(p["integrations-updates"], st["updates"]), Advanced(code)),
                    cls="flex flex-col gap-3")
 
     def editor():

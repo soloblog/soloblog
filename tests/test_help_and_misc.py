@@ -135,7 +135,7 @@ def test_header_menu_folds_instead_of_wrapping(client):
 def test_environment_warns_only_about_real_problems(admin):
     import re
     settings.set_many({"site_title": settings.get("site_title")})
-    html = admin.get("/admin/settings?tab=integrations").text
+    html = admin.get("/admin/health?tab=env").text
 
     def badge(name):
         row = html.split(f">{name}</span>")[1][:200]
