@@ -331,11 +331,11 @@ function _arrive() {
     target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
   }
   if (!target) return;
-  for (var p = target.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+  openFoldsAround(target);
   // a help section: the words looked for, marked in it
   if (!params.get('panel') && !next) {
     var words = _fold(find).split(/\s+/).filter(function (w) { return w.length > 1; });
-    var scope = target.closest('details') || target.parentElement;
+    var scope = target.closest('details, [data-fold]') || target.parentElement;
     var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function (n) {

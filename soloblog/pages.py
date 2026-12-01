@@ -298,13 +298,32 @@ def _fold(html, heads, level, open_):
             heading = heading.replace(copy.group(0), "")
             button = copy.group(0).replace(_COPY_HIDDEN, _COPY_SHOWN)
             button = button.replace("<button ", f'<button data-target="{_id_of(heading)}" ', 1)
-            copy = f'<span class="absolute top-0 end-8 h-[2em] flex items-center">{button}</span>'
-        parts.append(f'<div class="relative {gap}">'
-                     f'<details class="group/fold collapse collapse-arrow rounded-none"{" open" if open_ else ""}>'
-                     f'<summary class="collapse-title ps-0 {"pe-16" if copy else "pe-8"} py-0 min-h-0">{heading}</summary>'
-                     f'<div class="collapse-content px-0 pb-0 group-open/fold:pt-3 [&>:first-child]:mt-0">{inner}</div>'
-                     f'</details>{copy or ""}</div>')
+            copy = f'<span class="absolute top-0 end-7 h-[2em] flex items-center">{button}</span>'
+        # a heading that holds the button folding its section - not a
+        # heading inside a fold's summary, which some screen readers read
+        # as a button and drop from the page's headings. Folded, the body
+        # is hidden "until found": the browser's find-in-page still opens it
+        hid = _id_of(heading) or f"fold-{len(parts)}"
+        heading = re.sub(r"^(<h[23]\b[^>]*>)(.*)(</h[23]>)$",
+                         lambda m: (f'{m.group(1)}<button type="button" data-fold-toggle '
+                                    f'aria-expanded="{"true" if open_ else "false"}" aria-controls="{hid}-body" '
+                                    f'class="flex w-full items-start justify-between gap-3 text-start cursor-pointer '
+                                    f'aria-[expanded=true]:[&>svg]:rotate-180">'
+                                    # room at its end for the copy-link button, which sits over the row
+                                    f'<span class="min-w-0{" pe-8" if copy else ""}">{m.group(2)}</span>'
+                                    f'{_FOLD_CHEVRON}</button>{m.group(3)}'),
+                         heading.strip(), count=1, flags=re.S)
+        body = f' hidden="until-found"' if not open_ else ""
+        parts.append(f'<div class="relative {gap}" data-fold>{heading}'
+                     f'<div id="{hid}-body" data-fold-body class="pt-3 [&[hidden]]:pt-0 [&>:first-child]:mt-0"{body}>{inner}</div>'
+                     f'{copy or ""}</div>')
     return "".join(parts)
+
+
+_FOLD_CHEVRON = ('<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-4 w-4 shrink-0 mt-[0.35em] '
+                 'opacity-60 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" '
+                 'stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />'
+                 '</svg>')
 
 
 _LINK_ICON = ('<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" '

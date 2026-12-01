@@ -94,3 +94,34 @@ document.addEventListener('click', function (e) {
   var btn = e.target.closest && e.target.closest('[data-toc-fold]');
   if (btn) tocFold(btn, btn.getAttribute('aria-expanded') !== 'true');
 });
+
+// A folding section in a post or Help (pages.fold_sections): its heading's
+// button opens and closes the body under it - smoothly when motion is on.
+// Folded, the body is hidden "until found", so find-in-page opens it too.
+function foldSection(btn, open) {
+  var body = document.getElementById(btn.getAttribute('aria-controls'));
+  if (!body) return;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (body._fold) body._fold.cancel();
+  if (open) body.hidden = false;
+  if (!_foldMotion()) { if (!open) body.hidden = 'until-found'; return; }
+  var h = body.scrollHeight;
+  body.style.overflow = 'hidden';
+  var fold = body._fold = body.animate({height: open ? ['0px', h + 'px'] : [h + 'px', '0px'],
+                                        opacity: open ? [0, 1] : [1, 0]}, {duration: 300, easing: 'ease-out'});
+  fold.onfinish = function () {
+    body.style.overflow = '';
+    body._fold = null;
+    if (!open) body.hidden = 'until-found';
+  };
+}
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest && e.target.closest('[data-fold-toggle]');
+  if (btn) foldSection(btn, btn.getAttribute('aria-expanded') !== 'true');
+});
+// find-in-page opened a folded body by itself: its button says so too
+document.addEventListener('beforematch', function (e) {
+  var btn = e.target.matches && e.target.matches('[data-fold-body]') &&
+            document.querySelector('[aria-controls="' + e.target.id + '"]');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+}, true);

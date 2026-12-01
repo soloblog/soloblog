@@ -329,18 +329,25 @@ def test_folding_sections():
     html = ('<p>lead</p><h2 id="a">A</h2><p>1</p><blockquote><h2>quoted</h2></blockquote><h3 id="b">B</h3>'
             '<p>2</p><h2 id="c">C</h2><p>3</p><div class="footnote"><ol></ol></div>')
     out = pages.fold_sections(html, open_=True)
-    assert out.startswith('<p>lead</p><div class="relative') and out.count("<details") == 3 and out.count(" open>") == 3
+    assert out.startswith('<p>lead</p><div class="relative') and out.count("data-fold-toggle") == 3
+    assert out.count('aria-expanded="true"') == 3 and "until-found" not in out
+    # a real heading holding the button that folds its section - never a
+    # heading inside a <summary>, which some screen readers read as a button
+    assert re.search(r'<h2 [^>]*id="a"[^>]*><button type="button" data-fold-toggle aria-expanded="true" '
+                     r'aria-controls="a-body"', out) and 'id="a-body" data-fold-body' in out
+    assert "<details" not in out and "<summary" not in out
     # ### folds inside its ##; a heading in a quote stays put; footnotes stay out
     assert out.index('id="b"') > out.index('id="a"') and out.index('id="b"') < out.index('id="c"')
     assert "<blockquote><h2>quoted</h2></blockquote>" in out
-    assert out.endswith('</details></div><div class="footnote"><ol></ol></div>')
-    assert " open>" not in pages.fold_sections(html, open_=False)
+    assert out.endswith('</div></div><div class="footnote"><ol></ol></div>')
+    shut = pages.fold_sections(html, open_=False)
+    assert 'aria-expanded="true"' not in shut and shut.count('hidden="until-found"') == 3
     assert pages.fold_sections("<p>no headings</p>") == "<p>no headings</p>"
-    # a heading's copy-link button can't be inside the summary that folds it
+    # a heading's copy-link button can't be inside the button that folds it
     # (a button in a button): it's beside it, and knows which section it's for
     out = pages.fold_sections(pages.heading_links(html))
-    import re
-    assert "copyHeadingLink" in out and not re.search(r"<summary[^>]*>(?:(?!</summary>).)*<button", out, re.S)
+    assert "copyHeadingLink" in out
+    assert not re.search(r"data-fold-toggle(?:(?!</button>).)*copyHeadingLink", out, re.S)
     assert 'data-target="a"' in out and 'data-target="b"' in out and 'data-target="c"' in out
     # without folding, it stays beside the heading's words
     assert re.search(r'<h2[^>]*id="a"[^>]*>A<button', pages.heading_links(html))
@@ -360,7 +367,7 @@ def test_contents_and_folding_choices(admin, client):
         html = client.get(f"/post/{slug}").text
         # contents at the top, sections foldable and open
         assert "data-toc" in html and "data-side-panel" not in html
-        assert '<details class="group/fold collapse collapse-arrow' in html and 'open><summary' in html
+        assert 'data-fold-toggle aria-expanded="true"' in html
         # a wide table scrolls, its columns kept readable on a phone
         assert '<div class="overflow-x-auto [&_:is(td,th)]:min-w-28"><table>' in html
         settings.set_many({"toc_style": "side", "heading_fold": "folded"})
@@ -926,9 +933,9 @@ def test_a_portfolio_section_in_a_folding_post_zooms_one_picture_at_a_time(admin
         body_md = (f"Intro.\n\n## Plain part\n\nWords.\n\n## Recent work\n\nSection: Portfolio\n\nA line about it.\n\n"
                    f"### One\n\n![One]({pic})\n\n[See it](/one)\n\n### Two\n\n![Two]({pic})\n\n[See it](/two)")
         page = client.get(f"/post/{save_post(admin, title='Folding work', body=body_md)}").text
-        assert '<details class="group/fold' in page and '<details class="group ' not in page
+        assert "data-fold-toggle" in page and '<details class="group ' not in page
         # the plain part folds; the section never does
-        assert "data-section" not in page.split('<details class="group/fold')[1].split("</details>")[0]
+        assert "data-section" not in page.split("data-fold-body")[1].split("</div></div>")[0]
         assert page.count('class="group reveal-item"') == 2 and "group-hover:scale-[1.03]" in page
         assert "sm:prose-xl" not in page.split('data-section="portfolio"')[1].split("</section>")[0][:3000]
     finally:
@@ -1147,8 +1154,9 @@ def test_only_plain_writing_folds(admin, client):
                         + "\n\n## Plain two\n\nMore words.")
                 soup = BeautifulSoup(client.get(f"/post/{save_post(admin, title='Folds', body=body)}").text,
                                      "html.parser")
-                folds = soup.find_all("details", class_="group/fold")
-                assert [d.summary.get_text(strip=True) for d in folds] == ["Plain one", "Plain two"], (key, width)
+                folds = soup.find_all(attrs={"data-fold": True})
+                assert [d.find(attrs={"data-fold-toggle": True}).get_text(strip=True) for d in folds] == \
+                    ["Plain one", "Plain two"], (key, width)
                 assert not any(d.find(attrs={"data-section": True}) for d in folds), (key, width)
     finally:
         settings.set_many({"heading_fold": before})
