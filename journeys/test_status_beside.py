@@ -86,3 +86,35 @@ def test_the_save_dot_has_a_shape_for_each_state(owner):
                     " s.className = 'text-xs text-error'; }")
     w.page.wait_for_timeout(200)
     assert "status-error" in dot.get_attribute("class") and dot.inner_text() == "!"
+
+def test_a_working_button_keeps_the_keyboard_and_sends_once(owner):
+    """Save, pressed from the keyboard while the server is slow: the button
+    says it's working and keeps the focus, and pressing it again sends
+    nothing more."""
+    w = owner
+    w.go("/admin/settings?tab=name")
+    sent, held = [], []
+    def slow(route):
+        sent.append(route.request.url)
+        held.append(route)
+    w.page.route("**/admin/settings/**", lambda route: slow(route) if route.request.method == "POST"
+                 else route.continue_())
+    w.page.locator("input[name=tagline]").press_sequentially(" and more")
+    w.page.get_by_role("button", name="Save", exact=True).focus()
+    w.page.evaluate("() => document.activeElement.id = 'pressed'")
+    save = w.page.locator("#pressed")
+    w.page.keyboard.press("Enter")
+    w.page.wait_for_function("() => document.activeElement.dataset.busy === '1'", timeout=3000)
+    # a screen reader hears it's working, in the button's own name
+    assert save.get_attribute("aria-disabled") == "true"
+    assert w.page.get_by_role("button", name="Working Save").count() == 1
+    assert save.locator("[role=status]").get_attribute("aria-label") == "Working"
+    w.page.keyboard.press("Enter")
+    save.click(force=True)
+    w.page.wait_for_timeout(500)
+    assert len(sent) == 1
+    for route in held:
+        route.continue_()
+    w.page.get_by_text("Saved").first.wait_for()
+    assert save.get_attribute("aria-disabled") is None
+    w.page.unroute("**/admin/settings/**")
