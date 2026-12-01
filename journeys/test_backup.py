@@ -61,7 +61,7 @@ def test_move_to_a_new_host_with_a_downloaded_backup(owner, browser, site, tmp_p
         w.page.wait_for_load_state("networkidle")
         assert "/login" in w.page.url and "Your site is back" in w.page.content()
         w.page.fill("input[name=password]", PASSWORD)
-        w.page.get_by_role("button", name="Log in").click()
+        w.page.get_by_role("button", name="Log in", exact=True).click()
         w.page.wait_for_load_state("networkidle")
         assert "/login" not in w.page.url
         w.go(post)
