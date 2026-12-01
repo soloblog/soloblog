@@ -746,7 +746,9 @@ no full stop: "Saved", "Copied".
   `ui.Combobox`. A list that opens from a field is at least as wide as the
   field; a menu from a button (⋯, More, the header's) is as wide as its
   contents. Both fit the window and stay with what opened them
-  (`placeMenu`).
+  (`placeMenu`): anchored by the browser (CSS anchor positioning) where
+  it can, placed by the script where it can't and while a phone's
+  keyboard is up.
 - **One section at a time.** The settings menu shows one page; search
   covers all of them.
 - **Switches and choices save as they change; typing waits for Save.**

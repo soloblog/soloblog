@@ -198,3 +198,24 @@ def test_the_admin_menu_opens_over_the_page_on_a_phone(owner_phone):
     w.page.wait_for_timeout(400)
     assert not menu.evaluate("d => d.open")
     assert w.page.evaluate("() => document.activeElement.getAttribute('data-toggles')") == "admin-drawer"
+
+
+MENU_PLACE = """() => { const m = document.getElementById('nav-admin-menu').getBoundingClientRect();
+    const b = document.querySelector('[data-admin-bar] [popovertarget=nav-admin-menu]').getBoundingClientRect();
+    return [Math.round(m.top - b.bottom), m.left >= 0 && m.right <= innerWidth,
+            document.getElementById('nav-admin-menu').hasAttribute('data-anchored')]; }"""
+
+
+def test_a_menu_opens_under_its_button(owner_phone, owner_firefox):
+    """A menu opens just under its button, inside the screen - anchored to
+    it by the browser where it can, placed by the script where it can't
+    (a browser without anchoring, or a phone with its keyboard up)."""
+    for w, anchored in ((owner_phone, True), (owner_firefox, False)):
+        w.page.set_viewport_size({"width": 375, "height": 812})
+        w.go("/admin/posts")
+        if not anchored:
+            w.page.evaluate("() => { window._anchoring = false; }")
+        w.page.locator("[data-admin-bar] [popovertarget=nav-admin-menu]").click()
+        w.page.locator("#nav-admin-menu").wait_for(state="visible", timeout=2000)
+        gap, inside, by_browser = w.page.evaluate(MENU_PLACE)
+        assert 0 <= gap <= 8 and inside and by_browser == anchored
