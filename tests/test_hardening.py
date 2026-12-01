@@ -716,6 +716,7 @@ def test_what_the_security_policy_blocks_shows_in_site_health(client, admin):
     from soloblog import health
     page = client.get("/")
     assert "report-uri /csp-report" in page.headers["content-security-policy"]
+    assert "require-trusted-types-for 'script'" in page.headers["content-security-policy-report-only"]
     assert page.headers["reporting-endpoints"] == 'csp="/csp-report"'
     health.clear_log()
     old = {"csp-report": {"document-uri": "https://blog.example/post/hi?token=secret", "effective-directive": "frame-src",
@@ -727,12 +728,14 @@ def test_what_the_security_policy_blocks_shows_in_site_health(client, admin):
                                               "blockedURL": "https://cdn.example.org/x.js"}},
            {"type": "csp-violation", "body": {"documentURL": "https://blog.example/", "effectiveDirective": "script-src",
                                               "blockedURL": "chrome-extension://abc/x.js"}},
-           ]
+           {"type": "csp-violation", "body": {"documentURL": "https://blog.example/about",
+                                              "effectiveDirective": "require-trusted-types-for", "blockedURL": "trusted-types-sink"}}]
     assert client.post("/csp-report", content=json.dumps(new),
                        headers={"content-type": "application/reports+json"}).status_code == 204
     lines = [e["message"] for e in health.problems() if e["where"] == "soloblog.csp"]
     assert lines.count("The security policy blocked an embed from player.example.com on /post/hi") == 1
     assert "The security policy blocked a script from cdn.example.org on /" in lines
+    assert any("on /about wrote HTML" in line and "only reported" in line for line in lines)
     assert not any("secret" in line or "extension" in line for line in lines)
     assert health.log_where("soloblog.csp") == "Security policy"
     # junk, a huge body or a flood never fails and never fills the log

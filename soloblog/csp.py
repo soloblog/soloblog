@@ -59,6 +59,14 @@ REPORT_PATH = "/csp-report"
 REPORTING = f'csp="{REPORT_PATH}"'.encode()
 
 
+def report_only_policy() -> str:
+    """Trusted Types, reported but not enforced: the browser says where a
+    script writes HTML into the page without a checked policy, and lets
+    it. Enforcing is the next step, once every such place goes through
+    one (docs/ROADMAP.md)."""
+    return f"require-trusted-types-for 'script'; report-uri {REPORT_PATH}; report-to csp"
+
+
 # what each kind of rule keeps out, in the owner's words
 _KINDS = {"script": "a script", "frame": "an embed", "child": "an embed", "img": "an image", "media": "a video or sound",
           "style": "a style", "font": "a font", "connect": "a connection", "form": "a form's sending",
@@ -82,6 +90,8 @@ def report_line(report: dict) -> str | None:
                     or body.get("violated-directive") or "").split(" ")[0]
     blocked = str(body.get("blocked-uri") or body.get("blockedURL") or "")
     page = urlsplit(str(body.get("document-uri") or body.get("documentURL") or "")).path or "/"
+    if directive.startswith("require-trusted-types-for") or blocked == "trusted-types-sink":
+        return f"A script on {page} wrote HTML into the page without a checked policy (only reported, not blocked)"
     if not directive or blocked.split(":")[0] in _NOISE:
         return None
     kind = _KINDS.get(directive.split("-")[0], "something")
@@ -122,6 +132,7 @@ class ContentSecurityPolicy:
                 headers = [(k, v) for k, v in headers if k.lower() != b"content-length"]
                 headers.append((b"content-length", str(len(body)).encode()))
             headers.append((b"content-security-policy", policy(nonce).encode()))
+            headers.append((b"content-security-policy-report-only", report_only_policy().encode()))
             headers.append((b"reporting-endpoints", REPORTING))
             await send({**start, "headers": headers})
             await send({"type": "http.response.body", "body": body})
