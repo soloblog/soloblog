@@ -238,7 +238,8 @@ def apply_site_config(req, session):
         req.hdrs.append(Meta(name="robots", content="noindex, nofollow"))
     public = not path.startswith(("/admin", "/login", "/setup"))
     if logged_in or path.startswith("/admin"):
-        req.hdrs.append(Script(src=f"/admin.js?v={ADMIN_JS_VERSION}", nonce=csp.NONCE))
+        # after app.js, which it builds on - deferred like it, so in order
+        req.hdrs.append(Script(src=f"/admin.js?v={ADMIN_JS_VERSION}", nonce=csp.NONCE, defer=True))
     if path == "/admin/settings":
         req.hdrs.append(Script(DESIGN_OPEN_EARLY_JS, nonce=csp.NONCE))
     if config.DEMO_MODE:
@@ -927,10 +928,14 @@ app, rt = fast_app(
         # htmx never runs a <script> inside swapped-in HTML - every live
         # update's behavior already lives in app.js (see ACTIONS_JS)
         Meta(name="htmx-config", content='{"allowScriptTags": false}'),
-        Script(src="/static/vendor/htmx-2.0.7.min.js", nonce=csp.NONCE),
-        # every shared script in one file (APP_JS below), cached like the
-        # stylesheet. Not deferred - it runs where the inline copies did.
-        Script(src=f"/app.js?v={APP_JS_VERSION}", nonce=csp.NONCE),
+        # deferred: fetched alongside the page and run once it's read, in
+        # this order, before DOMContentLoaded - the page shows without
+        # waiting for them. The theme, which must come first, is inline
+        # (VISITOR_THEME_INIT_JS); a script in the page that needs app.js
+        # waits for DOMContentLoaded
+        Script(src="/static/vendor/htmx-2.0.7.min.js", nonce=csp.NONCE, defer=True),
+        # every shared script in one file (APP_JS below), cached like the stylesheet
+        Script(src=f"/app.js?v={APP_JS_VERSION}", nonce=csp.NONCE, defer=True),
     ),
 )
 

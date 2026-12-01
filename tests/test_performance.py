@@ -161,3 +161,17 @@ def test_a_wide_or_full_section_asks_for_pictures_its_own_width(admin, client):
     hero = re.search(r'<img [^>]*alt="A photo"[^>]*>', page).group(0)
     assert 'sizes="100vw"' in hero
     images.delete_upload("perf-wide-section.webp")
+
+
+def test_the_big_scripts_dont_hold_up_the_page(client, admin):
+    """htmx, app.js and admin.js are deferred - fetched alongside the page
+    and run once it's read, in order - so the page shows without waiting
+    for them. A script in the page that needs app.js waits for them."""
+    import re
+    page = client.get("/").text
+    tags = re.findall(r'<script[^>]*src="(?:/static/vendor/htmx|/app\.js|/admin\.js)[^"]*"[^>]*>', page)
+    assert len(tags) == 2 and all(" defer" in t for t in tags)
+    admin_page = admin.get("/admin/posts").text
+    order = re.findall(r'<script[^>]*src="(/static/vendor/htmx|/app\.js|/admin\.js)[^"]*"[^>]*defer', admin_page)
+    assert order == ["/static/vendor/htmx", "/app.js", "/admin.js"]
+    assert "placeSidePanels()" not in page.replace("function () { placeSidePanels(); }", "")
