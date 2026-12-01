@@ -158,6 +158,8 @@ versions may include breaking changes; they'll always be listed here.
 - Logging out clears the browser's copy of admin pages
 - On an iPhone, the page and its floating buttons keep clear of the
   camera notch and the home bar
+- A dark site no longer flashes white while a page loads, nor a light
+  site dark
 
 ## [1.0.0-beta] - 2026-11-17
 

@@ -178,6 +178,10 @@ def apply_site_config(req, session):
     follow_device = mode == "auto" and dark and not is_dark(theme)
     # whether it's dark - images with a dark mode version follow it
     req.htmlkw["data-scheme"] = "dark" if is_dark(req.htmlkw["data-theme"]) else "light"
+    # the page's background before the stylesheet arrives: a dark site
+    # flashed white on a light device, a light one dark on a dark device
+    req.hdrs.insert(0, Meta(name="color-scheme", id="color-scheme",
+                            content="light dark" if follow_device else req.htmlkw["data-scheme"]))
     if settings.get("smooth_scroll") == "1":
         req.htmlkw["data-smooth-scroll"] = "1"
     if settings.get("sidenotes") == "1":
@@ -871,7 +875,6 @@ app, rt = fast_app(
     hdrs=(
         Meta(name="viewport",
              content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"),
-        Meta(name="color-scheme", content="light dark"),
         Link(rel="alternate", type="application/rss+xml", title="RSS", href="/rss"),
         Link(rel="alternate", type="application/atom+xml", title="Atom", href="/atom.xml"),
         Link(rel="alternate", type="application/feed+json", title="JSON Feed", href="/feed.json"),
