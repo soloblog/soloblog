@@ -4,7 +4,7 @@ import re
 
 from PIL import Image
 
-from conftest import Window, publish
+from conftest import Window, publish, save, write
 
 THEME = """@plugin "daisyui/theme" {
   name: "journey";
@@ -159,6 +159,56 @@ def test_a_picture_card_opens_from_anywhere_on_it(owner, browser, site):
     reader.page.wait_for_url(f"**{first}")
     reader.close()
     owner.go("/admin/settings?tab=blog&panel=blog-layout")
+    owner.page.locator("label:has(input[name=roll_style][value=list])").click()
+    _save_space(owner)
+
+
+def test_one_card_a_row_puts_its_words_under_or_on_the_picture(owner, browser, site, tmp_path):
+    """With Cards one in a row, the owner chooses where a post's title and
+    summary go: under its picture, a wide card, or on it, in a box only as
+    wide as its words, so most of the picture shows."""
+    shot = tmp_path / "journey-wide-card.png"
+    Image.new("RGB", (1500, 600), (70, 110, 160)).save(shot)
+    owner.go("/admin/media")
+    owner.page.set_input_files("input[name=image]", [str(shot)])
+    owner.page.wait_for_load_state("networkidle")
+    owner.page.locator("img[src*='journey-wide-card']").first.wait_for(state="attached")
+    src = owner.page.locator("img[src*='journey-wide-card']").first.get_attribute("src").split("?")[0]
+    owner.go("/admin/new")
+    write(owner, "A wide card", "Its summary, under or on the picture.")
+    owner.page.evaluate("() => togglePostSettings(true)")
+    owner.page.locator("#cover_image").fill(src)
+    owner.page.locator("#post-settings-panel input[name=published]").check()
+    save(owner)
+    owner.go("/admin/settings?tab=blog&panel=blog-layout")
+    owner.page.locator("label:has(input[name=roll_style][value=cards])").click()
+    _save_space(owner)
+    where = owner.page.locator("input[name=single_card_words][value=on]")
+    assert not where.is_visible()  # only with one card a row
+    owner.page.locator("label:has(input[name=cards_per_row][value='1'])").click()
+    _save_space(owner)
+    assert where.is_visible()
+
+    reader = Window(browser, site["base"], width=1280, height=900)
+    reader.go("/")
+    title = reader.page.get_by_role("link", name="A wide card", exact=True).last
+    picture = reader.page.locator("main figure").first
+    assert picture.bounding_box()["y"] + picture.bounding_box()["height"] <= title.bounding_box()["y"]
+
+    owner.page.locator("label:has(input[name=single_card_words][value=on])").click()
+    _save_space(owner)
+    reader.go("/")
+    words = reader.page.get_by_text("Its summary, under or on the picture.").locator("xpath=..")
+    assert "journey-wide-card" in (card_style := reader.page.locator("main [data-click-row]").first
+                                   .get_attribute("style") or ""), card_style
+    card = reader.page.locator("main [data-click-row]").first
+    box, frame = words.bounding_box(), card.bounding_box()
+    assert reader.page.locator("main figure").count() == 0
+    assert box["width"] < frame["width"] * 0.75 and frame["width"] / frame["height"] > 2, (box, frame)
+    reader.close()
+
+    owner.page.locator("label:has(input[name=single_card_words][value=under])").click()
+    owner.page.locator("label:has(input[name=cards_per_row][value='2'])").click()
     owner.page.locator("label:has(input[name=roll_style][value=list])").click()
     _save_space(owner)
 

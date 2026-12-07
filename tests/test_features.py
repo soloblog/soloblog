@@ -1018,17 +1018,39 @@ def test_a_fallback_says_so_and_an_example_looks_like_one(admin):
         settings.set_many({"tagline": "", "site_title": "My Blog"})
 
 
-def test_cards_one_a_row_are_each_like_magazines_first(admin, client):
+def test_cards_one_a_row_put_the_words_under_or_on_the_picture(admin, client):
+    """One card a row is a wide card, its title and summary under its
+    picture - or on it, in a box only as wide as its words, as Magazine
+    shows the newest post."""
     from soloblog import settings
-    keep = {k: settings.get(k) for k in ("roll_style", "cards_per_row")}
+    keep = {k: settings.get(k) for k in ("roll_style", "cards_per_row", "single_card_words")}
+    fields = "roll_style,cards_per_row,single_card_words"
     try:
-        admin.post("/admin/settings/style", data={"roll_style": "cards", "cards_per_row": "1",
-                                                       "declared_fields": "roll_style,cards_per_row"},
-                   headers={"HX-Request": "true"})
-        assert settings.get("cards_per_row") == "1"
         save_post(admin, title="One wide card", body="Words.", cover_image="/uploads/x.webp")
-        home = client.get("/").text
-        assert "min-h-64 sm:min-h-80" in home and "sm:grid-cols-3" not in home.split("<main")[1]
+        admin.post("/admin/settings/style", data={"roll_style": "cards", "cards_per_row": "1",
+                                                   "single_card_words": "under", "declared_fields": fields},
+                   headers={"HX-Request": "true"})
+        assert settings.get("cards_per_row") == "1" and settings.get("single_card_words") == "under"
+        main = client.get("/").text.split("<main")[1]
+        assert "aspect-[5/2]" in main and "card-body" in main
+        assert "background-image" not in main and "sm:grid-cols-3" not in main
+
+        admin.post("/admin/settings/style", data={"roll_style": "cards", "cards_per_row": "1",
+                                                   "single_card_words": "on", "declared_fields": fields},
+                   headers={"HX-Request": "true"})
+        main = client.get("/").text.split("<main")[1]
+        at = main.index(">One wide card<")
+        card = main[main.rindex("background-image", 0, at):at]
+        assert "w-fit" in card and "sm:aspect-[5/2]" in main
+
+        # a made-up choice is the default
+        admin.post("/admin/settings/style", data={"roll_style": "cards", "cards_per_row": "1",
+                                                   "single_card_words": "<b>", "declared_fields": fields},
+                   headers={"HX-Request": "true"})
+        assert settings.get("single_card_words") == "under"
+        # the choice shows only with one card a row
+        page = admin.get("/admin/settings?tab=blog").text
+        assert 'data-shown-for="cards_per_row=1"' in page and 'name="single_card_words"' in page
     finally:
         settings.set_many(keep)
 

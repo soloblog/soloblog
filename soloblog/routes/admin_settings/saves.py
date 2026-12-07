@@ -34,7 +34,8 @@ from soloblog.ui import (
 )
 from soloblog.routes.admin_settings.base import ANALYTICS_ID_RE, ANALYTICS_PROVIDERS, VERIFICATION_RE, ar
 
-CARDS_PER_ROW = {"3": "Three", "2": "Two", "1": "One - each post large, its image behind its text"}
+CARDS_PER_ROW = {"3": "Three", "2": "Two", "1": "One - each post large"}
+SINGLE_CARD_WORDS = {"under": "Under the picture", "on": "On the picture"}
 
 
 def _register_saves():
@@ -441,7 +442,8 @@ DESIGN_FIELDS = {
     "roll_style": one_of(("list", "cards", "magazine", "minimal", "timeline")),
     "roll_shows": some_of(ROLL_PARTS), "roll_list_cover": one_of(LIST_COVER_SIDES), "roll_placeholder": flag,
     "minimal_group": one_of(MINIMAL_GROUPS), "timeline_align": one_of(TIMELINE_ALIGNS),
-    "posts_per_page": _posts_per_page, "cards_per_row": one_of(tuple(CARDS_PER_ROW)), "relative_dates": flag,
+    "posts_per_page": _posts_per_page, "cards_per_row": one_of(tuple(CARDS_PER_ROW)),
+    "single_card_words": one_of(tuple(SINGLE_CARD_WORDS)), "relative_dates": flag,
     **{key: placed(SIDE_PLACES, SIDE_WHERE) for key in SIDE_KEYS},
     **{f"{key}_where": shows_on(SIDE_WHERE) for key in SIDE_KEYS},
     "side_order": ordered(side_order_of), "side_plain": flag,

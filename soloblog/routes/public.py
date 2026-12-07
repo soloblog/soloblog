@@ -199,22 +199,29 @@ def PostCardList(p, relative_dates=False, show=None):
     )
 
 
-def PostCardGrid(p, relative_dates=False, show=None):
+def PostCardGrid(p, relative_dates=False, show=None, wide=False):
+    """A post as a card: its picture, then its words under it. wide - one
+    card in a row: a wider, lower picture, so a screen still shows a few
+    posts, and bigger words to match."""
     show = roll_shows() if show is None else show
     meta = _meta(p, relative_dates, show)
     cover = list_cover(p, show)
+    shape = "aspect-[5/2]" if wide else "aspect-[3/2]"
     return Div(
-        (Figure(A(Img(**images.responsive(cover, "(min-width: 640px) 24rem, 100vw"),
+        (Figure(A(Img(**images.responsive(cover, "(min-width: 640px) 48rem, 100vw" if wide
+                                          else "(min-width: 640px) 24rem, 100vw"),
                       alt=images.alt_text_for_url(cover), loading="lazy",
-                      cls="aspect-[3/2] w-full object-cover"),
+                      cls=f"{shape} w-full object-cover"),
                   href=posts.url_for(p), aria_label=p["title"], cls="block w-full")) if cover
-         else Figure(A(Div(cls=f"aspect-[3/2] w-full {NO_COVER}"),
+         else Figure(A(Div(cls=f"{shape} w-full {NO_COVER}"),
                        href=posts.url_for(p), aria_label=p["title"], cls="block w-full"))
          if roll_placeholder() else None)
         if "cover" in show else None,
         Div(
             Div(
-                H2(A(p["title"], href=posts.url_for(p), cls="link link-hover card-title text-lg leading-snug break-words")),
+                H2(A(p["title"], href=posts.url_for(p),
+                     cls="link link-hover card-title leading-snug break-words "
+                         + ("text-xl sm:text-2xl" if wide else "text-lg"))),
                 PinnedIcon() if p["pinned"] else None,
                 cls="flex items-start justify-between gap-2 min-w-0"
             ),
@@ -222,10 +229,11 @@ def PostCardGrid(p, relative_dates=False, show=None):
             (teaser := posts.teaser(p)) and ("summary" in show or None)
             # flex-none: a card's paragraphs stretch to fill it (daisyUI), and
             # the clamp's two lines grew to four, the "…" in the middle
-            and P(teaser, cls="text-sm text-base-content/70 line-clamp-2 flex-none"),
+            and P(teaser, cls="text-base-content/70 flex-none "
+                              + ("line-clamp-3" if wide else "text-sm line-clamp-2")),
             TagList(p["tags"], small=True) if "tags" in show else None,
             # three to a row in the reading column: 20 px, so the words keep their room
-            cls="card-body p-5 gap-3"
+            cls="card-body gap-3 " + ("p-5 sm:p-6" if wide else "p-5")
         ),
         cls="card card-border bg-base-100 transition-shadow hover:shadow-lg"
     )
@@ -367,13 +375,19 @@ def MagazineFeatured(p, relative_dates=False, show=None):
             (teaser := posts.teaser(p)) and ("summary" in show or None)
             and P(teaser, cls="line-clamp-3 flex-none text-base-content/80"),
             TagList(p["tags"], small=True) if "tags" in show else None,
-            cls="relative min-w-0 flex flex-col gap-1.5" + (f" {on_picture()} p-4 sm:p-6" if image else "")
+            # on a picture, the box is only as wide as its words, in the
+            # corner, so most of the picture shows
+            cls="relative min-w-0 flex flex-col gap-1.5"
+                + (f" {on_picture()} p-4 sm:p-5 self-start w-fit max-w-full sm:max-w-xl" if image else "")
         ),
         style=f"background-image: url({image}); background-size: cover; background-position: center;" if image else None,
         data_click_row=True,
-        cls="relative rounded-box overflow-hidden min-h-64 sm:min-h-80 flex flex-col justify-end gap-1 mb-10 "
+        # as wide and low as the wide card (PostCardGrid), taller only when
+        # its words need it
+        cls="relative rounded-box overflow-hidden min-h-64 sm:min-h-0 sm:aspect-[5/2] flex flex-col justify-end gap-1 "
+            "mb-10 "
             # on a phone the box is most of the card: room above it for the picture
-            + ("p-3 pt-40 sm:p-6" if image else "p-5 sm:p-8 bg-gradient-to-br from-primary/30 to-secondary/30")
+            + ("p-3 pt-40 sm:p-5" if image else "p-5 sm:p-8 bg-gradient-to-br from-primary/30 to-secondary/30")
     )
 
 
@@ -458,8 +472,12 @@ def _post_roll(posts_list, relative_dates, roll_style, body_width, grouped):
     show = roll_shows()
 
     if roll_style == "cards" and card_columns(settings.get_all(), body_width) == 1:
-        # one a row: each one as Magazine's first, its picture behind its words
-        return Div(*[MagazineFeatured(p, relative_dates, show=show) for p in posts_list])
+        # one a row: a wide card with its words under its picture, or on
+        # it as Magazine's first post (Settings > Words on a large card)
+        if settings.get("single_card_words") == "on":
+            return Div(*[MagazineFeatured(p, relative_dates, show=show) for p in posts_list])
+        return Div(*[PostCardGrid(p, relative_dates, show=show, wide=True) for p in posts_list],
+                   cls="grid grid-cols-1 gap-6")
     if roll_style == "cards":
         return Div(*[PostCardGrid(p, relative_dates, show=show) for p in posts_list],
                     cls=_cards_grid_cls(body_width))

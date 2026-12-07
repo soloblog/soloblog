@@ -211,8 +211,10 @@ or Magazine, switch on **Placeholder for posts without a cover**. Those
 posts get a tile in your site's colours instead.
 
 **Want fewer, bigger cards?** Set **Cards in a row** to two, or one.
-With one, each post's title and summary sit on its cover image, in a box
-in your site's colours, as Magazine's newest post does.
+With one, each post is a wide card, its title and summary under its
+cover image. To put them on the image instead, in a box in your site's
+colours as Magazine's newest post has, set **Title and summary** to
+**On the picture**.
 
 **Want your posts grouped by year?** Choose **Minimal**, then choose how
 to **Group posts by**.

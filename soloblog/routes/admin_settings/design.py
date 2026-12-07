@@ -25,7 +25,7 @@ from soloblog.ui import (
 from soloblog.guards import status_redirect
 from soloblog.ui import SETTINGS_SECTIONS as TABS
 from soloblog.routes.admin_settings.base import ThemePicker, _toast_redirect, ar
-from soloblog.routes.admin_settings.saves import CARDS_PER_ROW, DESIGN_FIELDS, FONT_SIZES, clean_form
+from soloblog.routes.admin_settings.saves import CARDS_PER_ROW, DESIGN_FIELDS, FONT_SIZES, SINGLE_CARD_WORDS, clean_form
 
 # a small picture of each preset's look (pages.THUMBS)
 PRESET_PICTURES = {"default": "preset-default", "custom": "preset-custom", "personal": "preset-personal", "notebook": "preset-notebook", "magazine": "preset-magazine",
@@ -67,6 +67,7 @@ def preset_changes(values: dict, s, every=False) -> list:
     on_off = {"1": "On", "0": "Off"}
     palette = lambda v: v.capitalize() if v else "-"  # noqa: E731
     one = {"roll_style": ("Posts are shown as", ROLL_STYLES), "cards_per_row": ("Cards in a row", CARDS_PER_ROW),
+           "single_card_words": ("Title and summary", SINGLE_CARD_WORDS),
            "minimal_group": ("Group posts by", MINIMAL_GROUPS),
            "roll_placeholder": ("Placeholder for posts without a cover", on_off),
            "body_width": ("Reading column", BODY_COLUMNS),
@@ -575,6 +576,12 @@ def _blog_panels(s) -> list:
             Div(RadioGroupField("Cards in a row", "cards_per_row", list(CARDS_PER_ROW.items()),
                                 s["cards_per_row"] if s["cards_per_row"] in CARDS_PER_ROW else "3",
                                 cls=FIELD_GAP),
+                # one in a row: where its words go
+                Div(RadioGroupField("Title and summary", "single_card_words", list(SINGLE_CARD_WORDS.items()),
+                                    s["single_card_words"] if s["single_card_words"] in SINGLE_CARD_WORDS else "under",
+                                    help="On the picture suits calm photos that leave room for the words.",
+                                    cls=FIELD_GAP),
+                    data_shown_for="cards_per_row=1", hidden=s["cards_per_row"] != "1"),
                 data_shown_for="roll_style=cards", hidden=s["roll_style"] != "cards"),
             FormField(
                 "Posts per page",
