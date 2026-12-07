@@ -36,9 +36,13 @@ versions may include breaking changes; they'll always be listed here.
 - A page opens at once from a link on your site: the browser loads it as
   the reader points at the link, and a post's view counts only if they
   open it
+- With Cards one in a row, Title and summary puts each post's words under
+  its picture, a wide card, or on the picture as Magazine's newest post
 
 ### Changed
 
+- Magazine's newest post shows more of its picture: a lower card, its
+  words in a box only as wide as they are
 - Help lines in the admin, Site health and the guide say what they're
   about - "the post", "the passphrase" - instead of an "it" that only
   the label explains

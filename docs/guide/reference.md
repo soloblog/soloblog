@@ -169,7 +169,8 @@ Under **Advanced**. Readers who've set their device to reduce motion never see a
 - **Group posts by** - With Minimal: none, year or month.
 - **Cover position** - With List: the image right or left of the text.
 - **Placeholder for posts without a cover** - With Cards and Magazine: posts without a cover image get a tile in your colours, so the cards line up.
-- **Cards in a row** - With Cards: three, two, or one. With one, each post is shown large, with its text over its image, like Magazine shows the newest post.
+- **Cards in a row** - With Cards: three, two, or one. With one, each post is shown large, as a wide card.
+- **Title and summary** - With Cards one in a row: under each post's picture, or on the picture in a box in your site's colours, as Magazine shows the newest post. On the picture suits calm photos that leave room for the words.
 - **Posts per page** - 6, 9, 12, 18, 24 or 48.
 
 ### Side panels

@@ -1781,10 +1781,11 @@ def test_words_on_a_picture_sit_in_the_themes_frosted_box(admin, client):
     a full-screen cover put their words in a box of the theme's own page
     colour, frosted: a dark fade let a light picture's own words show
     through the title."""
-    keep = {k: settings.get(k) for k in ("roll_style", "cards_per_row", "cover_width")}
+    keep = {k: settings.get(k) for k in ("roll_style", "cards_per_row", "single_card_words", "cover_width")}
     try:
         slug = save_post(admin, title="On a picture", cover_image="/uploads/top.webp")
-        for style in ({"roll_style": "magazine"}, {"roll_style": "cards", "cards_per_row": "1"}):
+        for style in ({"roll_style": "magazine"},
+                      {"roll_style": "cards", "cards_per_row": "1", "single_card_words": "on"}):
             settings.set_many(style)
             home = client.get("/").text
             at = home.index(">On a picture<")
