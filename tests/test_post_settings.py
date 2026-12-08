@@ -59,7 +59,8 @@ def site_settings():
 def plain_site(site_settings):
     """The site as it starts, whatever an earlier test left."""
     site_settings(**{k: settings.DEFAULTS[k] for k in ("toc_style", "heading_fold", "cover_width", "section_space",
-                                                       "section_motion", "post_shows", "comments_enabled")},
+                                                       "section_motion", "sections_appear", "section_motion_everywhere",
+                                                       "post_shows", "comments_enabled")},
                   side_tags="off", side_archive="off", side_author="off", side_tags_where="", side_archive_where="",
                   side_author_where="")
 
@@ -143,7 +144,7 @@ def test_a_fresh_post_has_nothing_changed(admin):
 
 @pytest.mark.parametrize("name,value,site", [
     ("toc_style", "off", "right"), ("heading_fold", "folded", "open"), ("cover_width", "column", "screen"),
-    ("section_space", "large", "medium"), ("section_motion", "rise", "fade"), ("page_width", "wide", ""),
+    ("section_space", "large", "medium"), ("section_motion", "rise", "none"), ("page_width", "wide", ""),
 ])
 def test_a_choice_that_differs_from_the_site_is_changed(admin, name, value, site):
     slug = save_post(admin, title=f"Own {name}", **{name: value})
@@ -162,17 +163,23 @@ def test_sections_appear_is_in_the_page_panel_after_the_space_between_sections(a
     html = _editor(admin)
     assert html.index('name="section_space"') < html.index('name="section_motion"') < html.index('name="sides_tags"')
     block = _block(html, "section_motion")
-    assert "Sections appear" in block and '<option value="">Fade (default)</option>' in block
+    # sections appear only once the site turns them on
+    assert "Sections appear" in block and '<option value="">None (default)</option>' in block
     assert all(f'value="{key}"' in block for key in pages.SECTION_MOTIONS)
     # it says what the site does, and follows it
-    site_settings(section_motion="tilt")
+    site_settings(sections_appear="1", section_motion="tilt")
     assert '<option value="">Tilt (default)</option>' in _block(_editor(admin), "section_motion")
+    # Same on every page: greyed out, saying where it's set, the post's own kept
+    site_settings(section_motion_everywhere="1")
+    block = _block(_editor(admin), "section_motion")
+    assert re.search(r'<select[^>]*name="section_motion"[^>]*disabled', block) and "Settings &gt; Style &gt; Motion" in block
+    assert 'type="hidden" name="section_motion"' in block
 
 
 def test_choosing_what_the_site_has_is_not_changed(admin):
     # it won't follow the site's later changes, but it isn't different now
     slug = save_post(admin, title="Same as the site", toc_style="right", section_space="medium",
-                     section_motion="fade")
+                     section_motion="none")
     html = _editor(admin, slug)
     assert not _changed(_block(html, "toc_style"))
     assert not _changed(_block(html, "section_space")) and _count(html) == "Page"

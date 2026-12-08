@@ -1875,3 +1875,29 @@ def test_an_imported_post_keeps_its_own_date():
     assert posts.get_post("written-in-2014")["created_at"] == "2014-05-06"
     posts.delete_post("written-in-2014")
     posts.delete_forever("written-in-2014")
+
+
+def test_a_site_that_chose_how_sections_appear_keeps_it_on_update(monkeypatch):
+    """Sections appear is off until it's turned on; a site that chose its
+    own way before keeps it (021). Fade, which every site had without
+    choosing, isn't a choice."""
+    import sqlite3
+    from soloblog import db
+    here = os.path.join(os.path.dirname(db.__file__), "migrations")
+
+    def updated(rows):
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        monkeypatch.setattr(db._local, "conn", conn, raising=False)
+        conn.execute("CREATE TABLE schema_migrations (filename TEXT PRIMARY KEY, applied_at TEXT)")
+        conn.executescript(Path(here, "001_schema.sql").read_text())
+        conn.executemany("INSERT INTO schema_migrations (filename) VALUES (?)",
+                         [("001_schema.sql",)] + [(f"0{n:02d}_x.sql",) for n in range(2, 19)]
+                         + [("019_keep_newsletter_under_posts.sql",), ("020_first_published.sql",)])
+        conn.executemany("INSERT INTO settings (key, value) VALUES (?, ?)", rows.items())
+        db.run_migrations()
+        return {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings")}.get("sections_appear")
+
+    assert updated({"section_motion": "rise"}) == "1"
+    assert updated({"section_motion": "fade"}) is None and updated({"section_motion": "none"}) is None
+    assert updated({}) is None

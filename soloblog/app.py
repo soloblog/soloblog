@@ -176,6 +176,7 @@ def apply_site_config(req, session):
     just the admin. Off by default: most personal blogs don't want
     readers changing their look, but some do."""
     from soloblog.themes import all_choices, is_dark, own_css
+    from soloblog.pages import site_motion
     theme, dark = settings.get("theme") or "light", settings.get("theme_dark") or ""
     # a palette of your own that's since been deleted: the default again
     choices = all_choices()
@@ -203,8 +204,8 @@ def apply_site_config(req, session):
     if settings.get("page_animations") == "1":
         req.htmlkw["data-animate"] = "1"
         # how sections come into view (pages.SECTION_MOTIONS); fading is the stylesheet's own
-        if settings.get("section_motion") not in ("", "fade", None):
-            req.htmlkw["data-reveal"] = settings.get("section_motion")
+        if (motion := site_motion(settings.get_all())) != "fade":
+            req.htmlkw["data-reveal"] = motion
     if settings.get("glass_effect") == "1":
         req.htmlkw["data-glass"] = "1"
     if settings.get("font_size") in ("small", "large"):

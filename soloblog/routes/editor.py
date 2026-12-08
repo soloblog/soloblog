@@ -841,10 +841,12 @@ def PagePanel(row, start=None, page=False):
     # page's width follows the site's column, so any width of its own is
     sites = {"toc_style": _site_toc(as_page), "heading_fold": _site_value("heading_fold"),
              "cover_width": _site_value("cover_width"), "section_space": _site_value("section_space"),
-             "section_motion": _site_value("section_motion"), "page_width": "", **{f"sides_{n}": _site_side_place(n, as_page) for n in ("tags", "archive", "author")}}
+             "section_motion": pages.site_motion(settings.get_all()), "page_width": "", **{f"sides_{n}": _site_side_place(n, as_page) for n in ("tags", "archive", "author")}}
     values = {**{n: own(n) for n in sites if not n.startswith("sides_")},
               **{f"sides_{n}": own_sides.get(n, "") for n in ("tags", "archive", "author")}}
     custom = {n: bool(values[n]) and values[n] != site for n, site in sites.items()}
+    # Same on every page (Settings > Style > Motion): the post's own way doesn't count
+    everywhere = pages.motion_everywhere(settings.get_all())
     differing_ticks = {key for key in pages.EXTRAS if (key in shown) != (key in site_shown)}
     extras_notes = ExtrasNotes()
     return SettingsPanel(
@@ -888,11 +890,15 @@ def PagePanel(row, start=None, page=False):
                 name="section_space", data_site_value=sites["section_space"], cls="select select-sm w-full"),
                 custom=bool(custom["section_space"])),
             FormField("Sections appear", Select(
-                _site_default(pages.SECTION_MOTIONS, "section_motion"),
+                Option(f"{pages.SECTION_MOTIONS[sites['section_motion']]} (default)", value=""),
                 *[Option(label, value=key, selected=(values["section_motion"] == key))
                   for key, label in pages.SECTION_MOTIONS.items() if key != sites["section_motion"]],
-                name="section_motion", data_site_value=sites["section_motion"], cls="select select-sm w-full"),
-                custom=bool(custom["section_motion"])),
+                name="section_motion", data_site_value=sites["section_motion"], cls="select select-sm w-full",
+                disabled=everywhere),
+                # a greyed-out box sends nothing: the post's own choice is kept for when it counts again
+                Input(type="hidden", name="section_motion", value=values["section_motion"]) if everywhere else None,
+                help="Settings > Style > Motion sets the same for every page." if everywhere else None,
+                custom=bool(custom["section_motion"]) and not everywhere),
             # this post's own places for the side panels - greyed out while
             # Show leaves them out altogether (data-off-unless, ACTIONS_JS)
             Div(*[FormField(label, Select(

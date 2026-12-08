@@ -153,7 +153,9 @@ DEFAULTS = {
     "smooth_scroll": "1",
     "sidenotes": "1",              # footnotes in the margin beside their line, where there's room
     "page_animations": "1",       # pages fade in, images shimmer until they load
-    "section_motion": "fade",     # how sections come into view (pages.SECTION_MOTIONS) - each post or page can choose
+    "sections_appear": "0",       # sections and the writing come into view as they scroll in - each post or page can choose
+    "section_motion": "fade",     # how, while sections_appear is on (pages.SECTION_MOTIONS)
+    "section_motion_everywhere": "0",  # every post, page and section as the site's, whatever their own say
     "show_updated": "1",          # "Updated ..." beside a post's date once it's edited on a later day
     "side_tags": "off",           # the tag cloud: off, under the posts, left or right (ui.SIDE_PLACES)
     "side_archive": "off",        # archive links to the last 12 months, the same

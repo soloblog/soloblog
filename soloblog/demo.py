@@ -2690,7 +2690,7 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
         # the page, and the tag cloud under the posts
         "theme": "cupcake", "theme_dark": "forest", "theme_mode": "auto", "visitor_theme_switching": "1",
         "font_headings": "rounded", "font_body": "system", "english_spelling": "gb",
-        "section_motion": "rise",
+        "sections_appear": "1", "section_motion": "rise",
         "header_style": "floating", "header_width": "wide", "banner_width": "full", "roll_style": "cards",
         "side_plain": "1",
         "side_tags": "under", "side_tags_where": "roll", "side_archive": "off",

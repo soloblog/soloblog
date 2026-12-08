@@ -166,15 +166,24 @@ a page with writing of its own - a plain `##` heading anywhere - each
 section sits as close as a heading would, so the reading flows on.
 
 **Want sections to move as they come into view?** Under **Advanced** in
-**Settings > Style > Motion**, choose how for **Sections appear** - Fade,
-Rise, Zoom and more. It needs **Animations** on, and it never moves for
-a reader whose device is set to reduce motion. A section's cards or
-images come in one after another, a heading comes in with the section
-under it, and the writing between sections moves the same way. For one
+**Settings > Style > Motion**, switch on **Sections appear**, then choose
+**How sections appear** - Fade, Rise, Zoom and more. It needs
+**Animations** on, and it never moves for a reader whose device is set
+to reduce motion. A section's cards or images come in one after
+another, a heading comes in with the section under it, and a post's
+writing comes in block by block, whether or not the post has sections.
+Whatever is on the screen when a page opens is there at once. For one
 page only, choose
 **Sections appear** in its **Post settings > Page**; one section can say
 otherwise with its own `Appear:` line - see
 [Width, style, heading, space and appear](sections-templates.md#width-style-heading-space-and-appear).
+
+**Want nothing to move as it scrolls in, anywhere?** In
+**Settings > Style > Motion**, leave **Sections appear** off and switch
+on **Same on every page**. Every post, page and section then follows
+the site, whatever its own Post settings or `Appear:` line says. With
+**Sections appear** on, **Same on every page** gives every page the same
+movement instead.
 
 **Want every section's heading in the middle?** Under **Width and
 spacing**, set **Section headings** to **Centred**. The heading and the

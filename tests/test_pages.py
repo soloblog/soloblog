@@ -692,13 +692,18 @@ def test_a_sections_widths_have_the_same_names_on_every_page(admin, client):
 
 
 def test_how_sections_appear_is_a_setting(admin, client):
-    """Settings > Style > Motion > Sections appear: the page says which
-    (input.css [section-reveal]); fading is the default, and nothing is
-    said with Animations off."""
+    """Settings > Style > Motion > Sections appear: off to start with,
+    then the page says how (input.css [section-reveal]) - fading first -
+    and nothing is said with Animations off."""
     from soloblog import pages, settings
     try:
         page = admin.get("/admin/settings?tab=style").text
-        assert "Sections appear" in page and all(f'value="{k}"' in page for k in pages.SECTION_MOTIONS)
+        assert 'name="sections_appear"' in page and 'data-shown-for="sections_appear=1"' in page
+        assert all(f'value="{k}"' in page for k in pages.SECTION_MOTIONS if k != "none")
+        assert settings.get("sections_appear") == "0" and 'data-reveal="none"' in client.get("/").text
+        admin.post("/admin/settings/style", headers={"hx-request": "true"},
+                   data={"sections_appear": "1", "declared_fields": "sections_appear"})
+        assert "data-reveal" not in client.get("/").text.split(">", 2)[1]  # fading is the stylesheet's own
         admin.post("/admin/settings/style", headers={"hx-request": "true"},
                    data={"section_motion": "rise", "declared_fields": "section_motion"})
         assert settings.get("section_motion") == "rise" and 'data-reveal="rise"' in client.get("/").text
@@ -708,7 +713,7 @@ def test_how_sections_appear_is_a_setting(admin, client):
         settings.set_many({"section_motion": "rise", "page_animations": "0"})
         assert "data-reveal" not in client.get("/").text
     finally:
-        settings.set_many({"section_motion": "fade", "page_animations": "1"})
+        settings.set_many({"section_motion": "fade", "page_animations": "1", "sections_appear": "0"})
 
 
 def test_section_headings_are_a_setting(admin, client):

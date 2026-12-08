@@ -61,16 +61,14 @@
     }, { threshold: 0.6 });
     numbers.forEach(function (n) { seen.observe(n); });
   }
-  // What comes into view on a page with sections, beyond what pages.py
-  // marked: a section whose items sit in a grid (cards, people, prices)
-  // gives its place to them, so they arrive one after another as a wall of
-  // pictures does - unless it's one card (Style: Card), which is one thing.
-  // And the plain writing around the sections, block by block
+  // What comes into view beyond what pages.py marked: a section whose items
+  // sit in a grid (cards, people, prices) gives its place to them, so they
+  // arrive one after another as a wall of pictures does - unless it's one
+  // card (Style: Card), which is one thing. And a post's writing, block by
+  // block, with sections or without
   function pieces() {
-    var bodies = [];
+    var bodies = [].slice.call(document.querySelectorAll('[data-post-body]'));
     [].forEach.call(document.querySelectorAll('[data-section]'), function (sec) {
-      var body = sec.closest('[data-post-body]');
-      if (body && bodies.indexOf(body) < 0) bodies.push(body);
       var first = sec.firstElementChild;
       if (!sec.classList.contains('reveal-item') || !first || first.classList.contains('card')) return;
       var grid = [].filter.call(sec.querySelectorAll('.grid'), function (g) {
@@ -91,7 +89,7 @@
         if (c.matches('.reveal-item, [data-section], script, style') || getComputedStyle(c).position === 'absolute') return;
         // a part of the writing between sections (pages.prose_around_sections), block by block
         if (c.querySelector('.reveal-item, [data-section]') || c.classList.contains('prose')) writing(c);
-        else c.classList.add('reveal-item');
+        else { c.classList.add('reveal-item'); c.setAttribute('data-writing', ''); }
       });
     }
     bodies.forEach(writing);
@@ -129,9 +127,13 @@
       });
     }, { rootMargin: '0px 0px -12% 0px' });
     items.forEach(function (n) {
-      // "None" has nothing to wait for
-      if (getComputedStyle(n).getPropertyValue('--reveal').trim() === 'none') n.setAttribute('data-revealed', '');
-      else seen.observe(n);
+      // "None" has nothing to wait for; nor has the writing already on the
+      // screen as the page opens - the reader starts reading at once
+      if (getComputedStyle(n).getPropertyValue('--reveal').trim() === 'none' ||
+          (n.hasAttribute('data-writing') && n.getBoundingClientRect().top < innerHeight)) {
+        n.style.animation = 'none';
+        n.setAttribute('data-revealed', '');
+      } else seen.observe(n);
     });
   }
   // On a wide screen the story's heading is held with the picture right under it, at the gap

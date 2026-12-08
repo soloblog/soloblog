@@ -549,9 +549,9 @@ def test_a_sections_space_goes_on_every_kind_of_section_and_its_heading(admin, c
 
 
 def test_a_sections_appear_beats_the_pages_which_beats_the_sites(client):
-    before = settings.get("section_motion")
+    before = {k: settings.get(k) for k in ("section_motion", "sections_appear")}
     try:
-        settings.set_many({"section_motion": "zoom"})
+        settings.set_many({"section_motion": "zoom", "sections_appear": "1"})
         first, second = _wrappers(client, "", "Appear: Rise")
         assert 'data-reveal="zoom"' in first and 'data-reveal="rise"' in second
         first, second = _wrappers(client, "", "Appear: Rise", section_motion="tilt")
@@ -566,7 +566,7 @@ def test_a_sections_appear_beats_the_pages_which_beats_the_sites(client):
             assert 'data-reveal="zoom"' in _wrappers(client, line)[0], line
         assert "reveal-item" in _wrappers(client, "Appear: Rise")[0]
     finally:
-        settings.set_many({"section_motion": before})
+        settings.set_many(before)
 
 
 def test_sections_that_alternate_take_turns_from_each_side(client):
@@ -621,3 +621,40 @@ def test_what_hides_a_section_until_it_appears_is_only_for_those_who_allow_motio
     assert before[start:].startswith("@media (prefers-reduced-motion: no-preference)")
     assert before[start:].count("{") - before[start:].count("}") == 1  # still inside that block
     assert "js-reveal" in css[hiding[0] - 40:hiding[0]]
+
+
+def test_same_on_every_page_beats_the_pages_and_the_sections_own(client):
+    """Settings > Style > Motion > Same on every page: the site's way for
+    every page and section, whatever their own say - None turns them off
+    everywhere, a landing page's Appear: lines too."""
+    keep = {k: settings.get(k) for k in ("section_motion", "sections_appear", "section_motion_everywhere")}
+    try:
+        settings.set_many({"sections_appear": "0", "section_motion_everywhere": "1"})
+        first, second = _wrappers(client, "", "Appear: Rise", section_motion="tilt")
+        assert 'data-reveal="none"' in first and 'data-reveal="none"' in second
+        settings.set_many({"sections_appear": "1", "section_motion": "zoom"})
+        first, second = _wrappers(client, "Appear: Tilt", "Appear: Rise", section_motion="tilt")
+        assert 'data-reveal="zoom"' in first and 'data-reveal="zoom"' in second
+        # turned off again, each keeps its own
+        settings.set_many({"section_motion_everywhere": "0"})
+        first, second = _wrappers(client, "", "Appear: Rise", section_motion="tilt")
+        assert 'data-reveal="tilt"' in first and 'data-reveal="rise"' in second
+    finally:
+        settings.set_many(keep)
+
+
+def test_a_posts_writing_appears_as_its_page_says_with_sections_or_without(client):
+    """The writing of a post comes into view block by block (MOTION_JS) in
+    the page's way, carried on its body - a post with no section too."""
+    keep = {k: settings.get(k) for k in ("section_motion", "sections_appear", "section_motion_everywhere")}
+    try:
+        settings.set_many({"sections_appear": "0", "section_motion_everywhere": "0"})
+        page = client.get(f"/post/{_make('Plain writing', '## A heading\n\nWords.')}").text
+        assert re.search(r'<div data-post-body[^>]*data-reveal="none"', page)
+        page = client.get(f"/post/{_make('Its own way', '## A heading\n\nWords.', section_motion='rise')}").text
+        assert re.search(r'<div data-post-body[^>]*data-reveal="rise"', page)
+        settings.set_many({"sections_appear": "1", "section_motion": "blur"})
+        page = client.get(f"/post/{_make('The sites way', 'Words.')}").text
+        assert re.search(r'<div data-post-body[^>]*data-reveal="blur"', page)
+    finally:
+        settings.set_many(keep)

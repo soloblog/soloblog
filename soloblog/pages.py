@@ -223,10 +223,27 @@ def section_space(row, s) -> str:
     return space if space in SPACINGS else "medium"
 
 
-def section_motion(row, s) -> str:
-    """How this page's sections come into view: its own, else the site's."""
-    motion = _own(row, "section_motion") or s.get("section_motion") or "fade"
+def site_motion(s) -> str:
+    """How sections come into view as the site sets it (Settings > Style >
+    Motion): not at all until Sections appear is on."""
+    if s.get("sections_appear") != "1":
+        return "none"
+    motion = s.get("section_motion") or "fade"
     return motion if motion in SECTION_MOTIONS else "fade"
+
+
+def motion_everywhere(s) -> bool:
+    """Same on every page: the site's way beats a page's own and a
+    section's Appear: line."""
+    return s.get("section_motion_everywhere") == "1"
+
+
+def section_motion(row, s) -> str:
+    """How this page's sections and writing come into view: its own, else
+    the site's."""
+    site = site_motion(s)
+    motion = site if motion_everywhere(s) else _own(row, "section_motion") or site
+    return motion if motion in SECTION_MOTIONS else site
 
 
 def fold_style(row, s) -> str:
@@ -483,14 +500,19 @@ def _section_spans(html):
 READING_TEXT = "text-base leading-[1.75] md:text-lg md:leading-[1.7777778]"
 
 
-def prose_around_sections(html, prose_cls="", outer_cls="", post_body=True, text=READING_TEXT):
+def prose_around_sections(html, prose_cls="", outer_cls="", post_body=True, text=READING_TEXT, motion=None):
     """The writing in its text styling, and each section beside it rather
     than inside it: the text styling can't be switched back on under a
     not-prose, so a section inside the writing lost its own words'
     links, lists and paragraph spacing. Writing after a section starts
     as far below it as a section after writing does. The whole is
-    [data-post-body], for the scripts that read the post."""
+    [data-post-body], for the scripts that read the post. motion - how
+    its writing comes into view (the page's section_motion), block by block
+    (MOTION_JS); a section's own is on the section."""
     mark = {"data_post_body": True} if post_body else {}
+    if motion:
+        # the writing's blocks slide one way: alternating is for sections
+        mark["data_reveal"] = "slide" if motion == "alternate" else motion
     spans = _section_spans(html)
     if not spans:
         return _prose(html, f"{prose_cls} {outer_cls}".strip(), **mark) or Div(**mark, cls=outer_cls)
@@ -690,7 +712,8 @@ def render(row, s, html, toc_html, logged_in, series=None, deck=True):
     if fold_style(row, s) != "off":
         html = fold_sections(html, fold_style(row, s) == "open")
     # on a wide page the writing stays in the site's column; only sections go wider
-    out["body"] = prose_around_sections(html, outer_cls=WRITING_IN_COLUMN[content_width(s)] if wide else "")
+    out["body"] = prose_around_sections(html, outer_cls=WRITING_IN_COLUMN[content_width(s)] if wide else "",
+                                        motion=section_motion(row, s))
     if row["in_wiki"]:
         _wiki_note(out, row, s, html, logged_in)
     if row["remind_update"]:
@@ -2004,7 +2027,7 @@ def place_sections(row, s, html, toc, logged_in, series, out):
         room = section_registry.pick("Space", space_line)
         # the gap that starts a section drawing its own heading
         apart = SECTION_GAP if lead or (after_words and not room) else SECTION_APART
-        motion = section_registry.pick("Appear", appear_line) or page_motion
+        motion = page_motion if motion_everywhere(s) else section_registry.pick("Appear", appear_line) or page_motion
         if motion == "alternate" and kind != "portfolio":
             # Photos' tiles alternate among themselves (input.css, section-reveal)
             motion = "slide" if drawn % 2 == 0 else "slide-right"

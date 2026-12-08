@@ -81,7 +81,9 @@ def preset_changes(values: dict, s, every=False) -> list:
            "heading_fold": ("Collapsible headings", pages.FOLD_STYLES), "cover_width": ("Cover image", pages.COVER_STYLES),
            "gallery_style": ("Default gallery style", gallery.STYLES),
            "portfolio_style": ("Portfolio pages", pages.PORTFOLIO_STYLES), "page_animations": ("Animations", on_off),
-           "section_motion": ("Sections appear", pages.SECTION_MOTIONS),
+           "sections_appear": ("Sections appear", on_off),
+           "section_motion": ("How sections appear", pages.SECTION_MOTIONS),
+           "section_motion_everywhere": ("Same on every page", on_off),
            # what Settings > Banner and Width and spacing call them
            "banner_width": ("Banner width", pages.COVER_WIDTHS),
            "side_plain": ("Blend side panels into the page", on_off),
@@ -730,9 +732,18 @@ def _motion_panel(s):
         ToggleField("Animations", "page_animations", checked=(s["page_animations"] == "1"),
                     help="Pages fade in, panels slide, sections collapse - never for readers who've asked "
                          "their device for less motion.", cls=FIELD_GAP),
-        RadioGroupField("Sections appear", "section_motion", list(pages.SECTION_MOTIONS.items()),
-                        s["section_motion"] if s["section_motion"] in pages.SECTION_MOTIONS else "fade",
-                        help="As each part of a landing page scrolls into view.", cls=FIELD_GAP),
+        ToggleField("Sections appear", "sections_appear", checked=(s["sections_appear"] == "1"),
+                    help="Each section of a page, and the writing around it, comes into view as it scrolls in.",
+                    cls=FIELD_GAP),
+        Div(RadioGroupField("How sections appear", "section_motion",
+                            [(k, v) for k, v in pages.SECTION_MOTIONS.items() if k != "none"],
+                            s["section_motion"] if s["section_motion"] in pages.SECTION_MOTIONS
+                            and s["section_motion"] != "none" else "fade", cls=FIELD_GAP),
+            data_shown_for="sections_appear=1", hidden=s["sections_appear"] != "1"),
+        ToggleField("Same on every page", "section_motion_everywhere",
+                    checked=(s["section_motion_everywhere"] == "1"),
+                    help="Every post, page and section appears as set here, whatever its own setting says.",
+                    cls=FIELD_GAP),
         ToggleField("Smooth scrolling", "smooth_scroll", checked=(s["smooth_scroll"] == "1")),
         key="style-motion"
     )
