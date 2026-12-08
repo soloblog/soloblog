@@ -1344,8 +1344,13 @@ fieldset:disabled :is(.input, .select, .textarea)::placeholder {
   /* a link on its own - in a list (breadcrumbs, the archive's months), a
      table's cell or a line of its own - and one inside a menu's fold
      heading, its whole row. Not one that's already its whole row (.block,
-     a search result): as a flex row, its lines sat side by side */
-  :root :is(li, td, p) > a:only-child:not(.menu *, .btn, .block) {
+     a search result): as a flex row, its lines sat side by side. Not in
+     a post's own words either (.prose, outside its .not-prose parts):
+     :only-child counts no words, so a link in a sentence there became a
+     44px box, a gap after it and its line pushed down - and words in a
+     post's 28px lines are tall enough already. One that is all of its
+     line there is marked data-alone (render._LONE_LINK) */
+  :root :is(li, td, p) > a:only-child:not(.menu *, .btn, .block, .prose a:not(.not-prose a, [data-alone])) {
     display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem;
     column-gap: 0.25em; /* a part inside it (a count) loses its leading space as a flex item */
   }

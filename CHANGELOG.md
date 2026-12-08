@@ -90,6 +90,8 @@ versions may include breaking changes; they'll always be listed here.
 
 ### Fixed
 
+- On a phone, a link in a sentence of a post sits in its line, with no
+  gap after it
 - Site health's Open Search engines opens that panel of Settings > URL
   and SEO, and the hosting guide names URL and SEO
 - Settings > Integrations > Environment shows a setting saved in

@@ -264,3 +264,20 @@ def test_the_lightbox_leaves_two_finger_zoom_to_the_phone(owner_phone, tmp_path)
     w.page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     w.page.wait_for_timeout(300)
     assert w.page.evaluate(touch) == "pan-y pinch-zoom"
+
+
+def test_a_link_in_a_sentence_keeps_its_line_on_a_phone(owner, browser, site):
+    """A list item with a link in its sentence reads as one paragraph on a
+    phone: the link is as tall as its words, with no gap after it - the
+    tap size for a link on a line of its own made it a 44px box."""
+    slug = publish(owner, "Links in a sentence",
+                   "- A [Fly.io](https://fly.io) account with a card on it, and a few more words "
+                   "so the line wraps on a phone.\n- [A link on its own](https://example.com)")
+    reader = Window(browser, site["base"], 375, 812, phone=True)
+    reader.go(slug)
+    in_text = reader.page.get_by_role("link", name="Fly.io")
+    line = in_text.evaluate("a => parseFloat(getComputedStyle(a.parentElement).lineHeight)")
+    assert in_text.bounding_box()["height"] < 44 and in_text.bounding_box()["height"] <= line + 1
+    own = reader.page.get_by_role("link", name="A link on its own")
+    assert own.bounding_box()["height"] >= 24
+    reader.close()
