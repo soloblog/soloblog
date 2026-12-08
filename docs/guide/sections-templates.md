@@ -534,6 +534,8 @@ differently, and `None` doesn't move it at all.
   [Portfolio](#section-portfolio) brings its images in one by one.
 - Where there's no motion - **Animations** switched off, or a reader's
   device set to reduce motion - nothing moves, whatever a section says.
+- With **Same on every page** on in **Settings > Style > Motion**, every
+  section appears as the site says, and its `Appear:` line is ignored.
 
 When the same thing is set in more than one place, the closest to the
 part wins: a section's own line, then the page's Post settings, then the

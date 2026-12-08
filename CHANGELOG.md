@@ -38,9 +38,16 @@ versions may include breaking changes; they'll always be listed here.
   open it
 - With Cards one in a row, Title and summary puts each post's words under
   its picture, a wide card, or on the picture as Magazine's newest post
+- Same on every page, in Settings > Style > Motion, gives every post,
+  page and section the site's way of appearing - or none
 
 ### Changed
 
+- Sections appear is a switch in Settings > Style > Motion, off to start
+  with; a site that chose a way other than Fade keeps it
+- With sections appearing, a post's writing comes into view block by
+  block, with sections or without, and what's on the screen at first
+  shows at once
 - Magazine's newest post shows more of its picture: a lower card, its
   words in a box only as wide as they are
 - Help lines in the admin, Site health and the guide say what they're

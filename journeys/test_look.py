@@ -213,6 +213,45 @@ def test_one_card_a_row_puts_its_words_under_or_on_the_picture(owner, browser, s
     _save_space(owner)
 
 
+def test_sections_appear_once_turned_on_and_same_on_every_page_stops_them(owner, browser, site):
+    """Sections appear is off to start with. Turned on, a post's writing
+    comes into view as it scrolls in - a post with no sections too - while
+    what's on the screen as it opens is there at once. Same on every page,
+    with Sections appear off, stops a section's own Appear: line too."""
+    long = "\n\n".join(f"## Part {n}\n\nWords for part {n}, " + "more words " * 20 for n in range(1, 11))
+    plain = publish(owner, "Plain writing that rises", long)
+    landing = publish(owner, "A landing page", "## Features\nSection: Features\nAppear: Rise\n\n### One\n\nA.\n\n"
+                      "### Two\n\nB.\n\n" + long)
+    owner.go("/admin/settings?tab=style&panel=style-motion")
+    how = owner.page.locator("input[name=section_motion][value=fade]")
+    assert not how.is_visible()
+    owner.page.locator("label:has(input[name=sections_appear])").click()
+    _save_space(owner)
+    assert how.is_visible() and how.is_checked()
+
+    reader = Window(browser, site["base"])
+    reader.go(plain)
+    # block by block: each heading with its wrapper, each paragraph
+    first = reader.page.locator("[data-post-body] [data-writing]").first
+    last = reader.page.locator("[data-post-body] [data-writing]").last
+    assert first.get_attribute("data-revealed") is not None  # at once, no waiting
+    assert last.get_attribute("data-revealed") is None
+    last.scroll_into_view_if_needed()
+    reader.page.wait_for_timeout(600)
+    assert last.get_attribute("data-revealed") is not None
+
+    owner.page.locator("label:has(input[name=sections_appear])").click()
+    owner.page.locator("label:has(input[name=section_motion_everywhere])").click()
+    _save_space(owner)
+    reader.go(landing)
+    section = reader.page.locator('[data-section="features"]').first
+    assert section.get_attribute("data-reveal") == "none"
+    assert reader.page.locator(".reveal-item:not([data-revealed])").count() == 0  # nothing waits to come in
+    reader.close()
+    owner.page.locator("label:has(input[name=section_motion_everywhere])").click()
+    _save_space(owner)
+
+
 def test_the_preview_stays_on_the_page_you_went_to(owner, site):
     """Preview mode: follow a link in the preview to another page, change
     a setting, and the preview shows that page with the change - not the

@@ -156,7 +156,9 @@ Up to 10. Like the palettes that come with Soloblog, their text colours are adju
 Under **Advanced**. Readers who've set their device to reduce motion never see animations, whatever you choose here.
 
 - **Animations** (on/off) - Pages fade in, menus and panels slide, sections collapse smoothly. Off, nothing moves - not the editor's sheets or drawers either.
-- **Sections appear** - How each section comes into view as it scrolls in: Fade, Rise, Zoom, Slide left, Slide right, Slide both ways, Focus, Tilt, or None. Fade to start with. Only while Animations are on. Each post or page can choose its own, and a section's own `Appear:` line wins.
+- **Sections appear** (on/off) - Each section of a page, and the writing around it, comes into view as it scrolls in. Off to start with. Only while Animations are on. Each post or page can choose its own, and a section's own `Appear:` line wins.
+- **How sections appear** - With Sections appear on: Fade, Rise, Zoom, Slide left, Slide right, Slide both ways, Focus or Tilt. Fade to start with.
+- **Same on every page** (on/off) - Every post, page and section appears as set here, whatever its own Post settings or `Appear:` line says. With Sections appear off as well, nothing on the site moves as it scrolls in.
 - **Smooth scrolling** (on/off) - Selecting a link to a heading glides down to it, instead of jumping.
 
 ## Blog layout
@@ -696,9 +698,10 @@ when Settings leaves pages out.
   made of them. A page with writing of its own keeps its sections as close
   as headings. A section's own `Space:` line still wins.
 - **Sections appear** - The site's default, or how this post or page's
-  sections come into view as they scroll in: Fade, Rise, Zoom, Slide left,
+  sections and writing come into view as they scroll in: Fade, Rise, Zoom, Slide left,
   Slide right, Slide both ways, Focus, Tilt, or None. A section's own `Appear:` line still wins.
-  Nothing moves while Animations are off.
+  Nothing moves while Animations are off. Greyed out while **Same on every page** is on in
+  **Settings > Style > Motion**: the site's choice is the only one then.
 - **Tag cloud**, **Archive links** and **About the author** - Where each
   side panel goes on this post: the site's default, under the post, on
   the left, on the right, or off - even a panel that Settings hides on

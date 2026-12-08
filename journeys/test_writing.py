@@ -250,7 +250,7 @@ def test_a_section_comes_with_every_option_and_default_is_set_from_the_menu(owne
 def test_a_section_appears_its_own_way_then_the_pages_then_the_sites(owner, browser, site):
     """Appear: from the / menu is the section's own; take it back to Default
     and the page's Sections appear (Post settings > Page, marked Custom)
-    is what shows; with neither, the site's."""
+    is what shows; with neither, the site's - off, until it's turned on."""
     w = owner
     cm = "document.querySelector('.CodeMirror').CodeMirror"
     w.go("/admin/new")
@@ -301,7 +301,7 @@ def test_a_section_appears_its_own_way_then_the_pages_then_the_sites(owner, brow
     field.get_by_role("button", name="Reset").click()
     assert field.get_attribute("data-changed") is None
     _save(w)
-    assert revealed() == "fade"
+    assert revealed() == "none"  # the site's Sections appear is off to start with
     reader.close()
 
 

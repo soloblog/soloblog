@@ -55,7 +55,9 @@ portfolio with `Show as: Rows` shows in rows. Likewise **Section
 headings** in Settings centres every section's heading, but a section
 with `Heading: Left` keeps its heading on the left. And a page whose
 **Sections appear** says **Rise** rises its sections even if the site
-fades them, until a section says `Appear: Zoom`.
+fades them, until a section says `Appear: Zoom` - unless **Same on every
+page** is on in **Settings > Style > Motion**, which gives every page
+and section the site's choice.
 
 `Default` - or no line at all - in a section means "follow what's below
 it": the page's Post settings, then the site's. See
