@@ -185,6 +185,16 @@ the site, whatever its own Post settings or `Appear:` line says. With
 **Sections appear** on, **Same on every page** gives every page the same
 movement instead.
 
+**Want only your landing page to move?** In
+**Settings > Style > Motion**, leave **Sections appear** and **Same on
+every page** off, so the rest of your site stays still. Then open the
+landing page in the editor, and under **Settings** (the gear icon) >
+**Page**, choose how its **Sections appear** - **Rise**, say - and save.
+A page's own choice beats the site's, so only that page moves. Another
+page that already has a choice of its own keeps it - the setting has a
+coloured line beside it, and **Reset** puts it back to the site's - and
+so does a section with its own `Appear:` line.
+
 **Want every section's heading in the middle?** Under **Width and
 spacing**, set **Section headings** to **Centred**. The heading and the
 words under it move; the cards and images stay where they are. One
