@@ -67,3 +67,34 @@ def test_settings_and_help_share_one_menu_on_a_phone(admin):
         menu = html.split(f'id="{nav}"')[1].split("</ul>")[0]
         assert 'class="menu-title"' in menu and 'aria-current="page"' in menu, url
         assert 'id="help-tabs"' not in html and 'id="settings-tabs"' not in html, url
+
+
+def test_settings_pages_named_in_the_docs_are_real():
+    """**Settings > URL and SEO** in a doc names a page Settings has - a
+    renamed page left the hosting guide sending people to one that was
+    gone. Bold, as the docs write the app's own places; the editor's own
+    Settings (its panels) and another host's menus are the exceptions."""
+    labels = {label for _, label in SETTINGS_SECTIONS}
+    elsewhere = {"Publishing", "Details", "Page", "Networking", "Deploy"}  # the editor's Settings; Railway's, Render's
+    wrong = set()
+    for path in [Path("README.md"), *Path("docs").rglob("*.md")]:
+        text = re.sub(r"\s+", " ", path.read_text(encoding="utf-8"))
+        for name in re.findall(r"(?<![A-Za-z] )\*\*Settings ?> ?\*{0,2}([A-Z][A-Za-z ]*[A-Za-z])", text):
+            if not any(name == label or name.startswith(label + " ") for label in labels) \
+                    and name.split()[0] not in elsewhere:
+                wrong.add((str(path), name))
+    assert not wrong, sorted(wrong)
+
+
+def test_site_healths_button_opens_the_panel_it_names(admin):
+    from urllib.parse import parse_qs, urlparse
+    from soloblog import health, settings
+    keep = settings.get("search_noindex")
+    try:
+        settings.set_many({"search_noindex": "1"})
+        href = next(c["href"] for c in health.visibility_checks() if c["key"] == "noindex")
+        panel = parse_qs(urlparse(href).query)["panel"][0]
+        page = admin.get(href).text
+        assert f'data-panel="{panel}"' in page and ">Search engines<" in page
+    finally:
+        settings.set_many({"search_noindex": keep})

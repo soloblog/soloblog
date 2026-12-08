@@ -371,7 +371,7 @@ def visibility_checks():
     if settings.get("search_noindex") == "1":
         out.append(check("noindex", "visibility", RECOMMENDED, "Your site is hidden from search engines",
                          "Fine while the site is private or unfinished - easy to forget once it's ready.",
-                         "Open Search engines", "/admin/settings?tab=url"))
+                         "Open Search engines", "/admin/settings?tab=url&panel=url-search"))
     else:
         out.append(check("noindex", "visibility", GOOD, "Search engines can find your site",
                          "Your site has a sitemap and isn't asking to be hidden."))

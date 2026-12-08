@@ -90,6 +90,8 @@ versions may include breaking changes; they'll always be listed here.
 
 ### Fixed
 
+- Site health's Open Search engines opens that panel of Settings > URL
+  and SEO, and the hosting guide names URL and SEO
 - Settings > Integrations > Environment shows a setting saved in
   Soloblog, like a Resend key, as Set, with a link to it
 - Going back to an admin page left on another tab no longer makes the
