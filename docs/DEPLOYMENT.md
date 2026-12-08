@@ -985,7 +985,7 @@ Integrations**, under **Advanced**, shows which are set.
 |---|---|---|
 | `SESSION_SECRET` | made on the first start, kept in `/data/.session_secret` | Signs logins. Set your own (`python3 -c "import secrets; print(secrets.token_hex(32))"`) if you like - it wins. |
 | `SETUP_TOKEN` | none | A first-login token you choose, 16 characters or more, instead of the one in the log. Only used until your account exists. |
-| `BASE_URL` | the URL first-time setup was opened at; before that, the host's own on Render, Railway and Fly | Your public URL, e.g. `https://blog.example.com`, used in feeds, the sitemap, links in emails and the fediverse. Without it, change the address in **Settings > Address and search**; set here, it wins and Settings can't change it. |
+| `BASE_URL` | the URL first-time setup was opened at; before that, the host's own on Render, Railway and Fly | Your public URL, e.g. `https://blog.example.com`, used in feeds, the sitemap, links in emails and the fediverse. Without it, change the **URL** in [Settings > URL and SEO](guide/reference.md#url-and-seo); set here, it wins and Settings can't change it. |
 | `DATA_DIR` | `/data` in the image | Where data is stored. |
 | `PORT` | `8080` in the image | The port to listen on. Hosts that set `PORT` themselves are respected. |
 | `HOSTED_ON` | set by Soloblog's app-store packages (Umbrel, Unraid, Coolify...) | The platform's name, so first-time setup can say where it shows the setup token. Leave it out anywhere else. |
