@@ -260,9 +260,12 @@ volume costs a few dollars.
 
 Fly is set up from a terminal (the command line).
 
-1. Install Fly's `fly` tool and run `fly auth login` - it opens your
-   browser to sign in. Fly asks for a card before the first deploy.
-2. Download Soloblog's files (`git clone https://github.com/soloblog/soloblog`),
+1. Make an account at [Fly.io](https://fly.io/r/9cqad6zz). A new account
+   made through this link gets US$20 of credit once a card is added.
+   Fly asks for a card before the first deploy.
+2. Install Fly's `fly` tool and run `fly auth login` - it opens your
+   browser to sign in.
+3. Download Soloblog's files (`git clone https://github.com/soloblog/soloblog`),
    and in that folder, run:
 
    ```bash
