@@ -398,7 +398,7 @@ def test_one_touch_size_rule_for_every_control(admin):
                  "--in-size-mul: 11; --sl-size-mul: 11;", "--font-size-min: 1rem;", "--tab-height: 2.75rem;",
                  "min-height: 2.75rem; align-content: center; font-size: 1rem;", "--size: 1.5rem;",
                  ":root :is(a, button).badge:not([data-tap-area]) { --size: 2rem;", "summary:is(.collapse-title, .link)",
-                 ":root :is(li, td, p) > a:only-child:not(.menu *, .btn, .block)", "[data-row-menu] .btn"):
+                 ":root :is(li, td, p) > a:only-child:not(.menu *, .btn, .block, .prose a:not(.not-prose a, [data-alone]))", "[data-row-menu] .btn"):
         assert part in rule, part
     dev = Path(os.path.join(os.path.dirname(__file__), "..", "docs", "DEVELOPMENT.md")).read_text()
     assert "| `touch-size` |" in dev

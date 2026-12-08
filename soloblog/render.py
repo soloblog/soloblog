@@ -400,9 +400,13 @@ def _finish(html: str) -> str:
     # column to a word a line, rather than scrolling
     html = html.replace("<table>", '<div class="overflow-x-auto [&_:is(td,th)]:min-w-28"><table>').replace(
         "</table>", "</table></div>")
+    html = _LONE_LINK.sub(r"\1 data-alone>", html)
     return _LONE_URL.sub(lambda m: _embed(m.group(1) or m.group(2)) or m.group(0), html)
 
 
+# a link that is all of its list item, table cell or paragraph: it keeps a
+# phone's full tap size (input.css, touch-size) - one in a sentence doesn't
+_LONE_LINK = re.compile(r"(<(?:li|td|p)>\s*<a\b[^>]*)>(?=(?:(?!</a>|<a\b).)*</a>\s*(?:</(?:li|td|p)>|<[uo]l\b))", re.S)
 _LINK = re.compile(r'<a\b([^>]*)>(.*?)</a>', re.S)
 _HREF = re.compile(r'\bhref="([^"]*)"')
 

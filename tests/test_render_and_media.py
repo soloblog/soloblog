@@ -566,3 +566,14 @@ def test_a_missing_picture_takes_its_empty_frame_with_it(real_pictures):
              '<figure><img src="/uploads/nope.webp"><figcaption>Cap</figcaption></figure><p>Words</p>'
              '<img src="/uploads/_trash/x.webp"><img src="/uploads/..%2Fx.webp"><img src="/uploads/">')
     assert images.without_missing(cards) == "<p>Words</p>"
+
+
+def test_a_link_alone_on_its_line_is_marked_and_one_in_a_sentence_isnt():
+    """On a phone a link that is all of its line keeps a full tap size;
+    one in a sentence stays as tall as its words (input.css, touch-size)."""
+    html = render_post("- A [Fly](https://fly.io) account\n- [Alone](https://e.com)\n"
+                       "  - nested\n\n[Para alone](/x)\n\nText [in](/y) para.\n\n"
+                       "| a |\n|---|\n| [cell](/c) |\n")
+    html = html if isinstance(html, str) else html[0]
+    assert html.count("data-alone") == 3, html
+    assert '<a href="https://fly.io"' in html and '<a href="/y"' in html
