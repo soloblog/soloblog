@@ -625,7 +625,7 @@ def test_every_page_with_a_referral_link_says_so_under_its_title():
     found = 0
     for path in [root / "README.md", *sorted((root / "docs").rglob("*.md"))]:
         text = path.read_text(encoding="utf-8")
-        if not re.search(r"\]\((https?://[^)\s]*(?:referral|[?&]ref=|[?&]aff|affiliate|awin)[^)\s]*)\)", text, re.I):
+        if not re.search(r"\]\((https?://[^)\s]*(?:referral|[?&]ref=|[?&]aff|affiliate|awin|fly\.io/r/)[^)\s]*)\)", text, re.I):
             continue
         found += 1
         top = re.sub(r"\s+", " ", text.split("\n## ", 1)[0])
