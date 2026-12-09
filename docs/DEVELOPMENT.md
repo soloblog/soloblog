@@ -1118,6 +1118,9 @@ test, a changelog line, the user guide, a commit message), is in
 
 ```bash
 python -m pytest -q                   # the tests, in tests/ (with .venv active)
+python -m pytest -q tests/test_help_and_misc.py tests/test_names.py tests/test_brand.py \
+  tests/test_admin_copy.py tests/test_platforms.py tests/test_templates_doc.py \
+  tests/test_whatsnew.py tests/test_features.py   # the docs tests, for a change to docs only
 python -m ruff check .                # mistakes: likely bugs, security smells, needless complexity
 python -m pytest -q journeys          # what people do, in a real browser
 daisyft build                         # if you used new classes
