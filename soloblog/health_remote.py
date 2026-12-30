@@ -79,6 +79,7 @@ def cert_expiry(host: str):
     isn't valid now (raised as ssl.SSLError)."""
     netguard.check_url(f"https://{host}/")
     context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     with socket.create_connection((host, 443), timeout=TIMEOUT) as sock, \
             context.wrap_socket(sock, server_hostname=host) as tls:
         not_after = tls.getpeercert()["notAfter"]

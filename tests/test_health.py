@@ -282,6 +282,21 @@ def test_dns_and_the_email_records(monkeypatch):
         settings.set_many(before)
 
 
+def test_the_certificate_check_refuses_old_tls(monkeypatch):
+    import ssl
+    from soloblog import health_remote
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1
+    monkeypatch.setattr(health_remote.ssl, "create_default_context", lambda: context)
+    monkeypatch.setattr(health_remote.netguard, "check_url", lambda url: None)
+
+    def unreachable(*args, **kwargs):
+        raise OSError("timed out")
+    monkeypatch.setattr(health_remote.socket, "create_connection", unreachable)
+    assert health_remote.cert_check("blog.example.com") is None
+    assert context.minimum_version == ssl.TLSVersion.TLSv1_2
+
+
 def test_the_certificate_and_the_domain(monkeypatch):
     import ssl
     import urllib.error
