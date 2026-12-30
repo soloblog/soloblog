@@ -553,43 +553,34 @@ class TooBigIsNotFound:
 
 
 class JsonBodies:
-    """FastHTML reads a JSON body into a route's arguments before the
-    route runs, and one that isn't JSON, or isn't an object ([1, 2],
-    "words"), raised a server error on every address. Such a body is a
-    Bad request, answered before FastHTML sees it. Only a body sent as
-    exactly application/json - the one FastHTML parses; ActivityPub's and
-    Stripe's types reach their routes untouched - and only to FastHTML's
-    routes: the APIs (MCP, Micropub, Ghost's, our own) read their bodies
-    themselves and answer in their own words, batches and all."""
+    """Our forms are only ever sent as forms, but FastHTML also fills a
+    route's arguments from a JSON body, and hands over whatever is in it:
+    a password that's a number or an object, where the route expects
+    text, was a server error. So JSON sent to a form's address is a Bad
+    request, answered before FastHTML sees it. The routes that read their
+    own body (READ_IT) still get it, and so do the APIs (MCP, Micropub,
+    Ghost's, our own - plain Starlette routes), which answer in their own
+    words."""
+    READ_IT = {"/login/passkey/verify", "/admin/passkeys/register", "/stripe/webhook", "/ap/inbox", "/csp-report"}
 
     def __init__(self, app):
         self.app = app
 
-    @staticmethod
-    def _api(scope) -> bool:
+    def _form(self, scope) -> bool:
         from starlette.routing import Match
-        return any(type(route) is Route and route.matches(scope)[0] != Match.NONE for route in app.router.routes)
+        route = next((r for r in app.router.routes if r.matches(scope)[0] == Match.FULL), None)
+        return route is not None and type(route) not in (Route, Mount) and route.path not in self.READ_IT
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or dict(scope.get("headers", [])).get(b"content-type") != b"application/json" \
-                or self._api(scope):
+        kind = dict(scope.get("headers", [])).get(b"content-type", b"").split(b";")[0].strip().lower()
+        if scope["type"] != "http" or kind != b"application/json" or not self._form(scope):
             return await self.app(scope, receive, send)
-        messages, body = [], b""
-        while True:
-            message = await receive()
-            messages.append(message)
-            if message["type"] != "http.request":
-                break
-            body += message.get("body", b"")
-            if not message.get("more_body"):
-                break
-        if body:
-            try:
-                ok = isinstance(json.loads(body), dict)
-            except ValueError:  # not JSON, or not UTF-8
-                ok = False
-            if not ok:
-                return await PlainTextResponse("Bad request", status_code=400)(scope, receive, send)
+        # some clients name the type on every request, a GET with no body too
+        messages = [await receive()]
+        while messages[-1].get("more_body") and not messages[-1].get("body"):
+            messages.append(await receive())
+        if messages[-1].get("body"):
+            return await PlainTextResponse("Bad request", status_code=400)(scope, receive, send)
 
         async def replay():
             return messages.pop(0) if messages else await receive()
