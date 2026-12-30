@@ -85,6 +85,35 @@ def test_sitemap_lists_pages_tags_and_dates(admin, client):
     ET.fromstring(xml.encode())
 
 
+def test_the_sitemap_lists_where_pages_are_not_what_sends_you_there(admin, client):
+    from soloblog import posts, settings
+
+    def listed():
+        return re.findall(r"<loc>https?://[^/<]+([^<]*)</loc>", client.get("/sitemap.xml").text)
+    # a menu item that only points elsewhere is a redirect, not a page
+    away = save_post(admin, title="Points elsewhere", body="", link_url="/contact")
+    says = save_post(admin, title="A link with words", body="Why it's worth reading.", link_url="https://example.com/a")
+    assert client.get(f"/post/{away}", follow_redirects=False).status_code == 302
+    locked = save_post(admin, title="Behind a password", post_password="pw")
+    assert "noindex" in client.get(f"/post/{locked}").text and f"/post/{locked}" not in listed()
+    was = {k: settings.get(k) for k in ("contact_enabled", "links_enabled")}
+    try:
+        settings.set_many({"contact_enabled": "1", "links_enabled": "0"})
+        paths = listed()
+        assert f"/post/{away}" not in paths and f"/post/{says}" in paths
+        # Soloblog's own pages, while they're on; never the search or the feed
+        assert paths.count("/contact") == 1 and paths.count("/") == 1 and "/archive" in paths
+        assert not {"/links", "/search", "/rss"} & set(paths)
+        for path in paths:
+            if path in [p[0] for p in posts.SITE_PAGES.values()]:
+                assert client.get(path, follow_redirects=False).status_code == 200, path
+        settings.set_many({"contact_enabled": "0", "links_enabled": "1"})
+        paths = listed()
+        assert "/contact" not in paths and "/links" in paths
+    finally:
+        settings.set_many(was)
+
+
 def test_every_page_has_one_title_and_canonical(admin, client):
     slug = save_post(admin, title="Titled post")
     for path in ("/", f"/post/{slug}", "/tags", "/archive", "/nope"):

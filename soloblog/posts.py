@@ -475,6 +475,12 @@ def is_local_link(url) -> bool:
     return bool(url) and url.startswith("/") and not url.startswith("//") and not re.search(r"[\s\\\"'<>]", url)
 
 
+def only_a_link(row, body: str = None) -> bool:
+    """A menu item that points elsewhere: a page with a Link to and no
+    words of its own. Visitors are sent on, so it isn't a page to list."""
+    return bool(row["link_url"]) and not (load_post_body(row["slug"]) if body is None else body).strip()
+
+
 def rebuild_wiki_links():
     for fn in os.listdir(config.posts_dir()) if os.path.exists(config.posts_dir()) else []:
         if fn.endswith(".md"):

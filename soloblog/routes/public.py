@@ -1315,9 +1315,9 @@ def view_post(req, session, hdrs, slug: str, preview: str = "", lang: str = ""):
         return RedirectResponse(own + query, status_code=301)
 
     body_md = posts.load_post_body(slug)
-    # a page with a Link to and nothing of its own to say (a menu item that
-    # points elsewhere) just goes there - the admin still sees the page, to edit it
-    if row["link_url"] and not body_md.strip() and not logged_in and not lang:
+    # a menu item that points elsewhere just goes there - the admin still
+    # sees the page, to edit it
+    if not logged_in and not lang and posts.only_a_link(row, body_md):
         return RedirectResponse(row["link_url"], status_code=302)
     # a members post (members.py): someone who can't read it all gets its
     # free preview, and the card to join or sign in, in place of the rest
@@ -2053,11 +2053,15 @@ def sitemap():
     def entry(path, stamp=""):
         mod = f"<lastmod>{escape(stamp[:10])}</lastmod>" if stamp else ""
         return f"  <url><loc>{escape(config.BASE_URL + path)}</loc>{mod}</url>"
-    # a post kept out of search engines isn't offered to them either
-    live = [p for p in posts.list_posts() if not p["noindex"]]
-    lines = [entry("/"), entry("/archive"), entry("/tags")] + ([entry("/blog")] if settings.get("home_page") else [])
+    # a post kept out of search engines, or behind a password, isn't offered to them either
+    live = [p for p in posts.list_posts() if not p["noindex"] and not posts.is_protected(p)]
+    s = settings.get_all()
+    # Soloblog's own pages that are there now - search results and the feed aren't for search engines to list
+    lines = [entry(page[0]) for key, page in posts.SITE_PAGES.items()
+             if key not in ("search", "rss") and not posts.menu_note(s, key)]
     # the homepage's own post is "/", listed above
-    lines += [entry(posts.url_for(p), p["updated_at"] or p["created_at"]) for p in live if posts.url_for(p) != "/"]
+    lines += [entry(posts.url_for(p), p["updated_at"] or p["created_at"]) for p in live
+              if posts.url_for(p) != "/" and not posts.only_a_link(p)]
     if translate.enabled():
         offered = set(translate.targets())
         from soloblog.db import get_db

@@ -253,6 +253,9 @@ versions may include breaking changes; they'll always be listed here.
   reader says it's working
 - A date like 1/2/2025 in a post stays as written, instead of turning
   into ½/2025
+- The sitemap lists your Contact, Newsletter, Links and Wiki pages while
+  they're on, and leaves out password-protected posts and a page that
+  only links somewhere else
 
 ### Security
 
