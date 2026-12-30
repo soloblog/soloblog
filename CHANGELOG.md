@@ -251,6 +251,8 @@ versions may include breaking changes; they'll always be listed here.
   moves to the next image
 - A button that's working keeps the keyboard's place, and a screen
   reader says it's working
+- A date like 1/2/2025 in a post stays as written, instead of turning
+  into ½/2025
 
 ### Security
 

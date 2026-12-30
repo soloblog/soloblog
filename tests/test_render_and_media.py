@@ -1,4 +1,5 @@
 from pathlib import Path
+import html
 import re
 from soloblog import images
 from soloblog.render import render_markdown, render_post, render_comment
@@ -13,6 +14,12 @@ def test_scripts_are_stripped():
                          '<a href="https://elsewhere.example">here</a> & "done"')
     assert not re.search(r"<(?!/?p>|br>)", out), out
     assert "&lt;img" in out and "<br>" in out and "&amp;" in out
+
+
+def test_a_fraction_is_a_symbol_but_a_date_isnt():
+    assert "½" in html.unescape(render_markdown("Add 1/2 a cup"))
+    out = html.unescape(render_markdown("On 1/2/2025, at /api/1/2"))
+    assert "1/2/2025" in out and "/api/1/2" in out, out
 
 
 def test_toc_needs_three_headings():
