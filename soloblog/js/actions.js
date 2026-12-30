@@ -7,8 +7,6 @@
 //     "$value" its value
 //   data-confirm="question"   ask first, then submit the button's form
 //   data-autosubmit           submit the form when the field changes
-//   data-live-go / data-go="url prefix"   go to prefix + the new value
-//                             (in place / full page load)
 //   data-open-dialog / data-close-dialog="id"
 //   data-close-details        close the <details> the button is in
 //   data-copy="text" [data-copied="label"]
@@ -173,8 +171,6 @@ document.addEventListener('change', function (e) {
   if (!el.matches) return;
   if (el.matches('[data-onchange]')) _runAction(el, 'data-onchange');
   if (el.matches('[data-autosubmit]') && el.form) el.form.requestSubmit();
-  if (el.matches('[data-live-go]')) liveGo(el.getAttribute('data-live-go') + encodeURIComponent(el.value));
-  if (el.matches('[data-go]')) location.href = el.getAttribute('data-go') + encodeURIComponent(el.value);
   if (el.form) _syncShownFor(el.form);
 });
 function _syncShownFor(form) {
