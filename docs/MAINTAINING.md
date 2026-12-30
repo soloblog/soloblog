@@ -127,7 +127,10 @@ new feature.
   scanning (once the repository is public - it's paid on a private one).
   Dependabot alerts cover the same advisories between runs.
 - **A failing security check blocks the release.** Update the package in
-  its own commit, run the tests, release a patch.
+  its own commit, run the tests, release a patch. When no fixed version
+  exists and Soloblog never runs the vulnerable part, `security.yml` skips
+  that one advisory by its number, with the reason beside it and a test
+  that the part stays unused. The update that fixes it removes both.
 - **New code that takes input, stores files, sends requests or touches
   the login** gets a test for the abuse case too - a path with `..`, an
   address on the local network, a script in a field, a request from
