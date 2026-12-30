@@ -29,7 +29,10 @@ jobs:
 
       - run: pip install pip-audit
 
-      - run: pip-audit -r requirements.txt
+      # skipped: a crash in Pillow's ImageMath, which has no fixed release
+      # and which nothing here uses (tests/test_hardening.py checks). Take
+      # it out with the Pillow update that fixes it
+      - run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
   # GitHub's code scanning: injection, unsafe redirects, path traversal
   # and the like, in the Python and the JavaScript. Free on a public

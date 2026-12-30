@@ -814,3 +814,13 @@ def test_public_pages_fetch_the_sites_own_pages_ahead(client, admin):
     assert "/post/:slug" in allowed and "/logout" in refused and "/*.*" in refused
     assert not any(a.startswith(("/admin", "/newsletter/", "/comment/", "/account")) for a in allowed)
     assert "speculationrules" not in admin.get("/admin/posts").text
+
+
+def test_nothing_uses_pillows_imagemath():
+    """security.yml skips CVE-2026-137940, a crash in ImageMath, because
+    nothing here runs it. Goes when that skip does."""
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    assert "CVE-2026-137940" in (root / ".github/workflows/security.yml").read_text()
+    files = [*(root / "soloblog").rglob("*.py"), *(root / "tools").rglob("*.py"), root / "app.py"]
+    assert not [f.name for f in files if "ImageMath" in f.read_text(encoding="utf-8")]
