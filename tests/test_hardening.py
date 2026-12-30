@@ -657,17 +657,24 @@ def test_guessing_from_everywhere_shuts_out_new_browsers_only(app, admin_account
     clear()
 
 
-def test_a_json_body_that_isnt_an_object_is_a_bad_request(client):
-    # FastHTML reads it before the route runs - this used to be a server error everywhere
-    for body in (b"{not json", b"[1, 2]", b'"words"', b"\xff"):
-        for path in ("/login", "/search", "/post/x/comment"):
-            r = client.post(path, content=body, headers={"content-type": "application/json"})
-            assert r.status_code == 400, (path, body, r.status_code)
-    # an object still reaches the route, and other JSON types aren't touched
-    assert client.post("/login", content=b'{"password": "x"}',
-                       headers={"content-type": "application/json"}).status_code < 500
-    assert client.post("/search", content=b"[1]",
-                       headers={"content-type": "application/activity+json"}).status_code != 400
+def test_a_form_refuses_json(client, admin):
+    # FastHTML fills a route's arguments from it - a number or an object
+    # as the password was a server error
+    for kind in ("application/json", "application/json; charset=utf-8", "Application/JSON"):
+        for body in (b"{not json", b"[1, 2]", b'"words"', b"\xff", b'{"password": 5}', b'{"password": {"a": [1]}}'):
+            for path in ("/login", "/post/x/comment", "/reset-password"):
+                r = client.post(path, content=body, headers={"content-type": kind})
+                assert r.status_code == 400, (path, body, r.status_code)
+    # with no body there's nothing to refuse
+    assert admin.get("/admin/posts", headers={"content-type": "application/json"}).status_code == 200
+    # the routes that read JSON still get it, and say what's wrong themselves
+    for path in ("/login/passkey/verify", "/ap/inbox"):
+        r = client.post(path, json={"id": "x"})
+        assert r.status_code < 500 and r.text != "Bad request", (path, r.status_code)
+    # another JSON type isn't touched, nor an address with no form
+    assert client.post("/login", content=b"[1]",
+                       headers={"content-type": "application/activity+json"}).text != "Bad request"
+    assert client.post("/no/such/page", json={"a": 1}).status_code == 404
     # an API answers bad JSON in its own words
     r = client.post("/mcp", content=b"{nope", headers={"content-type": "application/json"})
     assert r.status_code != 400 or "jsonrpc" in r.text

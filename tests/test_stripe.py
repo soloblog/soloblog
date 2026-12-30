@@ -105,7 +105,7 @@ def stripe(on, monkeypatch):
 def _signed(payload: bytes, secret=WEBHOOK_SECRET, stamp=None):
     stamp = int(stamp or time.time())
     sig = hmac.new(secret.encode(), f"{stamp}.".encode() + payload, hashlib.sha256).hexdigest()
-    return {"Stripe-Signature": f"t={stamp},v1={sig}", "Content-Type": "application/json"}
+    return {"Stripe-Signature": f"t={stamp},v1={sig}", "Content-Type": "application/json; charset=utf-8"}
 
 
 def _event(kind, obj, event_id=None):

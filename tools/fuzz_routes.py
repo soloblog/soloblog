@@ -9,6 +9,7 @@ folder of its own, since the admin's forms are sent nonsense too.
 tests/test_hardening.py runs it."""
 import atexit
 import itertools
+import json
 import logging
 import os
 import re
@@ -41,8 +42,10 @@ QUERY = ("?page=abc&per=zz&per_page=-1&w=abc&q=%00&tab=..&status=zz&sort=zz&rang
 FORM = {k: "😀\x00" for k in ("title", "body", "slug", "id", "ids", "q", "email", "name", "url", "page", "w",
                               "tab", "action", "value", "key", "token", "password", "declared_fields",
                               "new_post_start", "dark_version", "phone_version", "site", "where", "label", "direction")}
-# a JSON body that isn't one, or isn't an object - sent once per route
-JSON_BODIES = ["{not json", "[1, 2]", '"words"', "\xff"]
+# a JSON body that isn't one, isn't an object, or has numbers, lists and
+# objects where a form has text - sent once per route
+JSON_BODIES = ["{not json", "[1, 2]", '"words"', "\xff",
+               *(json.dumps(dict.fromkeys(FORM, v)) for v in (5, True, None, [1, {"a": 2}], {"a": [1]}))]
 # what would end the run itself
 SKIP = ("/logout",)
 
