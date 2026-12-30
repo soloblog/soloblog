@@ -12,6 +12,12 @@ updates:
         patterns: ["*"]
         # FastHTML on its own: it's pre-1.0 and the most likely to need care
         exclude-patterns: ["python-fasthtml"]
+    # held back: the test tools don't install with newer ones
+    ignore:
+      - dependency-name: python-dateutil   # botocore needs below 3
+        versions: [">=3"]
+      - dependency-name: mpmath            # sympy needs below 1.4
+        versions: [">=1.4"]
 
   - package-ecosystem: github-actions
     directory: /
