@@ -214,7 +214,7 @@ def _checked(schema, args) -> dict:
                 value = str(value)
             if not isinstance(value, str):
                 raise ToolError(f"{name} should be text")
-        elif kind == "array":
+        elif kind == "array":  # noqa: SIM102 - one test per kind of value
             if not isinstance(value, (list, str)) or (
                     isinstance(value, list) and not all(isinstance(v, (str, int, float)) for v in value)):
                 raise ToolError(f'{name} should be a list of words, like ["travel", "food"]')
