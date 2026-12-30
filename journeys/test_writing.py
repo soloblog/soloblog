@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-from conftest import Window, publish, save as _save, write as _write  # noqa: F401
+from conftest import Window, menu_opened, publish, save as _save, write as _write  # noqa: F401
 
 
 def test_write_publish_change_and_restore(owner, browser, site):
@@ -121,10 +121,7 @@ def open_more(w):
     fades in, Playwright's click tries again and scrolls the page as it
     does - which a finger never does."""
     w.page.locator("[data-bulk-more]").click()
-    w.page.wait_for_function("""() => {
-        const menu = document.querySelector('form[data-bulk] [popover]:popover-open');
-        return menu && (menu.hasAttribute('data-anchored') || menu.style.top) && !menu.getAnimations().length;
-    }""")
+    menu_opened(w, "form[data-bulk] [popover]")
 
 
 def first_row(w):

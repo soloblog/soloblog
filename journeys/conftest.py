@@ -232,6 +232,15 @@ def save(w):
     w.page.wait_for_timeout(500)
 
 
+def menu_opened(w, menu):
+    """Waits until a menu is under its button and has finished fading in:
+    the page places it a moment after it opens."""
+    w.page.wait_for_function("""menu => {
+        const el = [...document.querySelectorAll(menu)].find(m => m.matches(':popover-open'));
+        return el && (el.hasAttribute('data-anchored') || el.style.top) && !el.getAnimations().length;
+    }""", arg=menu)
+
+
 def publish(w, title, text):
     """A new post, written and published: its address."""
     w.go("/admin/new")

@@ -2,7 +2,7 @@
 and a reader finds it through the menu and search."""
 from PIL import Image
 
-from conftest import Window, publish, save
+from conftest import Window, menu_opened, publish, save
 
 
 def test_write_with_a_section_and_read_on_a_phone(owner_phone, browser, site):
@@ -218,7 +218,7 @@ def test_a_menu_opens_under_its_button(owner_phone, owner_firefox):
         if not anchored:
             w.page.evaluate("() => { window._anchoring = false; }")
         w.page.locator("[data-admin-bar] [popovertarget=nav-admin-menu]").click()
-        w.page.locator("#nav-admin-menu").wait_for(state="visible", timeout=2000)
+        menu_opened(w, "#nav-admin-menu")
         gap, inside, by_browser = w.page.evaluate(MENU_PLACE)
         assert 0 <= gap <= 8 and inside and by_browser == anchored
 
