@@ -1,6 +1,6 @@
 # pinned to the versions Soloblog is developed and tested against -
 # bump deliberately, not by accident on the next docker build
-python-fasthtml==0.14.31
+python-fasthtml==0.15.15
 pyyaml==6.0.4
 markdown==3.11.4
 nh3==0.3.8
@@ -26,7 +26,7 @@ cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 cryptography==51.0.1
-fastcore==2.3.19
+fastcore==2.3.47
 h11==0.16.0
 httpcore2==2.18.0
 httptools==0.9.0
