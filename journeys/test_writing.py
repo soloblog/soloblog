@@ -82,7 +82,7 @@ def test_ticking_posts_never_moves_the_list(owner, browser, site):
         # a tag typed a letter at a time keeps every letter, and the cursor
         tag = w.page.locator("form[data-bulk] input[name=tag]")
         if not tag.is_visible():
-            w.page.locator("[data-bulk-more]").click()
+            open_more(w)
         tag.click()
         w.page.keyboard.type("garden")
         assert tag.input_value() == "garden"
@@ -90,7 +90,7 @@ def test_ticking_posts_never_moves_the_list(owner, browser, site):
         w.page.keyboard.press("Escape")
         # what's under More still asks before moving to trash
         if w.page.locator("[data-bulk-more]").is_visible():
-            w.page.locator("[data-bulk-more]").click()
+            open_more(w)
             w.page.locator("[popover]:popover-open button", has_text="Move to trash").click()
             dialog = w.page.locator("dialog[open]")
             assert "trash" in dialog.inner_text()
@@ -116,6 +116,17 @@ def hold(w, n, ms):
     w.page.wait_for_timeout(500)
 
 
+def open_more(w):
+    """The bar's More menu, once it has finished opening. While it still
+    fades in, Playwright's click tries again and scrolls the page as it
+    does - which a finger never does."""
+    w.page.locator("[data-bulk-more]").click()
+    w.page.wait_for_function("""() => {
+        const menu = document.querySelector('form[data-bulk] [popover]:popover-open');
+        return menu && (menu.hasAttribute('data-anchored') || menu.style.top) && !menu.getAnimations().length;
+    }""")
+
+
 def first_row(w):
     """Where the list's first row starts on the screen."""
     return w.page.evaluate("() => document.querySelector('input[type=checkbox][form]').getBoundingClientRect().top")
@@ -136,7 +147,7 @@ def test_export_downloads_the_ticked_posts(owner):
         if export.is_visible():
             export.click()
         else:
-            w.page.locator("[data-bulk-more]").click()
+            open_more(w)
             w.page.locator("[popover]:popover-open button", has_text="Export").click()
     rows = Path(got.value.path()).read_text(encoding="utf-8").strip().splitlines()
     assert got.value.suggested_filename == "posts.csv" and len(rows) == 3, rows
