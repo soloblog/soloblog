@@ -6,7 +6,7 @@ and nothing to fetch on a self-hosted box without internet access.
 
 | File | Version | Licence | Source |
 |---|---|---|---|
-| `htmx-2.0.7.min.js` | 2.0.7 | 0BSD | npm `htmx.org` |
+| `htmx-2.0.11.min.js` | 2.0.11 | 0BSD | npm `htmx.org` |
 | `easymde-2.20.0/` | 2.20.0 | MIT | npm `easymde` |
 | `theme-change-2.5.0.js` | 2.5.0 | MIT | npm `theme-change` |
 

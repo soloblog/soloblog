@@ -953,7 +953,7 @@ app, rt = fast_app(
         # waiting for them. The theme, which must come first, is inline
         # (VISITOR_THEME_INIT_JS); a script in the page that needs app.js
         # waits for DOMContentLoaded
-        Script(src="/static/vendor/htmx-2.0.7.min.js", nonce=csp.NONCE, defer=True),
+        Script(src="/static/vendor/htmx-2.0.11.min.js", nonce=csp.NONCE, defer=True),
         # every shared script in one file (APP_JS below), cached like the stylesheet
         Script(src=f"/app.js?v={APP_JS_VERSION}", nonce=csp.NONCE, defer=True),
     ),

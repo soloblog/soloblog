@@ -507,8 +507,17 @@ def test_the_admin_takes_html_only_through_its_own_policies(owner):
         let other = false, far = false;
         try { trustedTypes.createPolicy('other', { createHTML: s => s }); } catch (e) { other = true; }
         try { document.createElement('script').src = 'https://cdn.example.org/x.js'; } catch (e) { far = true; }
-        document.createElement('script').src = '/static/vendor/htmx-2.0.7.min.js';
+        document.createElement('script').src = '/static/vendor/htmx-2.0.11.min.js';
         return [d.innerHTML, rows.innerHTML, other, far]; }""")
     assert got == ['<img src="/x.png"><a>a</a><b class="kept">kept</b>', "<tr><td>row</td></tr>", True, True]
+    # what htmx swaps in is cleaned the same way
+    swapped = w.page.evaluate("""() => {
+        const d = document.createElement('div');
+        d.id = 'swapped';
+        document.body.append(d);
+        htmx.swap('#swapped', '<b class="kept" onclick="window.ran=4">kept</b><script>window.ran=5<\\/script>',
+                  {swapStyle: 'innerHTML', swapDelay: 0, settleDelay: 0});
+        return [d.innerHTML, window.ran === undefined]; }""")
+    assert swapped == ['<b class="kept">kept</b>', True]
     w.go("/")
     assert w.page.evaluate("() => trustedTypes.defaultPolicy === null")

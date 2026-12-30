@@ -11,7 +11,7 @@ def test_security_headers_and_caching(client):
     assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert "camera=()" in r.headers["permissions-policy"] and "fullscreen" not in r.headers["permissions-policy"]
     assert r.headers["cross-origin-opener-policy"] == "same-origin"
-    assert "immutable" in client.get("/static/vendor/htmx-2.0.7.min.js").headers.get("cache-control", "")
+    assert "immutable" in client.get("/static/vendor/htmx-2.0.11.min.js").headers.get("cache-control", "")
 
 
 CSP_PAGES = ["/admin/new", "/admin/posts", "/admin/media", "/admin/stats", "/admin/messages",
@@ -89,12 +89,12 @@ def test_no_unpinned_third_party_scripts(client):
     import re
     html = client.get("/").text
     scripts = re.findall(r'<script[^>]*src="([^"]+)"', html)
-    assert "/static/vendor/htmx-2.0.7.min.js" in scripts
+    assert "/static/vendor/htmx-2.0.11.min.js" in scripts
     assert not [s for s in scripts if s.startswith("http")], scripts
 
 
 def test_vendored_files_are_served(client):
-    for path in ("/static/vendor/htmx-2.0.7.min.js", "/static/vendor/easymde-2.20.0/easymde.min.js",
+    for path in ("/static/vendor/htmx-2.0.11.min.js", "/static/vendor/easymde-2.20.0/easymde.min.js",
                  "/static/vendor/theme-change-2.5.0.js"):
         assert client.get(path).status_code == 200, path
 
@@ -167,7 +167,7 @@ def test_only_static_folder_is_served(client, tmp_path):
         r = client.get(path)
         assert r.status_code == 404, path
         assert "TOPSECRET" not in r.text
-    r = client.get("/static/vendor/htmx-2.0.7.min.js")
+    r = client.get("/static/vendor/htmx-2.0.11.min.js")
     assert r.status_code == 200 and "immutable" in r.headers["cache-control"]
     assert "cache-control" not in client.get("/static/nope.css").headers
 
@@ -304,7 +304,7 @@ def test_admin_pages_are_never_cached(admin, client):
     assert admin.get("/admin/posts").headers["cache-control"] == "private, no-store"
     assert admin.get("/").headers["cache-control"] == "private, no-store"
     assert "cache-control" not in client.get("/").headers
-    assert "immutable" in admin.get("/static/vendor/htmx-2.0.7.min.js").headers["cache-control"]
+    assert "immutable" in admin.get("/static/vendor/htmx-2.0.11.min.js").headers["cache-control"]
 
 
 def test_a_remote_author_link_is_only_ever_a_web_address():
