@@ -1,17 +1,17 @@
 # pinned to the versions Soloblog is developed and tested against -
 # bump deliberately, not by accident on the next docker build
 python-fasthtml==0.14.31
-pyyaml==6.0.4
-markdown==3.11.4
+pyyaml==6.0.5
+markdown==3.11.5
 nh3==0.3.8
 argon2-cffi==25.1.0
 Pillow==13.0.0
 daisyft==0.1.8
 tzdata==2026.6
-qrcode==8.2
-webauthn==3.0.1
+qrcode==8.3.1
+webauthn==3.1.0
 markdownify==1.2.4
-pymdown-extensions==13.1.2
+pymdown-extensions==14.0.1
 
 # what those depend on, pinned too: the image, CI and a developer's
 # machine all run the same versions. Dependabot's monthly pull request
@@ -26,15 +26,15 @@ cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 cryptography==51.0.1
-fastcore==2.3.19
+fastcore==2.3.44
 h11==0.16.0
-httpcore2==2.18.0
+httpcore2==2.18.2
 httptools==0.9.0
-httpx2==2.18.0
-idna==3.21
+httpx2==2.18.2
+idna==3.22
 itsdangerous==2.2.0
 Jinja2==3.1.6
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 MarkupSafe==3.0.4
 mdurl==0.1.2
 oauthlib==4.0.1
@@ -42,26 +42,26 @@ prompt_toolkit==3.0.53
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
 pycparser==3.12
-Pygments==2.21.0
+Pygments==2.21.1
 pyOpenSSL==26.5.1
 python-dateutil==2.9.0.post0
-python-dotenv==1.2.4
-python-multipart==0.0.34
+python-dotenv==1.2.5
+python-multipart==0.0.37
 questionary==2.1.1
 requests==2.34.2
 rich==15.0.0
 shellingham==1.5.4
 six==1.17.0
-soupsieve==4.1.4
-starlette==1.10.0
+soupsieve==4.1.6
+starlette==1.11.2
 tomli==2.5.0
 tomli_w==1.2.0
 truststore==0.10.5
-typer==0.29.3
+typer==0.30.1
 typing_extensions==4.16.0
-urllib3==2.8.0
-uvicorn==0.55.0
-uvloop==0.23.0 ; sys_platform != "win32"
+urllib3==2.8.1
+uvicorn==0.58.0
+uvloop==0.24.0 ; sys_platform != "win32"
 watchfiles==1.3.0
 wcwidth==0.9.6
 websockets==17.4
