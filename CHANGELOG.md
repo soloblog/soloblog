@@ -265,6 +265,8 @@ versions may include breaking changes; they'll always be listed here.
 - On the admin's pages, browsers let scripts write HTML only through
   Soloblog's own checked policies (Trusted Types); on the site's pages
   they report where a script doesn't
+- A post with text made to slow the site down, such as one you import, can't
+  freeze it
 
 ## [1.0.0-beta] - 2026-11-17
 

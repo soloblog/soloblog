@@ -11,7 +11,7 @@ tzdata==2026.6
 qrcode==8.3.1
 webauthn==3.1.0
 markdownify==1.2.4
-pymdown-extensions==14.0.1
+pymdown-extensions==14.1
 
 # what those depend on, pinned too: the image, CI and a developer's
 # machine all run the same versions. Dependabot's monthly pull request
@@ -28,9 +28,9 @@ click==8.5.1
 cryptography==51.0.1
 fastcore==2.3.47
 h11==0.16.0
-httpcore2==2.18.2
+httpcore2==2.18.4
 httptools==0.9.0
-httpx2==2.18.2
+httpx2==2.18.4
 idna==3.22
 itsdangerous==2.2.0
 Jinja2==3.1.6
@@ -57,7 +57,7 @@ starlette==1.11.2
 tomli==2.5.0
 tomli_w==1.2.0
 truststore==0.10.5
-typer==0.30.1
+typer==0.30.3
 typing_extensions==4.16.0
 urllib3==2.8.1
 uvicorn==0.58.0
