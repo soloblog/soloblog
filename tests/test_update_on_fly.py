@@ -2,6 +2,7 @@ import ast
 import io
 import json
 import threading
+import time
 import urllib.error
 from pathlib import Path
 
@@ -120,6 +121,18 @@ def test_elsewhere_the_token_does_nothing(admin, fly, monkeypatch):
     assert "Set up updates first" in admin.post("/admin/update").text
     assert 'name="update_hook_url"' in admin.get("/admin/settings?tab=integrations").text
     assert fly.calls == []
+
+
+def test_a_failed_check_is_tried_again_within_the_hour(monkeypatch):
+    def refused(*args, **kwargs):
+        raise urllib.error.HTTPError("u", 403, "rate limit exceeded", {}, None)
+    monkeypatch.setattr(updates.urllib.request, "urlopen", refused)
+    for key in ("checked", "running"):
+        monkeypatch.setitem(updates._state, key, updates._state[key])
+    updates._state["checked"] = time.time()
+    updates._fetch()
+    waits = updates._state["checked"] + updates.DAY - time.time()
+    assert 3500 < waits <= 3600 and updates._state["running"] is False
 
 
 def test_a_button_that_asks_waits_for_the_answer():

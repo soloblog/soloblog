@@ -12,7 +12,7 @@ from soloblog import netguard
 log = logging.getLogger(__name__)
 
 # "0.3.0 is out" beside the version in Settings: GitHub's latest release,
-# looked up in the background at most once a day, and only when the admin
+# looked up in the background once a day, and only when the admin
 # opens Settings. UPDATE_CHECK=0 turns it off - nothing is ever sent but
 # the request itself.
 
@@ -41,6 +41,9 @@ def _fetch():
         _state.update(latest=data.get("tag_name") or None, url=data.get("html_url") or "", notes=data.get("body") or "")
     except Exception as e:
         log.warning("couldn't check for a new version: %s", e)
+        # GitHub limits how often one address may ask, and sites on a shared
+        # host share one: look again in an hour, not tomorrow
+        _state["checked"] = time.time() - DAY + 3600
     finally:
         _state["running"] = False
 

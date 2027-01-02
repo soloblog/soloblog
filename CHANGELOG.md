@@ -16,6 +16,8 @@ versions may include breaking changes; they'll always be listed here.
 
 - **Update now** waits for your answer: it started the update while it was
   still asking, whatever you chose
+- When the check for a new version fails, Soloblog looks again in an hour
+  instead of the next day
 
 ## [1.0.0-beta.2] - 2027-01-02
 
