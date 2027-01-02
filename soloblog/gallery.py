@@ -188,11 +188,14 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
                 f'class="btn btn-sm rounded-full {"btn-soft btn-primary" if i == 0 else "btn-ghost"}" '
                 f'{on_attrs("click", "showSlide", EL, i)}>{escape(re.split(r",| - | — ", c)[0].strip())}</button>'
                 for i, (_, c) in enumerate(items)) + '</div></div>')
+        # by its first picture's caption too, so two on a page aren't both "Images"
+        first = re.split(r",| - | — ", title(*items[0]) or "")[0].strip()
+        slider_name = f"{i18n.t('Images')}: {first}" if first else i18n.t("Images")
         # named as a carousel to a screen reader, its count read out as it
         # changes - except while it moves by itself, when that would talk
         # over everything every few seconds
         body = (f'{names}<div class="gallery-slider relative" role="region" '
-                f'aria-roledescription="{escape(i18n.t("carousel"))}" aria-label="{escape(i18n.t("Images"))}">'
+                f'aria-roledescription="{escape(i18n.t("carousel"))}" aria-label="{escape(slider_name)}">'
                 f'<div class="carousel w-full overscroll-x-contain rounded-box border border-base-content/10 shadow-xl" '
                 f'{on_attrs("scroll", "syncSlider", EL)}>{slides}</div>'
                 f'<button type="button" class="btn btn-circle btn-sm absolute start-2 top-1/2 -translate-y-1/2" '

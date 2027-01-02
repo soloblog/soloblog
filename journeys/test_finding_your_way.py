@@ -251,3 +251,30 @@ def test_the_open_source_licences_are_a_link_away_from_help(owner):
     text.filter(has_text="Apache License").wait_for(state="visible")
     # a long one scrolls in its box, and fades where there's more
     w.page.wait_for_function("e => e.hasAttribute('data-more')", arg=text.element_handle())
+
+
+def test_a_wide_table_scrolls_with_the_keyboard(owner, browser, site):
+    """On a phone a table wider than the screen is reached with Tab and
+    scrolled with the arrows; on a wide screen it isn't a stop at all."""
+    heads = ["Where the copy is kept", "How often it is made", "Who can open it", "What it costs a year"]
+    rows = [heads, ["---"] * 4, ["SomewhereSafe"] * 4]
+    post = publish(owner, "A wide table", "\n".join(f"| {' | '.join(row)} |" for row in rows), pasted=True)
+    for width, wider in ((375, True), (1280, False)):
+        context = browser.new_context(viewport={"width": width, "height": 800})
+        try:
+            page = context.new_page()
+            page.goto(site["base"] + post)
+            on_table = "() => document.activeElement.matches('.overflow-x-auto:has(> table)')"
+            reached = False
+            for _ in range(40):
+                page.keyboard.press("Tab")
+                if page.evaluate(on_table):
+                    reached = True
+                    break
+            assert reached == wider, width
+            if wider:
+                assert page.evaluate("() => document.activeElement.getAttribute('aria-label')").startswith("Where the copy is kept, How")
+                page.keyboard.press("ArrowRight")
+                page.wait_for_function("() => document.activeElement.scrollLeft > 0")
+        finally:
+            context.close()

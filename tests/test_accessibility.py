@@ -283,7 +283,7 @@ def test_slides_and_the_slider_are_named_carousels(admin, client):
     from soloblog import gallery
     items = [("/uploads/a.jpg", "One"), ("/uploads/b.jpg", "Two"), ("/uploads/c.jpg", "Three")]
     html = gallery.render("slider", items, "g1")
-    assert 'role="region" aria-roledescription="carousel" aria-label="Images"' in html
+    assert 'role="region" aria-roledescription="carousel" aria-label="Images: One"' in html
     assert re.search(r'class="slider-count[^"]*" role="status">1 / 3', html)
     assert 'aria-label="Previous image"' in html and 'aria-label="Next image"' in html
     # moving by itself, the count isn't read out every few seconds
@@ -347,3 +347,20 @@ def test_a_page_with_its_title_hidden_still_has_one_main_heading(admin, client):
     assert _h1s(client.get(f"/post/{slug}").text) == ["Quiet title"]
     slug = save_post(admin, title="Shown title", body=hero.format(""))
     assert _h1s(client.get(f"/post/{slug}").text) == ["Shown title"]
+
+
+def test_a_table_names_its_rows_and_has_no_empty_heading(admin, client):
+    table = "| | A | B |\n|---|---|---|\n| Free | ✓ | ✗ |\n"
+    html = client.get(f"/post/{save_post(admin, title='Which one', body='## Which' + chr(10) * 2 + 'Section: Compare' + chr(10) * 2 + table)}").text
+    assert re.search(r'<th scope="row"[^>]*>Free</th>', html)
+    plain = client.get(f"/post/{save_post(admin, title='Plain table', body=table)}").text
+    for page in (html, plain):
+        assert not re.search(r"<th[^>]*>\s*</th>", page) and re.search(r"<th[^>]*>A</th>", page)
+
+
+def test_what_scrolls_sideways_is_reached_by_keyboard_and_named():
+    """Both code and tables, only while they're wider than their box
+    (journeys/ checks it in a browser)."""
+    from soloblog import js
+    script = js.read("code_copy.js")
+    assert script.count("scrollsByKeyboard(") == 3 and "ResizeObserver" in script

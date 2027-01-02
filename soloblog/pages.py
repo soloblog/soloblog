@@ -1739,9 +1739,11 @@ def _render_compare(out, row, s, html, toc, logged_in, series):
     no = ('<td><span class="text-base-content/40 text-lg" aria-hidden="true">–</span>'
           f'<span class="sr-only">{escape(i18n.t("No"))}</span></td>')
     html = _NO.sub(no, _YES.sub(yes, html))
+    # the first column names its row, as the first row names each column
+    html = re.sub(r"(<tr>\s*)<td\b([^>]*)>(?!</td>)(.*?)</td>", r'\1<th scope="row"\2>\3</th>', html, flags=re.S)
     html = html.replace("<table>", '<table class="table [&_th:first-child]:sticky [&_th:first-child]:start-0 '
                                    '[&_td:first-child]:sticky [&_td:first-child]:start-0 [&_:is(th,td):first-child]:bg-base-100 '
-                                   '[&_td:first-child]:font-medium">')
+                                   '[&_th[scope=row]]:font-medium [&_th[scope=row]]:text-start">')
     # daisyUI's table, not the writing's: it sets its own sizes and padding
     html = html.replace('<div class="overflow-x-auto [&_:is(td,th)]:min-w-28"><table',
                         '<div class="not-prose overflow-x-auto rounded-box border-[length:var(--border)] border-base-300"><table')

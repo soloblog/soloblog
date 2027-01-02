@@ -1,3 +1,19 @@
+// Something wider than its box scrolls sideways - with the keyboard too,
+// once Tab can reach it. Only while it is wider: a phone turned on its
+// side can have room for all of it.
+function scrollsByKeyboard(box, name) {
+  function set() {
+    var wider = box.scrollWidth > box.clientWidth + 1;
+    if (wider === box.hasAttribute('tabindex')) return;
+    if (wider) {
+      box.tabIndex = 0;
+      box.setAttribute('role', 'region');
+      if (name) box.setAttribute('aria-label', name);
+    } else ['tabindex', 'role', 'aria-label'].forEach(function (a) { box.removeAttribute(a); });
+  }
+  set();
+  if (window.ResizeObserver) new ResizeObserver(set).observe(box);
+}
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.prose pre, [data-post-body] pre').forEach(function (pre) {
     var btn = document.createElement('button');
@@ -23,11 +39,12 @@ document.addEventListener('DOMContentLoaded', function () {
     pre.parentNode.insertBefore(wrap, pre);
     wrap.appendChild(pre);
     wrap.appendChild(btn);
-    // a code block wider than its box scrolls sideways - by keyboard too
-    if (pre.scrollWidth > pre.clientWidth) {
-      pre.tabIndex = 0;
-      pre.setAttribute('role', 'region');
-      pre.setAttribute('aria-label', _t('Code'));
-    }
+    // named by its first line, so several on a page can be told apart
+    scrollsByKeyboard(pre, _t('Code') + ': ' + pre.textContent.trim().split('\n')[0].slice(0, 40));
+  });
+  // a table, named by its headings
+  document.querySelectorAll('[data-post-body] .overflow-x-auto > table').forEach(function (table) {
+    var heads = [].map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+    scrollsByKeyboard(table.parentNode, heads.filter(Boolean).join(', ').slice(0, 80));
   });
 });

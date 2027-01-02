@@ -400,6 +400,8 @@ def _finish(html: str) -> str:
     # column to a word a line, rather than scrolling
     html = html.replace("<table>", '<div class="overflow-x-auto [&_:is(td,th)]:min-w-28"><table>').replace(
         "</table>", "</table></div>")
+    # an empty corner isn't a heading: a screen reader named a column nothing
+    html = re.sub(r"<th([^>]*)>\s*</th>", r"<td\1></td>", html)
     html = _LONE_LINK.sub(r"\1 data-alone>", html)
     return _LONE_URL.sub(lambda m: _embed(m.group(1) or m.group(2)) or m.group(0), html)
 

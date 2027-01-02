@@ -30,6 +30,10 @@ versions may include breaking changes; they'll always be listed here.
 
 - Every page has one main heading for a screen reader, also when the title
   is hidden: the Hero a page opens with, or the title itself
+- A screen reader names each row of a Compare table, and each slider by its
+  first image
+- A table or code wider than the screen scrolls with the keyboard, and its
+  name says which table or code it is
 - **Update now** waits for your answer: it started the update while it was
   still asking, whatever you chose
 - Settings' cards open and close smoothly: they stood still for a moment,
