@@ -37,6 +37,8 @@ versions may include breaking changes; they'll always be listed here.
 - A screen reader has the right names for the admin's Filter button, the
   editor's views and template, and the image picker
 - Clearer help lines in Settings, Stats and two-factor authentication
+- Help has its own steps for a page's spacing and for sections that appear,
+  and is easier to follow on backups, templates and a page's settings
 - Help no longer calls a passkey a second step, or says Fly.io and Railway
   have a one-click button
 - Every page has one main heading for a screen reader, also when the title

@@ -15,15 +15,16 @@ the preview to go to any other page, which then stays in view as you
 change settings - and how it looks on a **Computer** or a **Phone**. **Close** (or **Esc**) takes you back. On a
 smaller screen, Preview mode opens your site in a tab of its own.
 
-**Contents:** [Pick a starting style](#pick-a-starting-style) ·
-[Choose colours](#choose-colours) ·
-[Add custom colours](#add-custom-colours) ·
-[Choose fonts and text size](#choose-fonts-and-text-size) ·
-[Arrange the header and footer](#arrange-the-header-and-footer) ·
-[Choose how posts are listed](#choose-how-posts-are-listed) ·
-[Place the side panels](#place-the-side-panels) ·
-[Add a banner above your posts](#add-a-banner-above-your-posts) ·
-[Add a logo and icons](#add-a-logo-and-icons)
+**Contents:** [Pick a starting style](#pick-a-starting-style) · [Choose
+colours](#choose-colours) · [Add custom colours](#add-custom-colours) ·
+[Choose fonts and text size](#choose-fonts-and-text-size) · [Arrange the
+header and footer](#arrange-the-header-and-footer) · [Set the width and
+spacing of pages](#set-the-width-and-spacing-of-pages) · [Make sections
+appear as readers scroll](#make-sections-appear-as-readers-scroll) ·
+[Choose how posts are listed](#choose-how-posts-are-listed) · [Place the
+side panels](#place-the-side-panels) · [Add a banner above your
+posts](#add-a-banner-above-your-posts) · [Add a logo and
+icons](#add-a-logo-and-icons)
 
 ## Pick a starting style
 
@@ -152,57 +153,6 @@ and behaves.
    goes in it - your bio, social links, pages, the copyright line and the
    small print - and drag them into the order you want.
 
-**Want a narrower column of text, easier to read?** Under **Width and
-spacing**, set **Reading column** to **Narrow**.
-
-**Want more or less room between a page's sections?** Under **Width and
-spacing**, choose **Small**, **Medium** or **Large** for **Space between
-sections**. It changes every page - a landing page's sections, a
-project's images, and the gap before comments.
-For one page only, open its **Post settings > Page** and choose
-**Space between sections** there. One section can say otherwise with its
-own `Space:` line. On a wide screen **Small** is about half an inch,
-**Medium** an inch and a half and **Large** three inches; a phone gets
-less. The space is for a page made of sections, like a landing page. On
-a page with writing of its own - a plain `##` heading anywhere - each
-section sits as close as a heading would, so the reading flows on.
-
-**Want sections to move as they come into view?** Under **Advanced** in
-**Settings > Style > Motion**, switch on **Sections appear**, then choose
-**How sections appear** - Fade, Rise, Zoom and more. It needs
-**Animations** on, and it never moves for a reader whose device is set
-to reduce motion. A section's cards or images come in one after
-another, a heading comes in with the section under it, and a post's
-writing comes in block by block, whether or not the post has sections.
-Whatever is on the screen when a page opens is there at once. For one
-page only, choose
-**Sections appear** in its **Post settings > Page**; one section can say
-otherwise with its own `Appear:` line - see
-[Width, style, heading, space and appear](sections-templates.md#width-style-heading-space-and-appear).
-
-**Want nothing to move as it scrolls in, anywhere?** In
-**Settings > Style > Motion**, leave **Sections appear** off and switch
-on **Same on every page**. Every post, page and section then follows
-the site, whatever its own Post settings or `Appear:` line says. With
-**Sections appear** on, **Same on every page** gives every page the same
-movement instead.
-
-**Want only your landing page to move?** In
-**Settings > Style > Motion**, leave **Sections appear** and **Same on
-every page** off, so the rest of your site stays still. Then open the
-landing page in the editor, and under **Settings** (the gear icon) >
-**Page**, choose how its **Sections appear** - **Rise**, say - and save.
-A page's own choice beats the site's, so only that page moves. Another
-page that already has a choice of its own keeps it - the setting has a
-coloured line beside it, and **Reset** puts it back to the site's - and
-so does a section with its own `Appear:` line.
-
-**Want every section's heading in the middle?** Under **Width and
-spacing**, set **Section headings** to **Centred**. The heading and the
-words under it move; the cards and images stay where they are. One
-section can say otherwise with its own `Heading:` line - see
-[Width, style, heading, space and appear](sections-templates.md#width-style-heading-space-and-appear).
-
 **Too many links to fit in the header?** Set **Header width** to reach
 out to the side panels. Links that still don't fit go under **More**.
 
@@ -213,6 +163,78 @@ name".
 
 **Want to change what's in the menu?** The menu is made of your pages -
 see [Make a page for the menu or footer](pages.md#make-a-page-for-the-menu-or-footer).
+
+## Set the width and spacing of pages
+
+Choose how wide your text is, and how much room there is between the
+sections of a page.
+
+1. Open **Settings > Header and footer**, and go to **Width and
+   spacing**.
+2. For **Reading column**, choose **Standard**, or **Narrow** for shorter
+   lines that are easier to read.
+3. For **Space between sections**, choose **Small**, **Medium** or
+   **Large**.
+4. For **Section headings**, choose **On the left** or **Centred**. The
+   heading and the text under it move; the cards and images stay where
+   they are.
+5. Select **Save**.
+
+Every page on your site changes. On a wide screen, **Small** is about
+half an inch, **Medium** an inch and a half and **Large** three inches.
+On a phone, each is less.
+
+**Want different spacing on one page?** In that page's **Post settings >
+Page**, choose **Space between sections**. For one section, add a `Space:`
+line, or a `Heading:` line for its heading - see [Width, style, heading,
+space and
+appear](sections-templates.md#width-style-heading-space-and-appear).
+
+**The spacing didn't change?** The setting is for pages made only of
+sections, like a landing page. On a page that also has ordinary headings
+and text, sections sit as close together as headings do, so it reads as
+one piece of writing.
+
+See also: [Add sections](pages.md#add-sections) · [Which setting
+wins](put-together.md#which-setting-wins)
+
+## Make sections appear as readers scroll
+
+Have each part of a page fade, rise or slide into view as a reader
+scrolls down to it.
+
+1. Open **Settings > Style**, and go to **Motion**, under **Advanced**.
+2. Make sure **Animations** is on. Nothing moves without it.
+3. Switch on **Sections appear**.
+4. For **How sections appear**, choose a movement - **Fade**, **Rise**,
+   **Zoom** or another.
+5. Select **Save**.
+
+Sections now come into view one by one, on every page. In a section with
+cards or images, those follow one after another. Posts without sections
+move too, a paragraph or an image at a time. Whatever is on the screen
+when a page opens is there from the start.
+
+A reader who has set their device to reduce motion sees everything in
+place, with no movement.
+
+**Want only one page to move, such as your landing page?** Leave
+**Sections appear** and **Same on every page** off in Settings. Then, in
+that page's **Post settings > Page**, choose a movement for **Sections
+appear**, and save the page.
+
+**Want one page to stay still?** In its **Post settings > Page**, set
+**Sections appear** to **None**.
+
+**Want one section to move differently?** Add an `Appear:` line to it -
+see [Width, style, heading, space and appear](sections-templates.md#width-style-heading-space-and-appear).
+
+**Want every page to do the same?** Switch on **Same on every page**. Your
+site's choice is then used everywhere, even on a page or section that has
+a choice of its own. With **Sections appear** off as well, nothing moves
+as readers scroll, on any page.
+
+See also: [Which setting wins](put-together.md#which-setting-wins)
 
 ## Choose how posts are listed
 
@@ -254,7 +276,8 @@ author box.
    off.
 3. Under **Shows on**, select where each one appears: **The blog roll**
    (the list of your posts), **Posts** and **Pages**. **Shows on** is
-   hidden while a panel is off, and clearing every checkbox turns it off.
+   hidden while a panel is off, and unselecting all three turns the panel
+   off.
 4. Drag them into the order you want.
 
 On a phone, on a wide page, on slides or on a page with a `Wide` or
@@ -265,7 +288,7 @@ move to the top.
 into the page**.
 
 **Want one post without side panels?** In that post's **Post settings >
-Page**, under **Show**, untick the side panels.
+Page**, under **Show**, unselect **Side panels**.
 
 **Where does About the author get its text and photo?** From
 **Settings > Profile and links**.

@@ -25,8 +25,8 @@ Write a post and publish it on your blog.
 3. Use the toolbar above the text to format your writing - headings,
    bold, italic, lists, quotes and links. Point at any button to see its
    name and keyboard shortcut.
-4. Select **Settings** - the gear icon beside **Save** - and switch
-   **Published** on.
+4. Select **Settings** - the gear icon beside **Save**. The **Post
+   settings** open. Under **Publishing**, switch **Published** on.
 5. Select **Save**, or press **Ctrl+S**.
 
 Your post is now on your blog. The first time you save, the post gets its
@@ -34,19 +34,20 @@ own URL, made from its title. The small dot beside **Save** is
 green when everything is saved, and changes colour while you have changes
 that aren't saved yet. Point at it to see what it means.
 
-At the top of the editor, the name says whether it's a **Post** or a
-**Page**, and a label beside it whether it's a **Draft**, **Published**
-or **Scheduled**. Small labels under the name show who can read it and
-any sections it has, and change as you change its settings. Select a
-section's name to go to that section in the writing. When there are more
-names than fit on one line, they're gathered under one label, such as
-**7 sections**, that opens a list of them. If a page
-has the same kind of section twice, select its name again to go to the
-next one.
+The top of the editor tells you about the post:
 
-In the writing, a section's `Section:` line has a coloured band, and
-blocks such as `Buttons:` and `Pull quote:` a grey one, so you can tell
-them from your text.
+- **The name** says whether it's a **Post** or a **Page**.
+- **The label beside the name** says whether it's a **Draft**,
+  **Published** or **Scheduled**.
+- **The small labels below** show who can read it, and the sections it
+  has. Select a section's label to go to that section. If there are two of
+  the same kind, select the label again for the next one. When there are
+  too many labels for one line, they're in a list under a label such as
+  **7 sections**.
+
+Some lines have a coloured or grey band behind them, such as `Section:`
+and `Buttons:`. Those lines tell Soloblog what to show, so readers see
+the result, not the line.
 
 **Want to check it first?** Select **Preview**, above the toolbar, or
 press **Ctrl+Alt+P**. You see the post exactly as readers will. Select
@@ -59,7 +60,7 @@ without logging in. Select **Copy** and send it to them.
 
 **When is it dated?** The day you first publish it, not the day you
 started writing it. Publishing it again later keeps that date. To
-change it, open **Settings > Publishing** and set **Date** - for a post
+change it, open **Post settings > Publishing** and set **Date** - for a post
 brought over from another blog, say.
 
 **The page closed before you saved?** Open the post again, and the
@@ -67,7 +68,7 @@ writing you hadn't saved is offered back to you.
 
 The line along the bottom of the editor counts your words and how long
 the post takes to read. To aim for a length, set a **Word goal** in
-**Settings > Details**, and a ring fills as you write.
+**Post settings > Details**, and a ring fills as you write.
 
 See also: [Use Insert and the slash menu](#use-insert-and-the-slash-menu) ·
 [Every mark you can type](reference.md#markdown-and-extras) ·
@@ -180,14 +181,18 @@ anywhere in it and open **Insert** or type `/` - on a phone, select
 - **Callout:** Note, Tip, Warning or Danger. **Collapsible:** whether it
   starts open.
 
-Choosing one writes the line for you. Each also has **Default** first -
-the same as no line, so it follows the site - and a section you add
-comes with every line written, set to `Default` and shown faded.
+Choosing an option writes its line for you, such as `Width: Wide`.
+**Default** is first in every list: with it, the section follows your
+site's settings. A section you add starts with all its lines written and
+set to `Default`, and those lines are faded.
 
-**Typed a value the page can't use?** Like `Width: Tall`, or a kind of
-section that doesn't exist. (`Tag: Default` too, while your site has a
-tag called Default - it's a reserved word.) It's underlined in red, with a line under it
-saying what it can be. Readers never see either.
+**A line is underlined in red?** Its value isn't one the line can take,
+such as `Width: Tall`. Under it, the editor lists what you can type
+instead. Readers don't see the line or the message.
+
+**Have a tag called Default?** `Tag: Default` can't choose it, because
+`Default` already means "follow the site". Rename the tag to use it in a
+section.
 
 **Other words work too:** `/h2` finds Heading, `/todo` finds Checklist,
 and `/youtube` finds Video or embed.
@@ -322,29 +327,30 @@ title in the editor and choose it - see
 
 ## Apply a template to a page
 
-Add a template to a page you've already written - say, a Pricing section
-and the settings of a landing page - without starting again.
+Add a template's sections and settings to a page you've already written -
+a Pricing section, say - and keep everything you wrote.
 
 1. Open the post or page in the editor.
 2. Open **Settings** - the gear icon beside **Save** - then **Template**.
 3. Select **Apply a template**.
 4. Choose a template. Type to find one.
 
-The template's words are added at the end of the page, with all its
-sections, and its settings are used. Nothing you'd written is touched.
-Beside **Save**, a line says what happened - for example "Recipe applied ·
-3 settings changed" - with **Undo** beside it. On a phone, the line is a
-bar at the bottom of the screen. Nothing is saved until you select
-**Save**.
+The template's text and sections are added at the end of the page, below
+what you wrote. A line beside **Save** says what was done, such as
+"Recipe applied · 3 settings changed", with **Undo**. On a phone, the line
+is a bar at the bottom of the screen. Check the page, then select **Save**
+to keep the changes.
 
-**What happens to the page's settings?** The template's **Post settings**
-replace the page's own - its title, page width, cover image style,
-contents, collapsing, spacing, side panels, what **Show** has selected, and the
-settings under **More**. A setting the template doesn't change goes back
-to following the site. Open **Page** to see what's now **Custom**. The
-page's summary, tags and cover image are filled in from the template only
-if they're empty. What you've chosen about publishing - published or not,
-the date, the URL, who can read it, the series - stays as it was.
+**What happens to the page's settings?**
+
+- **How the page looks** changes to match the template: everything in
+  **Post settings > Page**, such as the page width, the spacing and what
+  **Show** has selected. A setting the template doesn't use goes back to
+  following your site.
+- **The summary, tags and cover image** are filled in only if they're
+  empty.
+- **How it's published** stays the same: whether it's published, its date,
+  its URL, who can read it and its series.
 
 **Applied two?** Both templates' sections are on the page, and the second
 one's settings win.

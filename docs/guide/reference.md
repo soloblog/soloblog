@@ -153,7 +153,7 @@ Up to 10. Like the palettes that come with Soloblog, their text colours are adju
 
 ### Motion
 
-Under **Advanced**. Readers who've set their device to reduce motion never see animations, whatever you choose here.
+Under **Advanced**. See [Make sections appear as readers scroll](design.md#make-sections-appear-as-readers-scroll). Readers who've set their device to reduce motion never see animations, whatever you choose here.
 
 - **Animations** (on/off) - Pages fade in, menus and panels slide, sections collapse smoothly. Off, nothing moves - not the editor's sheets or drawers either.
 - **Sections appear** (on/off) - Each section of a page, and the writing around it, comes into view as it scrolls in. Off to start with. Only while Animations are on. Each post or page can choose its own, and a section's own `Appear:` line wins.
@@ -228,6 +228,8 @@ Under **Advanced**. For Milestones sections, which show events along a line.
 ## Header and footer
 
 ### Width and spacing
+
+See [Set the width and spacing of pages](design.md#set-the-width-and-spacing-of-pages).
 
 - **Reading column** - How wide the column of text is: Standard, or Narrow, which is easier on the eyes for long reading.
 - **Space between sections** - Small, Medium or Large: the room between a page's sections, a project's images, and before comments and related posts. Medium to start with. It's for a page made of sections, like a landing page: on a page with writing of its own (a plain `##` heading anywhere), sections sit as close as headings. Each post or page can choose its own, and a section's own `Space:` line wins.
@@ -658,30 +660,27 @@ own. Beside the editor, use the editor's own **Save**.
 
 ### Page
 
-The heading counts what this page changes from the site: **Page · 2
-changed**. Each setting that follows a site setting (Contents,
-Collapsible headings, Cover image, Space between sections, Sections appear, the side panels, Page
-width and a checkbox under Show; **Allow comments on this post** and **Email
-it to subscribers** under Publishing; **Hide the cover in post lists** and
-**Word goal** under Details; **Hide this post from search engines** under
-Search engines) gets a thin coloured line down its left edge, and a
-**Reset** button - the ↺ arrow on its name's line, just before a switch -
-while this page sets it differently, and every panel's heading counts its
-own. Point to **Reset** to see what the default is. It puts the setting
-back to following the site - it empties the setting, so it keeps following
-later changes. Each choice is listed once: the one marked **(default)** is
-the site's, and choosing it follows the site.
+How this post or page looks. Most of these settings follow your site's
+until you choose something else here, and what you choose changes this
+post or page only.
 
-A setting that follows the site says what this post or page gets:
-"On the right (default)", or "Off (default)" where Settings leaves it
-out - contents and side panels have a **Shows on** in Settings for posts
-and pages. When Settings is what turns something off here, a line under
-it says so, with a link straight to that setting: contents or a side
-panel off for pages, comments off for the whole site, post lists that
-show no covers, or a checkbox under Show that needs something set up first
-(a support link, your name or bio, the newsletter). Choosing something
-here still works on this post or page alone - a page can have contents
-when Settings leaves pages out.
+**To see what follows the site:** the choice marked **(default)** is what
+your site's settings give this post or page. Keep it, and the post changes
+whenever you change the site's setting.
+
+**To see what you've changed:** a setting that differs from the site has a
+coloured line down its left edge. Each panel's heading counts them, such as
+**Page · 2 changed**.
+
+**To undo a change:** select **Reset**, the ↺ arrow beside the setting's
+name. The setting then follows your site again. Point at **Reset** to see
+what the setting goes back to.
+
+**A line under a setting says it's off?** Your site's settings turn it off
+for posts or for pages, or it needs something set up first, such as the
+newsletter. The line links to the place to change it. If your site's
+settings turn it off, you can still choose something here, for this post
+or page alone.
 
 - **Title** - Left, centred, or hidden (screen readers still read it).
   Hide it when a Hero section opens the page with its own heading.

@@ -117,7 +117,7 @@ Give it a dark version:
 
 Use the light one in your posts as usual. Each reader sees the version
 that matches their light or dark setting - their device's, or the
-palette they choose in the theme switcher - and it changes automatically if
+palette they choose in the Colours menu - and it changes automatically if
 they switch while reading, in galleries and the lightbox too. The dark
 one counts as in use, so it never shows under **Unused**.
 
@@ -221,16 +221,15 @@ bucket as you add, change or delete them - not only when a backup is made.
 An image you delete is deleted from the bucket too; if the bucket can't
 be reached at that moment, it's deleted with the next backup or sync.
 
-- **Sync images** asks which way, for all your images at once. **This
-  site to your bucket** copies each image the bucket doesn't have, or
-  has a different copy of - press it once after you first connect
-  storage, so the images you already had are there too. **Your bucket
-  to this site** does the same the other way. An image that's the same
-  on both sides is left alone, and an image on only one side stays
-  where it is - except one you deleted, which is deleted from the
-  bucket instead of coming back. You
-  don't need it day to day - if an image ever fails to reach the bucket,
-  this page and **Site health** say so.
+- **Sync images** copies all your images at once, in the direction you
+  choose. Use it once, after you first connect storage, so the images you
+  already had are in the bucket too: choose **This site to your bucket**.
+  After that, new images are copied as you add them, so you only need it
+  if this page or **Site health** says an image didn't reach the bucket.
+  **Your bucket to this site** copies the other way, from the bucket to
+  your site. In both directions, an image that's already the same in both
+  places is skipped. An image that's in only one place stays there, except
+  one you've deleted: that one is removed from the bucket too.
 - **Back up now** makes a backup straight away, instead of waiting for
   the next change. Press it after you first connect storage, to check
   the bucket works.
@@ -262,21 +261,28 @@ itself from your bucket when it first starts - see
 it would restore, without restoring anything. Site health suggests it
 again after three months.
 
-**Want fewer backups?** In **Settings > Backup and import**, under
-**Cloud storage**, set **How often**:
+**How often should backups be made?** In **Settings > Backup and import**,
+under **Cloud storage**, choose **How often**. If you're not sure, leave
+it as it is: **A minute after changes** keeps your latest work the
+safest.
 
-- **A minute after changes** - the safest, and what a new site starts with.
-- **Once a day, if anything changed** - at most one backup a day. Publish
-  a post at 3 pm when the last backup was at 9 am, and it's backed up at
-  9 am the next day, with anything else you change before then. A day
-  with no changes makes no backup.
-- **Once a week, if anything changed** - the same, a week apart.
+- **A minute after changes** - a backup is made soon after you change
+  something. A new site starts with this.
+- **Once a day, if anything changed** - at least a day passes between
+  backups. If the last backup was at 9 am and you publish a post at 3 pm,
+  the post is backed up at 9 am the next day.
+- **Once a week, if anything changed** - the same, with at least a week
+  between backups.
 
-When your site restarts - for an update, say - anything waiting is
-backed up first. **Backups to keep** sets how many stay in your bucket;
-older ones are deleted. That number, not how often, is what you pay to
-store. Less often, the backups you keep reach further back, but more of
-your latest work can be lost if your server breaks.
+With the last two, a change that's waiting to be backed up can be lost if
+your server breaks. A normal restart, such as an update, backs it up
+first.
+
+**How many backups are kept?** As many as you choose in **Backups to
+keep**; the oldest are deleted. With 30 backups made once a day, you can
+go back about a month. With 30 made after every change, it may be only a
+few days. You pay your storage provider for the space the backups take,
+so keeping more costs more.
 
 **Restoring an old backup?** Your images aren't in backups - the bucket
 keeps one copy of each, the latest. An image you've deleted for good
@@ -462,7 +468,7 @@ select **Turn on**, scan the QR code with an authenticator app, and keep
 the ten recovery codes somewhere safe. Each time you log in, you then
 type a code from the app too.
 
-**Logging in on a shared computer?** Untick **Keep me signed in** on the
+**Logging in on a shared computer?** Unselect **Keep me signed in** on the
 login page. You're then logged out when you close the browser, instead
 of staying logged in for 14 days.
 
