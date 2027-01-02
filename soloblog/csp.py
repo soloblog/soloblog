@@ -84,6 +84,10 @@ def report_only_policy() -> str:
 _KINDS = {"script": "a script", "frame": "an embed", "child": "an embed", "img": "an image", "media": "a video or sound",
           "style": "a style", "font": "a font", "connect": "a connection", "form": "a form's sending",
           "object": "a plugin", "base": "a base address", "worker": "a script", "manifest": "an app manifest"}
+# the two libraries Soloblog itself loads from a CDN (ui.MERMAID_JS, KATEX_SRI),
+# each an exact version the browser checks: a diagram is drawn by writing
+# its SVG into the page, a dozen reports each - nothing for the owner to do
+_OUR_LIBRARIES = ("https://cdn.jsdelivr.net/npm/mermaid@", "https://cdn.jsdelivr.net/npm/katex@")
 # a browser extension's own scripts, blocked on every site - nothing the
 # site can do about them
 _NOISE = ("chrome-extension", "moz-extension", "safari-extension", "safari-web-extension", "about", "data")
@@ -106,6 +110,8 @@ def report_line(report: dict) -> str | None:
     if directive.startswith("require-trusted-types-for") or blocked == "trusted-types-sink":
         if body.get("disposition") == "enforce":
             return f"The security policy blocked a script on {page} from adding code without a checked policy"
+        if str(body.get("source-file") or body.get("sourceFile") or "").startswith(_OUR_LIBRARIES):
+            return None
         return f"A script on {page} wrote HTML into the page without a checked policy (only reported, not blocked)"
     if not directive or blocked.split(":")[0] in _NOISE:
         return None

@@ -42,7 +42,7 @@ versions may include breaking changes; they'll always be listed here.
 - Settings' cards open and close smoothly: they stood still for a moment,
   then jumped
 - Site health's log no longer fills with "wrote HTML into the page
-  without a checked policy" from Soloblog's own script
+  without a checked policy" from Soloblog's own script, or from a diagram
 - When the check for a new version fails, Soloblog looks again in an hour
   instead of the next day
 - Back to a long page returns to your place at once: with Smooth scrolling
