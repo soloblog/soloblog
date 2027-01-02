@@ -429,12 +429,10 @@ def test_a_story_follows_its_width_and_default_is_a_missing_line(admin, client):
     assert "data-story-card" in card and "[--story-fade:" in card and "in-data-[story-card]:via-(--story-fade)/55" in card
     plain = _section(_page(admin, client, STORY, title="Story no card"), "story")
     assert " data-story-card" not in plain and "[--story-fade:" not in plain and "via-base-200/55" in plain
-    # one name, in any case; the one 1.0.0-beta also had still works, a made-up one doesn't
+    # one name: any case of it, and no other
     named = _page(admin, client, STORY.replace("Section: Story", "Section: story"), title="Story lower case")
     assert named.count("data-story-step=") == 3
-    old = _page(admin, client, STORY.replace("Section: Story", "Section: Scroll story"), title="Story old name")
-    assert old.count("data-story-step=") == 3
-    other = _page(admin, client, STORY.replace("Section: Story", "Section: Tall story"), title="Story other name")
+    other = _page(admin, client, STORY.replace("Section: Story", "Section: Scroll story"), title="Story old name")
     assert "data-story-step=" not in other
 
 
@@ -536,50 +534,3 @@ def test_a_story_lets_go_where_its_picture_ends(admin, client):
     assert "var(--story-pic-h," in pages._STORY_HEAD and "var(--story-pic-h," in pages._STORY_BODY
     motion = js.read("motion.js")
     assert "setProperty('--story-pic-h'" in motion and "setProperty('--story-last-h', Math.round(picture)" in motion
-
-
-def test_names_from_an_earlier_release_are_read_as_todays():
-    """An update never breaks a page: what 1.0.0-beta wrote, or its guide
-    said to, shows as it did."""
-    read = sections.with_todays_names
-    for old, kind in sections.OLD_KINDS.items():
-        label = sections.REGISTRY[kind]["label"]
-        assert read(f"## T\n\nSection: {old.capitalize()}\nWidth: Wide\n\nText.") == \
-            f"## T\n\nSection: {label}\nWidth: Wide\n\nText."
-    for kind, keys in sections.OLD_KEYS.items():
-        for new, olds in keys.items():
-            for old in olds:
-                said = f"## T\n\nSection: {sections.REGISTRY[kind]['label']}\n\n### One\n\n{{}}: Some: thing\n\nText.\n"
-                assert read(said.format(old.capitalize())) == said.format(new)
-    photos = "## T\n\nSection: Photo story\n{}: {}\n{}: {}\nHeading: {}\n\nText."
-    assert read(photos.format("Pictures together", "One under another", "A line after a picture", "Under it", "center")) == \
-        photos.format("Images", "Stacked", "Captions", "Under", "Centred")
-    for name, values in sections.OLD_VALUES.items():
-        assert all(sections.accepts(name, new) for new in values.values())
-
-
-def test_only_a_sections_own_old_names_change():
-    read = sections.with_todays_names
-    for text in (
-        "Section: Stats\n\nNot under a heading.",
-        "## T\n\nSection: Nonsense\n\n### One\n\nWho: me",
-        "## T\n\nSection: Testimonials\n\n### Ann\n\nRole: Baker\nCompany: Crumb\n\n> From: the heart",
-        "## T\n\nSection: Team\n\n### Ann\n\nJob: that she loves\nand more words",
-        "```\n## T\n\nSection: Stats\n```\n\n## U\n\nSection: Numbers",
-        "## T\n\nSection: Team\n\n### Ann\n\n```\nJob: Baker\n```",
-        "## T\n\nSection: Events\n\n### A\n\nDate: 1 May 2027\n\n## Plain\n\nWhere: here",
-    ):
-        assert read(text) == text
-    # only the one the page showed, in each item
-    assert read("## T\n\nSection: Events\n\n### A\n\nVenue: Hall\nLocation: Hobart\n\n### B\n\nWhere: Home") == \
-        "## T\n\nSection: Events\n\n### A\n\nPlace: Hall\nLocation: Hobart\n\n### B\n\nPlace: Home"
-
-
-def test_a_page_with_old_names_keeps_its_file_until_its_saved(admin, client):
-    from soloblog import posts
-    old = "## In numbers\n\nSection: Stats\n\n### 10,000\nhappy customers\n"
-    html = _page(admin, client, old, title="Old names kept")
-    assert 'data-section="numbers"' in html and "Section:" not in html
-    with open(posts._path("old-names-kept"), encoding="utf-8") as f:
-        assert "Section: Stats" in f.read()
-    assert "Section: Numbers" in posts.load_post_body("old-names-kept")

@@ -10,7 +10,7 @@ versions may include breaking changes; they'll always be listed here.
 ## [1.0.0-beta.2] - 2027-01-02
 
 Mostly fixes: backups and moving host, phones, keyboards and screen
-readers, and four for security. Nothing to do but update.
+readers, and four for security.
 
 ### Added
 
@@ -79,7 +79,7 @@ readers, and four for security. Nothing to do but update.
 - Each kind of section, Key: line and value has one name: Picture and
   text is Image and text, Pictures together is Images, A line after a
   picture is Captions, and second names like Stats or Timeline are only
-  search words in Insert - a page that has an old name keeps working
+  search words in Insert - a page with an old name needs the new one
 - The newsletter's sign-up box under each post is off until you switch
   it on; a site that already shows it keeps it
 - The newsletter's "Show it on the homepage too" is "Show it on the blog
