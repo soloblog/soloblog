@@ -191,3 +191,16 @@ def test_emails_to_visitors_are_in_the_sites_language(monkeypatch):
         assert i18n.lang() == "en"  # the page's own language is left as it was
     finally:
         settings.set_many({"site_language": before})
+
+
+def test_a_css_variable_keeps_its_name_in_british_english(admin):
+    """Integrations > Custom code names the palette's variables: spelled
+    --colour-primary, the line pointed at one that doesn't exist."""
+    from soloblog import settings
+    before = {k: settings.get(k) for k in ("site_language", "english_spelling")}
+    try:
+        settings.set_many({"site_language": "en", "english_spelling": "gb"})
+        page = admin.get("/admin/settings?tab=integrations").text
+        assert "colours are var(--color-primary)" in page and "--colour-" not in page
+    finally:
+        settings.set_many(before)

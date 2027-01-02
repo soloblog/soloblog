@@ -80,7 +80,8 @@ SPELLINGS = [("colour", "color"), ("centred", "centered"), ("centre", "center"),
 def spell(text):
     """text in the English spelling of this request - both ways, so the
     code's wording can be written either way. Anything but a string, or
-    a site in another language, passes through."""
+    a site in another language, passes through - and so does a CSS
+    variable (--color-primary), which is code."""
     if not isinstance(text, str) or _current.get() != "en":
         return text
     pairs = {us: gb for gb, us in SPELLINGS} if british() else {gb: us for gb, us in SPELLINGS}
@@ -88,7 +89,7 @@ def spell(text):
     def swap(m):
         word = pairs[m.group(1).lower()]
         return (word.capitalize() if m.group(1)[0].isupper() else word) + (m.group(2) or "")
-    return re.sub(r"\b(" + "|".join(pairs) + r")(s|d|ed|ing|ful|less|r|rs)?\b", swap, text, flags=re.I)
+    return re.sub(r"(?<!--)\b(" + "|".join(pairs) + r")(s|d|ed|ing|ful|less|r|rs)?\b", swap, text, flags=re.I)
 
 
 def lang() -> str:
