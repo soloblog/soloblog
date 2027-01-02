@@ -556,7 +556,19 @@ def test_the_admin_keeps_its_own_font(admin, client):
     try:
         site, panel = client.get("/").text, admin.get("/admin/posts").text
         assert "body { font-family: Didot" in site and "h1, h2, h3, h4, .card-title { font-family: Bahnschrift" in site
-        assert "body { font-family" not in panel and ".editor-preview h1" in panel
+        assert "body { font-family: Didot" not in panel and ".editor-preview h1" in panel
+        assert ".editor-preview, .editor-preview-side { font-family: Didot" in panel
+        # the admin's is Inter, and so are the sign-in and setup pages: public pages never load it
+        for page in (panel, client.get("/login").text):
+            assert "body { font-family: 'Soloblog Inter'" in page and "body { font-family: Didot" not in page
+            assert 'href="/static/fonts/inter-latin.woff2"' in page
+        assert "inter-latin" not in site and "Soloblog Inter" not in site
+        for part in ("latin", "latin-ext"):
+            font = client.get(f"/static/fonts/inter-{part}.woff2")
+            assert font.status_code == 200 and font.content[:4] == b"wOF2"
+        settings.set_many({"font_body": "", "font_headings": ""})
+        # with no font chosen, the editor's preview still shows the site's
+        assert ".editor-preview, .editor-preview-side { font-family: var(--font-sans); }" in admin.get("/admin/posts").text
     finally:
         settings.set_many(before)
 

@@ -268,7 +268,10 @@ def apply_site_config(req, session):
     if config.DEMO_MODE:
         req.hdrs.append(Script(DEMO_NOTE_EARLY_JS, nonce=csp.NONCE))
     # the chosen fonts - in the admin, only its editor's preview
-    font_css = fonts.style(s, admin=path.startswith("/admin"))
+    own_page = path.startswith(csp.OWN_PAGES)
+    if own_page:
+        req.hdrs.extend(fonts.admin_head())
+    font_css = fonts.style(s, admin=own_page)
     if font_css:
         req.hdrs.append(font_css)
     # the fediverse and the IndieWeb find the blog's account and endpoints here

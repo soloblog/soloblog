@@ -97,7 +97,7 @@ def Combobox(name, options, selected, label, search="Type to find…", field=Non
 def FontCombobox(name, selected, label):
     """A font, each shown in itself (fonts.py), found by typing a name."""
     from soloblog import fonts
-    options = [("", "Default", None)] + [(k, fonts.STACKS[k][0], group, f"font-family: {fonts.STACKS[k][1]}")
+    options = [("", "Default", "", f"font-family: {fonts.DEFAULT}")] + [(k, fonts.STACKS[k][0], group, f"font-family: {fonts.STACKS[k][1]}")
                                          for group, keys in fonts.GROUPS for k in keys]
     return Combobox(name, options, selected or "", label, search="Type a font…")
 

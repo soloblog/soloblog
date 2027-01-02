@@ -60,7 +60,7 @@ NN/g) and follow it within daisyUI's own components.
 | Standard | What it means here | Checked by |
 |---|---|---|
 | [HTML Living Standard](https://html.spec.whatwg.org) / [MDN](https://developer.mozilla.org) | Real headings, `<details>`, popovers, forms - the platform's own parts first | Review |
-| [Core Web Vitals](https://web.dev/articles/vitals) | Fast first paint, no layout shift, quick to respond; lazy images, no web fonts to download | *Aimed for*: a Lighthouse run on the demo before each release |
+| [Core Web Vitals](https://web.dev/articles/vitals) | Fast first paint, no layout shift, quick to respond; lazy images, no web fonts to download on public pages | *Aimed for*: a Lighthouse run on the demo before each release |
 | Internationalisation | Every word a visitor reads in all 23 languages; dates and directions (right to left) by language | Tests |
 
 ## Privacy and the law

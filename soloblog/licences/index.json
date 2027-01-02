@@ -99,6 +99,13 @@
     "key": "simple-icons"
    },
    {
+    "name": "Inter",
+    "what": "The admin's text",
+    "licence": "OFL-1.1",
+    "url": "https://rsms.me/inter/",
+    "key": "inter"
+   },
+   {
     "name": "Noto Sans",
     "what": "The text on share images",
     "licence": "OFL-1.1",

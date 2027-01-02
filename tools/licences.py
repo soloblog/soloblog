@@ -37,6 +37,7 @@ PAGES = [
 ART = [
     ("Lucide", "Icons", "ISC", "https://lucide.dev", "lucide-static@0.469.0/LICENSE"),
     ("Simple Icons", "The social links' icons", "CC0-1.0", "https://simpleicons.org", "simple-icons/LICENSE.md"),
+    ("Inter", "The admin's text", "OFL-1.1", "https://rsms.me/inter/", "@fontsource-variable/inter@6.0.3/LICENSE"),
     ("Noto Sans", "The text on share images", "OFL-1.1", "https://fonts.google.com/noto/specimen/Noto+Sans",
      ROOT / "soloblog" / "fonts" / "OFL.txt"),
 ]

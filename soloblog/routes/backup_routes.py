@@ -334,7 +334,8 @@ def DiskPanel():
         Div(Table(Tbody(*rows),
                   Tfoot(Tr(Td("Total"), Td(backup.size_label(usage["total"]), cls="text-right tabular-nums"),
                            Td())),
-                  cls="table table-sm"),
+                  # closer together on a phone, so what each kind is stays on a line or two
+                  cls="table table-sm max-sm:[&_td]:px-1.5"),
             cls="overflow-x-auto"),
         Div(P(f"{backup.size_label(disk[1])} free of {backup.size_label(disk[0])} on this disk",
               cls="text-xs text-base-content/50") if disk else None,

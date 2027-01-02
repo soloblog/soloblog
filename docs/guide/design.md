@@ -126,6 +126,8 @@ Set the fonts, and how big the text is, across your site.
    can see what it looks like; type to find one.
 3. Choose a **Text size**: **Small**, **Medium** or **Large**.
 
+The admin has a font of its own, Inter, whatever you choose here.
+
 The fonts are ones already on readers' phones and computers, so your
 pages don't have to download them and stay fast.
 

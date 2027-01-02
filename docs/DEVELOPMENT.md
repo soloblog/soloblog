@@ -150,7 +150,7 @@ soloblog/             the app itself, one package
   extcomments.py      the seven outside comment systems
   captcha.py, ads.py  Turnstile/hCaptcha; AdSense and the consent banner
   sources.py, linkcheck.py   Stats' top sources and broken-link checker
-  fonts.py, themes.py        font stacks; the daisyUI theme names
+  fonts.py, themes.py        the site's font stacks and the admin's Inter; the daisyUI theme names
   updates.py          "a newer release is out", checked against GitHub once a day
   feeds.py            RSS, Atom, JSON Feed
   seo.py              titles, meta tags, article structured data
@@ -174,6 +174,8 @@ soloblog/             the app itself, one package
 deploy/             proxy, Kubernetes, systemd, CapRover and Cloudflare Tunnel configs
 static/css/input.css           Tailwind/daisyUI entry point + custom CSS
 static/css/contrast.css        generated: readable text colours per theme
+static/fonts/                  Inter, for the admin, sign-in and setup pages (fonts.py); served for a
+                               year, so a changed file gets a new name
 tools/theme_contrast.py        writes contrast.css (see UI conventions)
 tools/editor_icons.py          writes soloblog/editor_icons.py from the commands' icon names
 docs/*.md                      the guide, FAQ, deployment, development and sponsor pages -

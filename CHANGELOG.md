@@ -19,6 +19,8 @@ versions may include breaking changes; they'll always be listed here.
 
 ### Changed
 
+- The admin, sign-in and setup pages are in Inter, a font made for screens.
+  Your site's own fonts are as you set them
 - Sections appear in half the time and move less, so a fast scroll no
   longer waits for them
 - In a Story, one image goes before the next comes in, instead of the two
