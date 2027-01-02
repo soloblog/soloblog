@@ -7,91 +7,37 @@ versions may include breaking changes; they'll always be listed here.
 
 ## [Unreleased]
 
+## [1.0.0-beta.2] - 2027-01-02
+
+New tools for writing and images, a weekly summary by email, updates from
+the admin on Fly.io, and many fixes: backups and moving host, phones,
+keyboards and screen readers, and four for security.
+
 ### Added
 
+- **Check before publishing**: switching **Published** on lists images
+  without alt text, links that go nowhere, a template's sample text and a
+  missing summary, and takes you to each one
+- **Find and replace** in Posts and pages: change the same words in every
+  post at once, after checking each match, with Undo
+- **Focal point** for an image, in Media: covers, cards and galleries crop
+  around the part you choose
+- **End of section** in Insert, or a line that says `Section: End`: ordinary
+  writing can follow a section without a heading
+- **A weekly summary by email**, if you switch it on: views, top posts, new
+  readers and what's waiting for you
+- **A passkey is offered after you log in** with your password, so next time
+  your fingerprint, face or PIN is enough
+- **Each page fades into the next** on your site, with Animations on
+- **Rows slide into place** in the admin's lists when one goes, comes back or
+  moves
 - **Update now on Fly.io**: a site on Fly.io can update itself from the
   admin, once its app has an `UPDATE_TOKEN`
 - **Update now** is in Settings > Integrations > Updates and in Site
   health too, with the version your site runs
 - `{year}` in the Footer note shows the current year
-- **Check before publishing**: switching **Published** on lists images
-  without alt text, links that go nowhere, a template's sample text and a
-  missing summary, and takes you to each one
-- **End of section** in Insert, or a line that says `Section: End`: ordinary
-  writing can follow a section without a heading
-- **Each page fades into the next** on your site, with Animations on
-- **Rows slide into place** in the admin's lists when one goes, comes back or
-  moves
-- **A passkey is offered after you log in** with your password, so next time
-  your fingerprint, face or PIN is enough
-- **A weekly summary by email**, if you switch it on: views, top posts, new
-  readers and what's waiting for you
-- **Find and replace** in Posts and pages: change the same words in every
-  post at once, after checking each match, with Undo
-- **Focal point** for an image, in Media: covers, cards and galleries crop
-  around the part you choose
 - **Open source licences**, linked from Help and Site health: every project
   Soloblog is made with, and its licence
-
-### Changed
-
-- The admin, sign-in and setup pages are in Inter, a font made for screens.
-  Your site's own fonts are as you set them
-- Settings > Style is less than half as long: Settings presets start folded,
-  with the one you use beside their name
-- A long title wraps in the editor, where its end was cut off
-- On a phone, Members' totals are two by two and each list's search is wider
-- Sections appear in half the time and move less, so a fast scroll no
-  longer waits for them
-- In a Story, one image goes before the next comes in, instead of the two
-  showing through each other
-
-### Fixed
-
-- Media and the image picker show a wide logo whole, not a few letters of it
-- Numbers in the admin have their commas, and large files show in MB
-- A screen reader has the right names for the admin's Filter button, the
-  editor's views and template, and the image picker
-- Clearer help lines in Settings, Stats and two-factor authentication
-- Help has its own steps for a page's spacing and for sections that appear,
-  and is easier to follow on backups, templates and a page's settings
-- Help no longer calls a passkey a second step, or says Fly.io and Railway
-  have a one-click button
-- Every page has one main heading for a screen reader, also when the title
-  is hidden: the Hero a page opens with, or the title itself
-- A screen reader names each row of a Compare table, and each slider by its
-  first image
-- A table or code wider than the screen scrolls with the keyboard, and its
-  name says which table or code it is
-- Text that was hard to read: image credits, code, words on a colored
-  banner, the date on a page that shows when it was updated
-- Logos, avatars and the header's icon load a small copy of the image
-- **Update now** waits for your answer: it started the update while it was
-  still asking, whatever you chose
-- Settings' cards open and close smoothly: they stood still for a moment,
-  then jumped
-- Site health's log no longer fills with "wrote HTML into the page
-  without a checked policy" from Soloblog's own script, or from a diagram
-- When the check for a new version fails, Soloblog looks again in an hour
-  instead of the next day
-- Back to a long page returns to your place at once: with Smooth scrolling
-  on, it scrolled all the way down from the top
-- With Sections appear on, what's on the screen as a page opens no longer
-  shows, disappears and comes in again
-- Numbers that count up start at 0: they showed their figure first
-- A long contents list no longer makes the page jump as it opens
-- Password managers no longer open over the name and email in the contact
-  form, comments and the newsletter sign-up
-- Custom CSS's help names the palette's variables correctly in British and
-  Australian English
-
-## [1.0.0-beta.2] - 2027-01-02
-
-Mostly fixes: backups and moving host, phones, keyboards and screen
-readers, and four for security.
-
-### Added
-
 - **Change a post's date**: Post settings > Publishing has a Date for a
   published post
 - **Move host with a backup**: setup can restore a downloaded backup, and
@@ -127,6 +73,14 @@ readers, and four for security.
 
 ### Changed
 
+- The admin, sign-in and setup pages are in Inter, a font made for screens.
+  Your site's own fonts are as you set them
+- Settings > Style is less than half as long: Settings presets start folded,
+  with the one you use beside their name
+- A long title wraps in the editor, where its end was cut off
+- On a phone, Members' totals are two by two and each list's search is wider
+- Sections appear in half the time and move less, so a fast scroll no
+  longer waits for them
 - Sections appear is a switch in Settings > Style > Motion, off to start
   with; a site that chose a way other than Fade keeps it
 - With sections appearing, a post's writing comes into view block by
@@ -181,6 +135,38 @@ readers, and four for security.
 
 ### Fixed
 
+- Media and the image picker show a wide logo whole, not a few letters of it
+- Numbers in the admin have their commas, and large files show in MB
+- A screen reader has the right names for the admin's Filter button, the
+  editor's views and template, and the image picker
+- Clearer help lines in Settings, Stats and two-factor authentication
+- Help has its own steps for a page's spacing and for sections that appear,
+  and is easier to follow on backups, templates and a page's settings
+- Help no longer calls a passkey a second step, or says Fly.io and Railway
+  have a one-click button
+- Every page has one main heading for a screen reader, also when the title
+  is hidden: the Hero a page opens with, or the title itself
+- A screen reader names each row of a Compare table, and each slider by its
+  first image
+- A table or code wider than the screen scrolls with the keyboard, and its
+  name says which table or code it is
+- Text that was hard to read: image credits, code, words on a coloured
+  banner, the date on a page that shows when it was updated
+- Logos, avatars and the header's icon load a small copy of the image
+- **Update now** waits for your answer: it started the update while it was
+  still asking, whatever you chose
+- Settings' cards open and close smoothly: they stood still for a moment,
+  then jumped
+- When the check for a new version fails, Soloblog looks again in an hour
+  instead of the next day
+- Back to a long page returns to your place at once: with Smooth scrolling
+  on, it scrolled all the way down from the top
+- Numbers that count up start at 0: they showed their figure first
+- A long contents list no longer makes the page jump as it opens
+- Password managers no longer open over the name and email in the contact
+  form, comments and the newsletter sign-up
+- Custom CSS's help names the palette's variables correctly in British and
+  Australian English
 - On a phone, a link in a sentence of a post sits in its line, with no
   gap after it
 - Site health's Open Search engines opens that panel of Settings > URL
@@ -311,8 +297,8 @@ readers, and four for security.
   of holding it up
 - Site health says the HTTPS certificate's date in its title, as it does
   the domain's
-- A Story's pictures come in with the scroll, in step with their words,
-  instead of changing all at once
+- A Story's images come in one after another with the scroll, in step with
+  their words, instead of changing all at once
 - On the setup, restore and reset pages too, an error is marked on the
   field it's about and read with it
 - After an update that rewords Site health's certificate, domain or
