@@ -975,10 +975,14 @@ docker run -d --name soloblog-demo --restart unless-stopped -p 8080:8080 \
   Search engines are asked not to list the demo.
 - **Each visitor's changes are theirs alone.** The first time someone
   changes anything, or opens the admin, they get a copy of the sample
-  site of their own (about 7 MB), and everything they write, upload or
+  site of their own (about 22 MB), and everything they write, upload or
   set goes into it: no one else sees it, so there's nothing to deface.
   Up to 30 copies are kept, the longest unused removed first, and all of
   them go at the reset.
+- **A script can't fill the disk or use up the copies.** An address can
+  have 10 copies made in an hour, a copy can grow to 60 MB, and the
+  longest unused copies go early to keep 120 MB of the disk free. A 1 GB
+  disk is enough.
 - **Switched off**, since they'd reach past the visitor's copy: changing
   the password, two-factor and passkeys, **Settings > Integrations**,
   backups, restores and imports, sending the newsletter, translation, the

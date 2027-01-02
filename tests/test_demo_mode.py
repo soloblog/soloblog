@@ -188,6 +188,59 @@ for who in (other, d):
     assert who.get("/uploads/" + upload).status_code == 404, "upload"
 assert "Mira Castell" in other.get("/").text and settings.get("site_title") == "Mira Castell"
 assert not get_db().execute("SELECT 1 FROM posts WHERE title LIKE '%Rude%' OR title = 'Defaced'").fetchone()
+
+# --- what a script could try: copies by the dozen, and a full disk
+demo._made.clear(); demo._made_by.clear()
+def copies_from(ip, n):
+    """How many of n new visitors at this address got a copy."""
+    got = 0
+    for _ in range(n):
+        demo._made.clear()
+        x = TestClient(app, follow_redirects=False, client=(ip, 5000))
+        got += x.post("/login", data={"password": "demo"}).status_code == 303
+    return got
+assert copies_from("203.0.113.9", demo.MAX_PER_ADDRESS + 3) == demo.MAX_PER_ADDRESS, "one address"
+assert copies_from("203.0.113.10", 1) == 1, "another address still gets in"
+# a whole /64 is one line's
+assert copies_from("2001:db8::1", demo.MAX_PER_ADDRESS) == demo.MAX_PER_ADDRESS
+assert copies_from("2001:db8::2", 1) == 0, "the same IPv6 line"
+assert len(demo._copies) <= demo.MAX_VISITORS
+demo._made.clear(); demo._made_by.clear()
+full = TestClient(app, follow_redirects=False)
+full.get("/demo/admin"); full.get("/admin/posts")
+me = full.cookies.get("soloblog_demo")
+with seen_by(full):
+    before = set(os.listdir(config.uploads_dir()))
+# a copy can only grow so far: uploads stop first, small changes later
+demo.MAX_COPY_MB = demo._size(demo._copies[me]) / demo.MB + 0.1
+big = io.BytesIO(); Image.effect_noise((900, 900), 90).save(big, "PNG")
+r = full.post("/admin/media/upload", files={"image": ("big.png", big.getvalue(), "image/png")})
+assert r.status_code == 413 and "full" in r.text, ("upload", r.status_code)
+r = full.post("/admin/media/upload", files={"image": ("big.png", big.getvalue(), "image/png")}, headers={"HX-Request": "true"})
+assert r.status_code == 200 and "Your copy of the demo is full" in r.text, "said beside the button"
+with seen_by(full):
+    assert set(os.listdir(config.uploads_dir())) == before, "nothing kept"
+r = full.post("/admin/save", data={"title": "Small", "body": "Words.", "published": "1"}, headers={"hx-request": "true"})
+assert r.status_code == 200 and "full" not in r.text[:300], "small changes still save"
+demo.SPARE_MB = 0; demo.MAX_COPY_MB = 1
+assert full.post("/admin/save", data={"title": "x", "body": "x"}).status_code == 413, "then nothing"
+demo.SPARE_MB, demo.MAX_COPY_MB = 10, 60
+# sent in pieces, its size unsaid
+assert full.post("/admin/save", content=iter([b"title=x"])).status_code == 411, "no size"
+assert not demo._arriving, "nothing left counted"
+# the disk nearly full: the longest unused copies go, never the visitor's own
+import collections
+Usage = collections.namedtuple("Usage", "total used free")
+real_usage, keep = demo.shutil.disk_usage, demo._copies[me]
+demo.shutil.disk_usage = lambda p: Usage(974 * demo.MB, 0, (130 if len(demo._copies) < 3 else 50) * demo.MB)
+assert full.post("/admin/save", data={"title": "Room", "body": "x"}, headers={"hx-request": "true"}).status_code == 200
+assert len(demo._copies) == 2 and demo._copies[me] == keep and os.path.isdir(keep), "made room"
+demo.shutil.disk_usage = lambda p: Usage(974 * demo.MB, 0, 50 * demo.MB)
+assert full.post("/admin/save", data={"title": "x", "body": "x"}).status_code == 413, "no room at all"
+late = TestClient(app, follow_redirects=False, client=("203.0.113.77", 5000))
+assert late.post("/login", data={"password": "demo"}).status_code == 503, "no new copy"
+demo.shutil.disk_usage = real_usage
+assert late.get("/").status_code == 200, "the site itself still opens"
 print("ok")
 '''
 

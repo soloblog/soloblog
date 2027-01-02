@@ -4,6 +4,7 @@ template, feature and a believable year of writing, with openly licensed
 photos - CC0, public domain or CC BY, credited - downloaded once into a
 cache and reused on every rebuild."""
 from pathlib import Path
+import contextlib
 import logging
 import io
 import json
@@ -3013,9 +3014,16 @@ VISITORS = "visitors"
 VISITOR_COOKIE = "soloblog_demo"
 MAX_VISITORS = 30          # copies kept; the longest unused goes first
 MAX_NEW_PER_MINUTE = 20    # copies made - a script can't keep the disk busy
+MAX_PER_ADDRESS = 10       # copies an address may have made in an hour
+MAX_COPY_MB = 60           # a copy with what its visitor uploads; it starts at about 22
+SPARE_MB = 10              # past that, for small changes: a full copy can still be tidied
+KEEP_FREE_MB = 120         # left free on the disk, the longest unused copies going first
+MB = 1024 * 1024
 _ID = re.compile(r"^[0-9a-f]{32}$")
 _copies = {}               # visitor id -> their copy's folder
 _made = []                 # when copies were made, in the last minute
+_made_by = {}              # address -> when its copies were made, in the last hour
+_arriving = {}             # visitor id -> bytes of the changes being sent now
 _copy_lock = threading.Lock()
 
 
@@ -3038,10 +3046,85 @@ def _wants_copy(scope) -> bool:
     return scope["path"].startswith("/admin") and has_session
 
 
-def _new_copy(visitor):
+def _address(scope) -> str:
+    from starlette.requests import Request
+    from soloblog import ratelimit
+    return ratelimit._who(f"ip:{ratelimit.client_ip(Request(scope))}")
+
+
+def _size(folder) -> int:
+    total = 0
+    for root, _dirs, names in os.walk(folder):
+        for name in names:
+            # one gone since it was listed counts for nothing
+            with contextlib.suppress(OSError):
+                total += os.path.getsize(os.path.join(root, name))
+    return total
+
+
+def _forget_oldest(keep=None) -> bool:
+    """Removes the copy unused the longest (their mtime is touched as
+    they're used), never the one named. Call it holding _copy_lock."""
+    from soloblog import db
+
+    def used(visitor):
+        try:
+            return os.path.getmtime(_copies[visitor])
+        except OSError:
+            return 0
+    others = [v for v in _copies if v != keep]
+    if not others:
+        return False
+    gone = _copies.pop(min(others, key=used))
+    db.forget_visitor(os.path.join(gone, "blog.db"))
+    shutil.rmtree(gone, ignore_errors=True)
+    return True
+
+
+def _room_for(more, keep=None) -> bool:
+    """Whether the disk can take this many bytes and keep KEEP_FREE_MB -
+    making room first, from the longest unused copies. Call it holding
+    _copy_lock."""
+    while shutil.disk_usage(config.data_dir()).free - more < KEEP_FREE_MB * MB:
+        if not _forget_oldest(keep):
+            return False
+    return True
+
+
+def _take(visitor, path, length) -> bool:
+    """Whether this visitor's copy can take a change of this many bytes;
+    counted until _taken, so many sent at once can't all find room."""
+    with _copy_lock:
+        most = MAX_COPY_MB + (SPARE_MB if length < 200 * 1024 else 0)
+        coming = _arriving.get(visitor, 0) + length
+        if _size(path) + coming > most * MB or not _room_for(coming, visitor):
+            return False
+        _arriving[visitor] = coming
+        return True
+
+
+def _taken(visitor, length):
+    with _copy_lock:
+        left = _arriving.get(visitor, 0) - length
+        if left > 0:
+            _arriving[visitor] = left
+        else:
+            _arriving.pop(visitor, None)
+
+
+def _refuse(scope, message, status):
+    from starlette.responses import HTMLResponse, PlainTextResponse
+    if any(k == b"hx-request" for k, _ in scope.get("headers", [])):
+        # htmx shows nothing for an error status - beside the button instead
+        return HTMLResponse(f'<span id="save-status" class="text-xs text-error">{message}</span>')
+    return PlainTextResponse(message, status_code=status, headers={"Retry-After": "60"} if status == 503 else None)
+
+
+def _new_copy(visitor, address=""):
     """The site as it is now - its database, posts and uploads (not their
     smaller copies, made again when asked for) - into a folder of the
-    visitor's own. A fresh name each time: a connection still open to an
+    visitor's own. None when too many were made lately, by everyone or by
+    this address, or the disk has no room. A fresh name each time: a connection still open to an
     old copy is never mistaken for the new one."""
     import secrets
     import sqlite3
@@ -3049,9 +3132,16 @@ def _new_copy(visitor):
     with _copy_lock:
         now = time.time()
         _made[:] = [t for t in _made if now - t < 60]
-        if len(_made) >= MAX_NEW_PER_MINUTE:
+        for who in list(_made_by):
+            _made_by[who] = [t for t in _made_by[who] if now - t < 3600]
+            if not _made_by[who]:
+                del _made_by[who]
+        if len(_made) >= MAX_NEW_PER_MINUTE or len(_made_by.get(address, ())) >= MAX_PER_ADDRESS:
+            return None
+        if not _room_for(MAX_COPY_MB * MB):
             return None
         _made.append(now)
+        _made_by.setdefault(address, []).append(now)
         root = os.path.join(config.data_dir(), VISITORS)
         dest = os.path.join(root, f"{visitor}-{secrets.token_hex(4)}")
         os.makedirs(dest)
@@ -3063,12 +3153,8 @@ def _new_copy(visitor):
                 shutil.copytree(os.path.join(config.data_dir(), sub), os.path.join(dest, sub),
                                 ignore=shutil.ignore_patterns("_sizes"))
         _copies[visitor] = dest
-        # the longest unused go (their mtime is touched as they're used)
         while len(_copies) > MAX_VISITORS:
-            oldest = min(_copies, key=lambda v: os.path.getmtime(_copies[v]))
-            gone = _copies.pop(oldest)
-            db.forget_visitor(os.path.join(gone, "blog.db"))
-            shutil.rmtree(gone, ignore_errors=True)
+            _forget_oldest(visitor)
         return dest
 
 
@@ -3098,15 +3184,26 @@ class Sandbox:
             import anyio
             import secrets
             visitor = visitor or secrets.token_hex(16)
-            path = await anyio.to_thread.run_sync(_new_copy, visitor)
+            path = await anyio.to_thread.run_sync(_new_copy, visitor, _address(scope))
             if path is None:
-                from starlette.responses import PlainTextResponse
-                return await PlainTextResponse("The demo is busy - try again in a minute", status_code=503,
-                                               headers={"Retry-After": "60"})(scope, receive, send)
+                return await _refuse(scope, "The demo is busy - try again later", 503)(scope, receive, send)
             new = visitor
         if path is None:
             return await self.app(scope, receive, send)
         _touch(path)
+        length = 0
+        if scope["method"] not in ("GET", "HEAD", "OPTIONS"):
+            import anyio
+            headers = dict(scope.get("headers", []))
+            # every visitor is the admin here, whom BodyLimit lets send a
+            # file of any size. A browser always says how much it's sending,
+            # and the server holds it to that
+            declared = headers.get(b"content-length", b"0")
+            if b"transfer-encoding" in headers or not declared.isdigit():
+                return await _refuse(scope, "The size of the request is missing", 411)(scope, receive, send)
+            length = int(declared)
+            if not await anyio.to_thread.run_sync(_take, visitor, path, length):
+                return await _refuse(scope, "Your copy of the demo is full", 413)(scope, receive, send)
 
         async def send_with_cookie(message):
             if new and message["type"] == "http.response.start":
@@ -3121,3 +3218,5 @@ class Sandbox:
             await self.app(scope, receive, send_with_cookie)
         finally:
             config.VISITOR_DIR.reset(token)
+            if length:
+                _taken(visitor, length)
