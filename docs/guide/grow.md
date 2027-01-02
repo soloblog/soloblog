@@ -158,9 +158,9 @@ free plan, for example, sends 100 emails a day. When the limit is
 reached, Soloblog stops and sends the rest automatically the next day. Until
 then, the post's settings and **Newsletter** show how many it has reached.
 
-**Members on too?** The sign-up box becomes a way to join: readers who
-type their email become members and get your new posts, unless they
-untick **Email me new posts**.
+**Do you let readers become members as well?** The sign-up box then also
+makes them members: a reader who types their email joins your site and
+gets your new posts, unless they unselect **Email me new posts**.
 
 **Already use Buttondown, Kit, Mailchimp or Substack?** Choose it under
 **Readers subscribe with**. The same sign-up box sends readers to that
@@ -207,8 +207,8 @@ their email address. To sign in, they get a link or a code by email, so
 they don't need a password. Someone who asks to sign in with an address
 that isn't a member's gets an email saying so, with a link to join.
 
-**Signing in on a shared computer?** Members can untick **Keep me signed
-in** on the sign-in page. They're then signed out when they close the
+**Signing in on a shared computer?** Members can unselect **Keep me
+signed in** on the sign-in page. They're then signed out when they close the
 browser; otherwise they stay signed in for 180 days.
 
 Anyone who isn't a member sees the start of a members post, then a box
@@ -323,7 +323,9 @@ webmentions**. Their likes, reposts and replies then show under your
 posts. With **Approve replies and mentions first** on, they wait in the
 **Mentions** tab of **Comments** for you to approve.
 
-Both need your site at a public `https://` URL.
+The fediverse and webmentions both need your site to be online at a
+public `https://` URL. They don't work while it runs only on your own
+computer.
 
 ## Show up in search engines
 

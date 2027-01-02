@@ -42,7 +42,7 @@ yours, and the template stays as it was.
 
 **Which template?**
 
-- **A recipe** - **Recipe**: the times and servings, ingredients to check off
+- **A recipe** - **Recipe**: the times and servings, ingredients to check
   off, and numbered steps. Readers get a **Print** button at the top, and
   search engines understand it as a recipe.
 - **A resume** - **Resume / CV**: jobs and schooling with their dates, and

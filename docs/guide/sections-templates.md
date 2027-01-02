@@ -305,7 +305,7 @@ Images that change as the text scrolls - a way to walk readers through
 a tour, a process or a project, one step at a time. Under the heading,
 write each step as `### A heading`, with one image and a few lines of
 text under it; a link on its own line becomes the step's button. Text
-before the first step show above the story.
+before the first step shows above the story.
 
 - **On a wide screen**, the text scrolls in a column on the left while
   the image for the step being read stays in view on the right, whole
@@ -332,18 +332,19 @@ before the first step show above the story.
   their browser not running scripts - nothing is held or fades. Each
   step shows its image and its text, one after another.
 
-A story is as wide as the screen, so write its images to fill one: tall
-ones read best on a phone. For a screenshot, give the image a phone
-version so a phone shows a phone-shaped one. `Width: Wide` or `Column`
+A story is as wide as the screen, so choose images that fill one: on a
+phone, tall images work best. For a screenshot, give the image a phone
+version - a taller one that only phones show. `Width: Wide` or `Column`
 keeps it narrower.
 
 ### Section: Hero
 
-A big heading, a line and a button over an image, across the whole
-screen. Under the heading: an image, a line and a link for the button,
-or a Buttons line for two - the `##` heading is the big heading. A Call to action or a Image and
-text with `Style: Cover` is shown the same way. Over the image, the words
-sit in a box in your site's colours, so they read on any image.
+A big heading, a line and a button over an image, across the whole screen.
+Under the heading: an image, a line and a link for the button, or a
+Buttons line for two - the `##` heading is the big heading. A Call to
+action or an Image and text with `Style: Cover` is shown the same way.
+Over the image, the words sit in a box in your site's colours, so they
+read on any image.
 
 `Style: Window` is the opening of a launch or product page: the image
 is framed like an app window, with a soft glow, under a very big heading.
@@ -359,7 +360,7 @@ A Window hero also reads:
 
 ### Section: Bento grid
 
-Tiles of different sizes, the first one big. Each item: `### A tile`, a
+Tiles of different sizes, the first one big. Each item: `### A tile`, an
 image if you like, a line and a link. It runs wide.
 
 ### Section: Recipe facts

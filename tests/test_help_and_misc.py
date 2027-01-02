@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from soloblog import config
 from soloblog import settings
@@ -706,3 +707,23 @@ def test_helps_contents_are_the_headings_words_only(admin):
     assert words and not any("svg]" in w or "rotate" in w or '">' in w for w in words), words[:5]
     # nothing a tag-stripper reads as text: no > inside a class
     assert not re.search(r'class="[^"]*>[^"]*"[^>]*data-(fold|toc)-toggle|data-(fold|toc)-toggle[^>]*class="[^"]*>', html)
+
+
+def test_docs_have_no_doubled_words_or_a_before_a_vowel():
+    """"check off off", "a image": slips a spelling check passes over."""
+    import glob
+    files = glob.glob("docs/guide/*.md") + ["docs/FAQ.md", "docs/DEPLOYMENT.md", "docs/SPONSORS.md", "README.md"]
+    wrong = []
+    for name in files:
+        text = re.sub(r"```.*?```|`[^`]*`", "`", Path(name).read_text(encoding="utf-8"), flags=re.S)
+        wrong += [f"{name}: {' '.join(m.group(0).split())}" for m in re.finditer(
+            # "show Sign in in the header" and "that that" can be right
+            r"\b(?!(?:in|that|had)\b)([a-z]+)[ \t]*\n?[ \t]*(?<=\s)\1\b|\ba\s+\**(?:image|email|icon|author|album|address|archive|editor)\b", text, re.I)]
+    assert not wrong, "\n".join(wrong)
+
+
+def test_the_guide_has_one_word_for_a_box_and_for_the_colours_menu():
+    import glob
+    for name in glob.glob("docs/guide/*.md") + ["docs/FAQ.md", "docs/DEPLOYMENT.md"]:
+        text = Path(name).read_text(encoding="utf-8")
+        assert not re.search(r"\bun-?tick|\bdeselect|theme\s+switcher", text, re.I), name

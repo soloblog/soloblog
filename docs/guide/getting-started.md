@@ -139,8 +139,8 @@ the admin, under three small headings:
 | | Settings | Everything about your site, one page at a time |
 | | Help | This guide, common questions, hosting and more |
 
-At the bottom of the menu are **Getting started** (until you choose **Don't show again**
-it), **View your site** and **Log out**.
+At the bottom of the menu are **Getting started** (until you choose
+**Don't show again**), **View your site** and **Log out**.
 
 **Comments** and **Contact messages** show a number when something new is
 waiting for you.
