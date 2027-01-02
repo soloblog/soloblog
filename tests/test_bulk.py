@@ -328,7 +328,7 @@ def test_lists_search_filter_and_sort(admin):
     members.add("zed@sorting.test", "Zed")
     members.add("amy@sorting.test", "Amy")
     html = admin.get("/admin/members?sort=name&q=sorting.test").text
-    assert html.index("amy@sorting.test") < html.index("zed@sorting.test") and "Search by email or name" in html
+    assert html.index("amy@sorting.test") < html.index("zed@sorting.test") and "Search members" in html
 
     newsletter.subscribe_confirmed("in@example.com")
     newsletter.subscribe("waiting@example.com")

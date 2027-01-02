@@ -740,11 +740,12 @@ def members_page(session, q: str = "", status: str = "", page: int = 1, sort: st
                                    ("New this month", f"{n['new']:,}"),
                                    ("Monthly revenue", " + ".join(pay.money(a, c) for c, a in revenue.items()))
                                    if revenue else (None, None)) if label],
-            cls="stats stats-vertical sm:stats-horizontal w-full bg-base-100 border-[length:var(--border)] "
-                "border-base-300 mb-4"),
+            # two by two on a phone, as Stats has them
+            cls="stats max-sm:grid-cols-2 max-sm:grid-flow-row max-sm:[&>.stat]:border-0 max-sm:[&>.stat]:px-4 w-full bg-base-100 "
+                "border-[length:var(--border)] border-base-300 mb-4"),
         Div(add, cls="mb-4"),
         tabs,
-        ListToolbar([SearchField(q, "Search by email or name…", "/admin/members",
+        ListToolbar([SearchField(q, "Search members…", "/admin/members",
                                  {k: v for k, v in (("status", status), ("sort", sort)) if v}),
                      FilterSelect("Sort", "sort", MEMBER_SORTS, sort,
                                   f"/admin/members?status={status}&q={quote(q)}&sort=")]),

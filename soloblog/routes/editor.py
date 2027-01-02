@@ -2235,7 +2235,7 @@ def manage_posts(session, status: str = "all", sort: str = "newest", tag: str = 
         all_tags = posts.top_tags(40, keep=tag)
         tag_filter = FilterSelect("Tag", "tag", [("", "All")] + [(t, t) for t in all_tags], tag,
                                   without("tag") + "&tag=") if all_tags else None
-        search_box = SearchField(q, "Search posts and pages…", "/admin/posts",
+        search_box = SearchField(q, "Search posts…", "/admin/posts",
                                  {"status": status, "sort": sort, "tag": tag, "access": access, "kind": kind})
         total = posts.count_by_status(status, tag, q, access, kind)
         noun = {"posts": "post", "pages": "page", "series": "post"}.get(kind, "post")

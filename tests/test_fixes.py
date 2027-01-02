@@ -1184,7 +1184,7 @@ def test_type_filter_shows_only_posts_pages_or_series(admin):
     try:
         html = admin.get("/admin/posts?kind=posts&q=kindonly").text
         assert "Kindonly plain post" in html and "Kindonly pinned post" in html and "Kindonly about page" not in html
-        assert 'placeholder="Search posts and pages…"' in html
+        assert 'placeholder="Search posts…"' in html
         html = admin.get("/admin/posts?kind=pages&q=kindonly").text
         assert "Kindonly about page" in html and "Kindonly plain post" not in html and "1 page " in html
         html = admin.get("/admin/posts?kind=series&q=kindonly").text

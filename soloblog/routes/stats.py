@@ -249,7 +249,7 @@ def stats_page(session, range: str = "30d"):
                      f"{pending} waiting for approval" if pending else None),
             # two by two on a phone, without the dividers - they'd run
             # down the card's edge on the second row
-            cls="stats max-sm:grid-cols-2 max-sm:grid-flow-row max-sm:[&>.stat]:border-0 w-full bg-base-100 "
+            cls="stats max-sm:grid-cols-2 max-sm:grid-flow-row max-sm:[&>.stat]:border-0 max-sm:[&>.stat]:px-4 w-full bg-base-100 "
                 "border-[length:var(--border)] border-base-300 mb-3"
         ),
         Div(ViewsChart(series, range_key), TopPosts(recent, range_label), SourcesCard(series[0]["start"], range_label, range_key),

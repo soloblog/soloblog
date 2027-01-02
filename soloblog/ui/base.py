@@ -388,10 +388,11 @@ def SearchField(value, placeholder, go, keep: dict):
     still work. keep: the other filters it leaves as they are."""
     return Form(
         # the id lets the box stay as it is while the list swaps (LIVE_JS)
-        SearchBox("w-56", name="q", value=value, placeholder=placeholder, autocomplete="off",
+        SearchBox("w-full sm:w-56", name="q", value=value, placeholder=placeholder, autocomplete="off",
                   aria_label=placeholder.rstrip("…"), data_live_search=True, id="live-search"),
         *[Input(type="hidden", name=k, value=v) for k, v in keep.items()],
-        action=go, method="get", role="search"
+        # on a phone it has the room the buttons beside it leave
+        action=go, method="get", role="search", cls="max-sm:flex-1 max-sm:min-w-48"
     )
 
 

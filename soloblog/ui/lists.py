@@ -114,7 +114,7 @@ def ListToolbar(filters=(), actions=None, filtered=False):
             Div(*rest, cls="contents max-sm:hidden max-sm:peer-checked:flex "
                            "max-sm:flex-wrap max-sm:items-center max-sm:gap-2 max-sm:w-full")]
     return Div(
-        Div(*filters, cls="flex flex-wrap items-center gap-2"),
+        Div(*filters, cls="flex flex-wrap items-center gap-2 max-sm:flex-1"),
         Div(actions, cls="ms-auto") if actions is not None else None,
         cls="flex flex-wrap items-center justify-between gap-2 mb-3"
     )
