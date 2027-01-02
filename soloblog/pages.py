@@ -2923,8 +2923,9 @@ _SCROLL_WORDS_INNER = "group-data-[live]/story:max-w-xl @5xl:group-data-[live]/s
 # --story-h is the area's height, the most a picture may take.
 _SCROLL_FRAME = ("group/frame absolute inset-x-3 top-4 bottom-0 flex items-start justify-center "
                  "[--story-h:calc(100svh-var(--header-h,0px)-1rem)] "
-                 # the one going shrinks a little as it fades; the next comes in at its size
-                 "opacity-0 scale-[0.96] pointer-events-none transition-[opacity,scale] duration-700 "
+                 # the one going shrinks a little as it fades; the next comes in at its size, once it has
+                 "opacity-0 scale-[0.96] pointer-events-none transition-[opacity,scale] duration-200 "
+                 "data-[active]:duration-300 data-[active]:delay-150 "
                  "motion-reduce:transition-none motion-reduce:scale-100 data-[active]:opacity-100 "
                  "data-[active]:scale-100 data-[active]:transition-opacity "
                  "@5xl:inset-0 @5xl:items-start "
@@ -2990,6 +2991,9 @@ def _render_story(out, row, s, html, toc, logged_in, series):
         marks.append(Span(data_story_mark=str(n), cls="block w-1 rounded-full bg-base-content/20 h-4 "
                           "data-[active]:h-10 data-[active]:bg-primary transition-all duration-500 "
                           "motion-reduce:transition-none"))
+    # and goes, before the next one comes in, on that one's timeline
+    for n, frame in enumerate(frames[:-1]):
+        frame.attrs["style"] = "; ".join(filter(None, [frame.attrs.get("style"), f"--story-next: --story-pic-{n + 1}"]))
     if not steps:
         out["body"] = _prose(intro) or Div()
         return

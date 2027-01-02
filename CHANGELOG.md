@@ -14,6 +14,11 @@ versions may include breaking changes; they'll always be listed here.
 - **Update now** is in Settings > Integrations > Updates and in Site
   health too, with the version your site runs
 
+### Changed
+
+- In a Story, one image goes before the next comes in, instead of the two
+  showing through each other
+
 ### Fixed
 
 - **Update now** waits for your answer: it started the update while it was

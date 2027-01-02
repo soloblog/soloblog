@@ -129,6 +129,19 @@ def test_a_story_changes_its_picture_as_the_words_scroll(owner, browser, site, t
     wide.go(f"/post/{slug}")
     story = wide.page.locator("[data-story][data-live]")
     assert story.count() == 1
+    # one picture at a time: the one before has gone when the next comes in, never one through the other
+    seen = wide.page.evaluate("""async () => {
+      const pictures = [...document.querySelectorAll('[data-story-picture]')], seen = [];
+      const from = document.querySelector('[data-story]').getBoundingClientRect().top + scrollY, back = scrollY;
+      for (let y = from; y < from + innerHeight * 2; y += 40) {
+        scrollTo({top: y, behavior: 'instant'});
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        seen.push(pictures.map(p => getComputedStyle(p).opacity * getComputedStyle(p.firstElementChild).opacity));
+      }
+      scrollTo({top: back, behavior: 'instant'});
+      return seen; }""")
+    assert all(sorted(now)[-2] < 0.1 for now in seen), seen
+    assert {now.index(max(now)) for now in seen} >= {0, 1}  # and it did change
     # it starts right under what's above it: the picture is held at the top of its space, so none
     # of that space's empty top is left under the heading
     wide.page.wait_for_function("() => { const i = document.querySelector('[data-story-picture] img'); "

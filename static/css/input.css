@@ -892,10 +892,11 @@ html {
    away. Each picture after the first comes in with the step that brings
    it, tied to that step's own timeline (named on the step, shared across
    the story by timeline-scope, both from pages._render_story) - in with
-   its words and out again as they go back down, a later picture over the
-   one before - a fade only, the scroll being the movement. Without it, or with Animations off, the picture being read
-   fades in on its own, and the one going shrinks a little as it fades
-   (pages._SCROLL_FRAME).
+   its words and out again as they go back down - a fade only, the scroll
+   being the movement. The one before goes first, on the same timeline
+   (--story-next): two screenshots fading across each other were both
+   unreadable, one's words over the other's. Without it, or with Animations off, the picture being read
+   fades in on its own once the one going has (pages._SCROLL_FRAME).
    Near a step, the page comes to rest with it in place - proximity, never
    forced, only under a finger, and only while a live story fills the window
    (MOTION_JS marks <html>, not a :has() rule, which would restyle the whole
@@ -919,7 +920,7 @@ html {
 }
 @supports (animation-timeline: view()) and (timeline-scope: none) {
   @media (prefers-reduced-motion: no-preference) {
-    html[data-animate] [data-story][data-live] [data-story-picture][style*="--story-pic"] {
+    html[data-animate] [data-story][data-live] [data-story-picture][style*="--story-pic:"] {
       animation: story-picture-phone linear both;
       animation-timeline: var(--story-pic);
       animation-range: cover 0% cover 100%;
@@ -927,23 +928,41 @@ html {
       transition: none;
     }
     @container (min-width: 64rem) {
-      html[data-animate] [data-story][data-live] [data-story-picture][style*="--story-pic"] {
+      html[data-animate] [data-story][data-live] [data-story-picture][style*="--story-pic:"] {
         animation-name: story-picture;
+      }
+    }
+    html[data-animate] [data-story][data-live] [data-story-picture][style*="--story-next:"] > div {
+      animation: story-picture-out-phone linear both;
+      animation-timeline: var(--story-next);
+      animation-range: cover 0% cover 100%;
+    }
+    @container (min-width: 64rem) {
+      html[data-animate] [data-story][data-live] [data-story-picture][style*="--story-next:"] > div {
+        animation-name: story-picture-out;
       }
     }
     /* under the ones that come in, the first is always there */
     html[data-animate] [data-story][data-live] [data-story-picture="0"] { opacity: 1; scale: 1; transition: none; }
   }
 }
-/* in as the step's words rise to rest (story-words), and no further - a
-   later picture covers it */
+/* as the step's words rise to rest (story-words): the picture before goes,
+   then the step's own comes in */
+@keyframes story-picture-out-phone {
+  0%, 33% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
 @keyframes story-picture-phone {
-  0%, 34% { opacity: 0; }
-  48%, 100% { opacity: 1; }
+  0%, 39% { opacity: 0; }
+  46%, 100% { opacity: 1; }
+}
+@keyframes story-picture-out {
+  0%, 25% { opacity: 1; }
+  32%, 100% { opacity: 0; }
 }
 @keyframes story-picture {
-  0%, 26% { opacity: 0; }
-  40%, 100% { opacity: 1; }
+  0%, 31% { opacity: 0; }
+  38%, 100% { opacity: 1; }
 }
 @keyframes story-words-phone {
   0%, 34% { opacity: 0; translate: 0 32px; }
