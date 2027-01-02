@@ -7,6 +7,7 @@ from fasthtml.common import *
 from soloblog import csp
 from soloblog import gallery
 from soloblog import i18n
+from soloblog import images
 from soloblog import js
 from soloblog import newsletter
 from soloblog.actions import on
@@ -418,7 +419,7 @@ def AuthorPanel(s):
         return None
     avatar = s.get("author_avatar_url")
     return Div(
-        Div(Div(Img(src=avatar, alt="", cls="object-cover"), cls="w-12 rounded-full"), cls="avatar")
+        Div(Div(Img(src=images.thumb(avatar), alt="", cls="object-cover"), cls="w-12 rounded-full"), cls="avatar")
         if avatar else None,
         P(s.get("author_name") or s["site_title"], cls="font-semibold text-sm"),
         P(s.get("author_bio"), cls="text-sm text-base-content/70") if s.get("author_bio") else None,
@@ -710,7 +711,7 @@ def AuthorBio(settings):
         Div(
             # self-start on the photo too: daisyUI's .avatar centres itself,
             # whatever the row says
-            Div(Div(Img(src=avatar, alt="", cls="object-cover"), cls="w-12 rounded-full"), cls="avatar self-start") if avatar else None,
+            Div(Div(Img(src=images.thumb(avatar), alt="", cls="object-cover"), cls="w-12 rounded-full"), cls="avatar self-start") if avatar else None,
             Div(
                 P(settings.get("author_name") or settings["site_title"], cls="font-semibold text-sm"),
                 P(settings.get("author_bio"), cls="text-sm text-base-content/70") if settings.get("author_bio") else None,

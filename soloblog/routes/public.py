@@ -657,7 +657,7 @@ def links_page(session, hdrs):
     return Layout(
         Div(
             # who you are, one part
-            Div(Div(Div(Img(src=avatar, alt=name, cls="object-cover"), cls="w-24 rounded-full"), cls="avatar")
+            Div(Div(Div(Img(src=images.thumb(avatar), alt=name, cls="object-cover"), cls="w-24 rounded-full"), cls="avatar")
                 if avatar else None,
                 H1(name, cls=LIST_TITLE_CLS),
                 P(s["author_bio"], cls="text-sm text-base-content/70") if s["author_bio"] else None,

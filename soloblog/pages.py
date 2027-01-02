@@ -1630,12 +1630,18 @@ def _numbers(body):
 _LOGO = re.compile(r'(?:<a href="([^"]+)"[^>]*>\s*)?(<img\b[^>]*>)(?:\s*</a>)?', re.S)
 
 
+def _shown_at(img, width):
+    """An <img> told it shows this wide, so the browser picks a small copy -
+    it thinks a picture in a post is as wide as the column."""
+    return re.sub(r'\bsizes="[^"]*"', f'sizes="{width}"', img)
+
+
 def _logos(body):
     """A row of logos ("As seen in"), each its image - a link if it has one."""
     logos = [(href, img) for href, img in _LOGO.findall(body)]
     rest = _LOGO.sub("", body)
     rest = re.sub(r"<p>\s*</p>|<figure\b[^>]*>\s*(?:<figcaption\b.*?</figcaption>)?\s*</figure>", "", rest, flags=re.S)
-    shown = [NotStr(_with_class(img, "h-8 sm:h-10 w-auto max-w-32 object-contain opacity-80"))
+    shown = [NotStr(_with_class(_shown_at(img, "8rem"), "h-8 sm:h-10 w-auto max-w-32 object-contain opacity-80"))
              for _, img in logos]
     # more than fit in a row drift slowly sideways instead (MOTION_JS)
     return Div(_prose(rest, "mb-6 text-center"),
@@ -2260,7 +2266,7 @@ def _render_testimonials(out, row, s, html, toc, logged_in, series):
             Div(NotStr("“"), cls="text-6xl leading-[0.6] text-primary/50 font-serif h-6", aria_hidden="true"),
             # the words are the point: larger than the name under them, as a quote set apart
             _prose(quote, "text-base-content [&_p]:my-1 [&_p]:text-lg sm:[&_p]:text-xl [&_p]:leading-relaxed"),
-            Div(Div(Div(NotStr(_with_class(img, "object-cover")), cls="w-10 rounded-full"),
+            Div(Div(Div(NotStr(_with_class(_shown_at(img, "2.5rem"), "object-cover")), cls="w-10 rounded-full"),
                     cls="avatar shrink-0") if img else None,
                 Div(Div(NotStr(inner), cls="font-semibold text-sm"),
                     Div(NotStr(role), cls="text-xs text-base-content/60") if role else None,

@@ -364,3 +364,24 @@ def test_what_scrolls_sideways_is_reached_by_keyboard_and_named():
     from soloblog import js
     script = js.read("code_copy.js")
     assert script.count("scrollsByKeyboard(") == 3 and "ResizeObserver" in script
+
+
+def test_small_images_load_a_small_copy(admin, client):
+    """A logo or an avatar is drawn a few dozen pixels wide: the header's
+    icon asks for the 400 px copy, a logo's sizes say how wide it shows."""
+    from PIL import Image
+    from soloblog import config, images, pages, settings
+    import os
+    path = os.path.join(config.uploads_dir(), "big-mark.webp")
+    os.makedirs(config.uploads_dir(), exist_ok=True)
+    Image.new("RGB", (1200, 1200), "navy").save(path)
+    before = {k: settings.get(k) for k in ("author_name", "author_avatar_url")}
+    try:
+        assert images.thumb("/uploads/big-mark.webp") == "/uploads/big-mark.webp?w=400"
+        settings.set_many({"author_name": "Mira", "author_avatar_url": "/uploads/big-mark.webp"})
+        html = client.get(f"/post/{save_post(admin, title='With an author', body='Words.')}").text
+        assert 'src="/uploads/big-mark.webp?w=400"' in html and 'src="/uploads/big-mark.webp"' not in html
+        assert pages._shown_at('<img src="/a" sizes="100vw">', "8rem") == '<img src="/a" sizes="8rem">'
+    finally:
+        settings.set_many(before)
+        os.remove(path)

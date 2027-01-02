@@ -2,6 +2,7 @@
 import contextvars
 from fasthtml.common import *
 from soloblog import i18n
+from soloblog import images
 from soloblog.actions import on, EL
 from soloblog import posts
 from soloblog import settings
@@ -283,7 +284,7 @@ TOUCH_LINK = "inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:te
 def _title_block(settings):
     icon = settings.get("header_icon_url")
     return Div(
-        Img(src=icon, cls="h-6 w-6 object-contain rounded shrink-0") if icon else None,
+        Img(src=images.thumb(icon), alt="", cls="h-6 w-6 object-contain rounded shrink-0") if icon else None,
         # a long title shortens with … on a narrow phone instead of
         # pushing the icons off the edge
         A(Span(settings["site_title"], data_site_title=True, cls="truncate"), href="/",
