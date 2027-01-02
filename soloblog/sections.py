@@ -373,6 +373,20 @@ def write_out_options(text: str) -> str:
     return "\n".join(out)
 
 
+# "Section: End" on a line of its own: the section stops there, and what
+# follows is plain writing again, with no heading needed. render.py gives it
+# a paragraph to itself whatever it's written against
+END = "End"
+END_LINE = re.compile(r"^Section:[ \t]*End[ \t]*$", re.M | re.I)
+END_HTML = f"<p>Section: {END}</p>"
+
+
+def split_end(body: str):
+    """(a section's html, the plain writing after its "Section: End")."""
+    own, _, after = body.partition(END_HTML)
+    return own, after.replace(END_HTML, "").strip()
+
+
 def search_words(key) -> tuple:
     """What the / menu finds a kind by, besides its label."""
     entry = REGISTRY[key]
@@ -453,7 +467,7 @@ def only_own_lines(lines: str) -> bool:
     for key, _, value in found:
         key, value = key.strip().lower(), value.strip()
         if key == "section":
-            ok = value.lower() in NAMES
+            ok = value.lower() in NAMES or value.lower() == END.lower()
         else:
             name = next((n for n in OPTIONS if n.lower() == key), None)
             ok = bool(name) and accepts(name, value) and (OPTIONS[name]["type"] == "choice" or has_section

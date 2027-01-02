@@ -17,6 +17,8 @@ versions may include breaking changes; they'll always be listed here.
 - **Check before publishing**: switching **Published** on lists images
   without alt text, links that go nowhere, a template's sample text and a
   missing summary, and takes you to each one
+- **End of section** in Insert, or a line that says `Section: End`: ordinary
+  writing can follow a section without a heading
 - **Open source licences**, linked from Help and Site health: every project
   Soloblog is made with, and its licence
 

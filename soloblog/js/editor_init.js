@@ -820,6 +820,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (/^#{1,2}[ \t]/.test(t)) { heads.push(i); last = i; continue; }
       m = /^Section:[ \t]*(\S.*?)[ \t]*$/i.exec(t);
       if (!m) continue;
+      // Section: End - the section stops here, as at a heading
+      if (/^end$/i.test(m[1])) { heads.push(i); continue; }
       // the heading straight above it, empty lines between allowed
       var above = last > -1 && /^##[ \t]/.test(cm.getLine(last));
       for (var k = last + 1; above && k < i; k++) if (cm.getLine(k).trim()) above = false;

@@ -21,7 +21,8 @@ line for every option it has - see [Default](#default).
 
 Each section is a `##` heading with a `Section:` line under it saying
 what kind it is. Its items are `###` headings. It runs until the next
-`##` - to carry on with ordinary writing after it, start a new heading:
+`##`. To carry on with ordinary writing after it, start a new heading, or
+put `Section: End` on a line of its own and write under it:
 
 ```markdown
 ## What people say
@@ -34,7 +35,7 @@ Role: Designer
 
 > Best desk I've owned.
 
-## Back to the post
+Section: End
 
 Ordinary writing again.
 ```

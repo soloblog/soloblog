@@ -196,11 +196,15 @@ sections to any post or page.
 
 In your writing, a section starts with a `##` heading, with a line under
 it saying what kind of section it is - for example `Section:
-Testimonials`. The section runs until the next `##` heading. Under that
-line, it has a line for each of its options, set to `Default` and shown
+Testimonials`. The section runs until the next `##` heading, or
+until a line that says `Section: End`. Under its first line, it has a line for each of its options, set to `Default` and shown
 faded - change one to change how the section looks.
 
-**Want ordinary writing after a section?** Start a new `##` heading.
+**Want ordinary writing after a section?** Start a new `##` heading. To
+go on without a heading, put your cursor after the section, select
+**Insert**, then **End of section** - or type `/end`. It adds a line that
+says `Section: End`, which readers don't see, and what you write under it
+is ordinary writing again.
 
 **Want it wider, or set apart?** Change the `Width:` line to `Wide` or
 `Full` to widen it, or the `Style:` line to `Card` to put it on a card.

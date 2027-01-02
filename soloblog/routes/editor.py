@@ -145,13 +145,15 @@ _HELP = [
     # sections - in any post (sections.REGISTRY), the same list as Insert's
     ("sections", "Sections", [
         (entry["label"], section_registry.markdown(key), f"{entry['about']}.", (f"section-{key}",), None)
-        for key, entry in section_registry.REGISTRY.items()]),
+        for key, entry in section_registry.REGISTRY.items()] + [
+        ("End of section", f"Section: {section_registry.END}", "What follows is plain writing again, with no heading needed.",
+         ("end-section",), None)]),
 ]
 # the editor's own buttons - they change how you write, not what
 # said once at the top of a section, not under every entry
 _HELP_INTRO = {
     "sections": ("In any post or page: a ## heading, then a Section: line saying what kind it is. A section runs to "
-                 "the next ##. The Go to button, beside Insert on the toolbar, jumps to a section. ", "Every section", "/admin/help?tab=sections-templates#sections"),
+                 "the next ##, or to a line that says Section: End. The Go to button, beside Insert on the toolbar, jumps to a section. ", "Every section", "/admin/help?tab=sections-templates#sections"),
 }
 UNLISTED_NOTE = "This page is in the {place}, so anyone can still open it there - it's left out of search and feeds"
 _HELP_EDITOR = ("insert", "preview", "side-by-side", "fullscreen", "clean-block", "undo", "redo")
@@ -323,6 +325,12 @@ def _help_sections():
             P(Span(f"/{_slash_word(cmd)}", cls="font-mono"), " · ", _help_link(f"#section-{_anchor(label)}"),
               cls="text-xs text-base-content/60 mt-1"),
         ), f"{label} {about} {snippet} section {' '.join(cmd['slash'])}", entry["icon"]))
+    end = editor_config.COMMAND["end-section"]
+    rows.append(_help_row(end["label"], end["about"], (
+        _help_example(end["snippet"].strip(), end["label"]),
+        P(Span(f"/{_slash_word(end)}", cls="font-mono"), " · ", _help_link("#sections"),
+          cls="text-xs text-base-content/60 mt-1"),
+    ), f"{end['label']} {end['about']} {' '.join(end['slash'])}", end["icon"]))
 
     def lower(words):
         return words[0].lower() + words[1:]
@@ -1867,7 +1875,8 @@ def section_names(body):
     """The sections a post's text has, by their "Section:" lines, in order."""
     seen = {}
     for name in re.findall(r"(?mi)^Section:[ \t]*(\S[^\n]*?)[ \t]*$", body or ""):
-        seen.setdefault(name.lower(), name)
+        if name.lower() != section_registry.END.lower():
+            seen.setdefault(name.lower(), name)
     return list(seen.values())
 
 

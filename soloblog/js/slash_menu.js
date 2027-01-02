@@ -56,6 +56,8 @@ function setupSlashMenu(mde, slashOn) {
     }
     for (i = at; i >= 0; i--) {
       t = cm.getLine(i);
+      // after the section's end: plain writing again
+      if (/^Section:[ \t]*End[ \t]*$/i.test(t)) return null;
       if (!/^#{1,2}\s/.test(t)) continue;
       if (!/^##\s/.test(t)) return null;
       for (var k = i + 1; k < n && k < i + 4; k++) {
@@ -236,7 +238,7 @@ function setupSlashMenu(mde, slashOn) {
         }
         if (fence) continue;
         m = /^(Section:[ \t]*)(\S.*?)[ \t]*$/i.exec(t);
-        if (!m) continue;
+        if (!m || /^end$/i.test(m[2])) continue;
         if (!OPTIONS.kinds[m[2].toLowerCase()]) {
           flag(i, m[1].length, t.length, 'Soloblog doesn\'t know this kind of section - Insert > Sections lists them');
         }

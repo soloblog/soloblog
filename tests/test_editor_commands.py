@@ -720,7 +720,7 @@ def test_nothing_in_the_editor_depends_on_a_layout():
 
 def test_sections_are_offered_in_every_post():
     # sections work in any post: always in Insert, the same list everywhere
-    own = [c for c in COMMANDS if c["group"] == "Sections"]
+    own = [c for c in COMMANDS if c["group"] == "Sections" and c["id"] != "end-section"]
     assert len(own) == len(sections.REGISTRY) and all(c["snippet"] for c in own)
     by_id = {c["id"]: c for c in own}
     assert "pricing" in by_id["section-pricing"]["slash"] and "plans" in by_id["section-pricing"]["slash"]
@@ -731,7 +731,7 @@ def test_sections_are_offered_in_every_post():
     assert "'Sections'" in editor.SLASH_MENU_JS
     # Help lists every one, as Insert does
     help_sections = dict((key, items) for key, _, items in editor._HELP)["sections"]
-    assert [ids for *_, ids, _ in help_sections] == [(c["id"],) for c in own]
+    assert [ids for *_, ids, _ in help_sections] == [*((c["id"],) for c in own), ("end-section",)]
 
 
 def test_a_long_title_wraps():

@@ -1195,3 +1195,53 @@ def test_a_storys_pictures_come_in_with_the_scroll(admin, client):
     assert 'style="--story-pic: --story-pic-2"' in page
     css = Path("static/css/input.css").read_text()
     assert "animation-timeline: var(--story-pic)" in css and "@keyframes story-picture" in css
+
+
+# ---- Section: End - plain writing after a section, without a heading
+
+def test_a_section_ends_where_it_says(admin, client):
+    from conftest import save_post
+    body = ("## Questions\n\nSection: FAQ\nWidth: Wide\n\n### Is it free?\nYes.\n- one\nsection: end\nPlain **words** after.\n\n"
+            "## Plans\n\nSection: Pricing\n\n### Basic\n\nPrice: Free\n")
+    page = client.get(f"/post/{save_post(admin, title='It ends', body=body)}").text
+    page = page[page.index("data-post-body"):]
+    assert "Section: End" not in page and "section: end" not in page
+    words = page.index("Plain <strong>words</strong> after.")
+    assert page.index('data-section="faq"') < words < page.index('data-section="pricing"')
+    # in the writing's own text styling, not inside the section's box
+    from soloblog import pages
+    spans = pages._section_spans(page[page.index(">") + 1:])
+    assert len(spans) == 2 and not any(a <= words - page.index(">") - 1 < b for a, b in spans)
+
+
+def test_an_end_with_no_section_or_in_code(admin, client):
+    from conftest import save_post
+    page = client.get("/post/" + save_post(admin, title="Nothing to end", body=(
+        "Before.\n\nSection: End\n\nAfter.\n\n## Plain\n\nSection: End\n\nMore.\n\n```\nSection: End\n```"))).text
+    assert page.count("Section: End") == 1 and "After." in page and "More." in page
+
+
+def test_the_end_stays_out_of_excerpts_feeds_and_the_list_of_sections():
+    from soloblog.render import excerpt, render_post, without_section_lines_text
+    from soloblog.routes.editor import section_names
+    body = "## Q\n\nSection: FAQ\n\n### A?\nYes.\n\nSection: End\n\nAfter."
+    assert excerpt(render_post(body)[0]) == "Yes. After."
+    assert "Section" not in without_section_lines_text(body)
+    assert section_names(body) == ["FAQ"]
+
+
+def test_a_translation_keeps_the_end_where_it_was(admin, client, monkeypatch):
+    from conftest import save_post
+    from soloblog import settings, translate
+    monkeypatch.setattr(translate, "translate_texts", lambda texts, *a, **k: [t.replace("Section: End", "Fin") for t in texts])
+    settings.set_many({"translate_provider": "deepl", "translate_api_key": "k:fx", "translate_languages": "es"})
+    try:
+        slug = save_post(admin, title="Ends in Spanish", body=(
+            "## Q\n\nSection: FAQ\n\n### A?\nYes.\n\nSection: End\n\nAfter the questions."))
+        translate.wait()
+        page = client.get(f"/es/post/{slug}").text
+        page = page[page.index("data-post-body"):]
+        assert "Fin" not in page and "Section:" not in page
+        assert 'data-section="faq"' in page and "After the questions." in page
+    finally:
+        settings.set_many({"translate_provider": "", "translate_languages": ""})

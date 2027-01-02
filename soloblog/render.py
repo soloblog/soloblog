@@ -542,7 +542,9 @@ def _render_post(body: str):
     toc extension's output only lives on that instance (.toc_tokens)."""
     from soloblog import images, settings
     body, saved = _protect(body, math=settings.get("markdown_math") == "1")
-    body = _list_after_paragraph(body)
+    parts = _CODE.split(body)
+    parts[::2] = [sections.END_LINE.sub(f"\n\nSection: {sections.END}\n\n", part) for part in parts[::2]]
+    body = _list_after_paragraph("".join(parts))
     # U+FE0E asks for the text form of ↩ - some systems draw an emoji otherwise
     md = markdown.Markdown(extensions=POST_EXTENSIONS,
                            extension_configs={"footnotes": {"BACKLINK_TEXT": "\u21a9\ufe0e"}, **EXTRAS_CONFIG})

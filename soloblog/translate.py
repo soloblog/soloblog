@@ -146,6 +146,8 @@ def _hold_section_lines(html: str):
     held = {}
 
     def hold(m):
+        if m.group(0).strip() == sections.END_HTML:
+            return m.group(0)
         if not sections.only_own_lines(m.group(1)):
             return m.group(0)
         held[html[:m.start()].count("</h2>")] = m.group(0)
@@ -172,7 +174,7 @@ def _restore_section_lines(html: str, held: dict) -> str:
 
 def translate_post(slug: str, lang: str, s=None):
     """Makes (or remakes) one post's translation. Raises TranslateError."""
-    from soloblog import posts
+    from soloblog import posts, sections
     from soloblog.render import ALLOWED_ATTRS, ALLOWED_TAGS, render_post
     s = s or settings.get_all()
     row = posts.get_post(slug)
@@ -184,10 +186,13 @@ def translate_post(slug: str, lang: str, s=None):
     source = site_language(s)
     title, summary = translate_texts([row["title"], row["summary"] or " "], lang, source, html=False, s=s)
     html, held = _hold_section_lines(html)
-    pieces = translate_texts(_chunks(html), lang, source, html=True, s=s)
+    # a section's end stays between the words it's between: each side is its own pieces
+    sides = [_chunks(side) for side in html.split(sections.END_HTML)]
+    pieces = iter(translate_texts([c for side in sides for c in side], lang, source, html=True, s=s))
     # the service's html is someone else's - sanitised like any post
-    translated = _restore_section_lines(nh3.clean("".join(pieces), tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS),
-                                        held)
+    translated = _restore_section_lines(sections.END_HTML.join(
+        nh3.clean("".join(next(pieces, "") for _ in side), tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS) for side in sides),
+        held)
     db = get_db()
     db.execute("INSERT INTO post_translations (slug, lang, source_hash, title, summary, html, translated_at) "
                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(slug, lang) DO UPDATE SET source_hash=excluded.source_hash, "

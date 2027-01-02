@@ -518,3 +518,24 @@ def test_the_admin_takes_html_only_through_its_own_policies(owner):
     assert swapped == ['<b class="kept">kept</b>', True]
     w.go("/")
     assert w.page.evaluate("() => trustedTypes.defaultPolicy === null")
+
+
+def test_writing_goes_on_after_a_section_without_a_heading(owner, browser, site):
+    w = owner
+    w.go("/admin/new")
+    _write(w, "Journey end", "## Questions\n\nSection: FAQ\n\n### Is it free?\nYes.\n\n", pasted=True)
+    w.page.keyboard.type("/end")
+    w.page.locator("#slash-list a", has_text="End of section").wait_for()
+    w.page.keyboard.press("Enter")
+    w.page.keyboard.type("Words after the questions.")
+    # the cursor's out of the section: Go to marks none as the one it's in
+    assert w.page.evaluate("() => window._activeEasyMDE.sections().filter(s => s.here).length") == 0
+    w.page.evaluate("() => togglePostSettings(true)")
+    w.page.locator("#post-settings-panel input[name=published]").check()
+    _save(w)
+    reader = Window(browser, site["base"])
+    reader.go("/post/journey-end")
+    words = reader.page.get_by_text("Words after the questions.", exact=True).last
+    assert words.is_visible() and words.evaluate("el => !el.closest('[data-section]')")
+    assert "Section: End" not in reader.page.locator("main").inner_text()
+    reader.close()

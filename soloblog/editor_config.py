@@ -107,6 +107,8 @@ COMMANDS = [
     # post; and in Help
     *[_c(f"section-{key}", entry["label"], entry["about"], "Sections", entry["icon"], None, "##",
          sections.search_words(key), "slash", sections.markdown(key)) for key, entry in sections.REGISTRY.items()],
+    _c("end-section", "End of section", "What follows is plain writing again, with no heading needed", "Sections",
+       "fold-vertical", None, None, ("end", "section", "close"), "slash", f"Section: {sections.END}\n\n"),
     # Undo and Redo are CodeMirror's own keys - listed, not bound again
     _c("undo", "Undo", "Undo the last change", "History", "undo-2", "Cmd-Z", place="toolbar"),
     _c("redo", "Redo", "Redo what you undid", "History", "redo-2", "Cmd-Y", place="toolbar"),

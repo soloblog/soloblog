@@ -2006,7 +2006,9 @@ def place_sections(row, s, html, toc, logged_in, series, out):
     intro, secs = sections(html)
     found = [section_registry.section_kind(body) for _, _, body in secs]
     if not any(found):
-        return html
+        # nothing to end
+        return html.replace(section_registry.END_HTML, "")
+    intro = intro.replace(section_registry.END_HTML, "")
     kept = [intro]
     # a page with writing of its own (a plain ##) reads as one post: its
     # sections sit as close as headings, one after another too. The page's
@@ -2017,10 +2019,20 @@ def place_sections(row, s, html, toc, logged_in, series, out):
     # (where in kept, where its outer <div> starts) of a section that's
     # last so far - None once plain writing follows it
     last = None
+    parts = []
     for (h, _, body), kind_text in zip(secs, found):
         if not kind_text:
-            kept.append(h + body)
-            last = None if (h + body).strip() else last
+            parts.append((h + body.replace(section_registry.END_HTML, ""), None))
+            continue
+        kind, text = kind_text
+        text, after = section_registry.split_end(text)
+        parts.append((h, (kind, text)))
+        if after:
+            parts.append((after, None))
+    for h, kind_text in parts:
+        if not kind_text:
+            kept.append(h)
+            last = None if h.strip() else last
             continue
         kind, text = kind_text
         # the first thing on the page has no gap above it
