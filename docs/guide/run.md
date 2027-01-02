@@ -342,8 +342,9 @@ When the update is done, the version number at the bottom of the admin is the
 new one.
 
 **Want to update with one click?** Set it up once in **Settings >
-Integrations** - select **Edit** beside **Updates**. **How to update**
-then becomes an **Update now** button. See
+Integrations** - select **Edit** beside **Updates**. When a new version
+is out, you then get an **Update now** button there, in **Site health**
+and at the bottom of every admin page. See
 [Set up the Update now button](../DEPLOYMENT.md#set-up-the-update-now-button).
 
 **Something wrong after updating?** Go back to the older version, and

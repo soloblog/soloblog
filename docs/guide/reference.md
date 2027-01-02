@@ -516,7 +516,7 @@ Search free photos from Pixabay, Pexels and Unsplash in the image picker. A row 
 
 ### Updates
 
-Gives you an **Update now** button when a new version of Soloblog is out. A row showing whether it's set up; **Edit** opens it.
+Which version of Soloblog your site runs. Once updates are set up, an **Update now** button here installs a new version when one is out - so does the one at the bottom of every admin page, and the one in **Site health**. A row showing whether updates are set up, or the new version; **Edit** opens it.
 
 - **Update hook** - A link your host gives you that redeploys your site (its deploy hook), or Watchtower's URL if you run Soloblog with Docker Compose. See [Set up the Update now button](../DEPLOYMENT.md#set-up-the-update-now-button).
 - **Token** - Watchtower's `WATCHTOWER_HTTP_API_TOKEN`. Empty for a deploy hook.

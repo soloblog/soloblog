@@ -11,6 +11,8 @@ versions may include breaking changes; they'll always be listed here.
 
 - **Update now on Fly.io**: a site on Fly.io can update itself from the
   admin, once its app has an `UPDATE_TOKEN`
+- **Update now** is in Settings > Integrations > Updates and in Site
+  health too, with the version your site runs
 
 ### Fixed
 

@@ -50,6 +50,16 @@ def ErrorPage(code: int, settings, logged_in=False, pinned_tree=()):
     )
 
 
+def UpdateNow(cls="btn btn-sm btn-primary"):
+    """Updates Soloblog in one press - wherever a newer version is spoken
+    of and updates.ready. What it did takes its place."""
+    return Button("Update now", type="button", cls=cls, hx_post="/admin/update", hx_target="this", hx_swap="outerHTML",
+                  # none of a settings form it's in
+                  hx_params="none",
+                  hx_confirm="Update to the new version now? The blog restarts, and is back in a minute or "
+                             "two. A backup first is a good idea while Soloblog is in beta.")
+
+
 def AdminFooter(s):
     """The quiet line at the foot of every admin page: the version (and a
     newer one, with how to get it), Help, where to report a problem or
@@ -58,11 +68,7 @@ def AdminFooter(s):
     return P(f"Soloblog {config.VERSION} · ",
              *([A(f"{newer[0]} is out", href=newer[1], target="_blank", rel="noopener",
                   cls="link link-hover text-primary font-medium"), " · ",
-                # with updates set up (Integrations > Updates), one click
-                Button("Update now", type="button", cls="link link-hover font-medium",
-                       hx_post="/admin/update", hx_target="this", hx_swap="outerHTML",
-                       hx_confirm="Update to the new version now? The blog restarts, and is back in a minute or "
-                                  "two. A backup first is a good idea while Soloblog is in beta.")
+                UpdateNow("link link-hover font-medium")
                 if updates.ready(s) else
                 A("How to update", href="/admin/help?tab=run#update-soloblog", cls="link link-hover"), " · "]
                if (newer := updates.newer()) else []),

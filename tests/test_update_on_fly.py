@@ -89,7 +89,7 @@ def test_never_goes_back_a_version(admin, fly, monkeypatch):
 
 def test_needs_a_token_and_says_how(admin, fly, monkeypatch):
     page = admin.get("/admin/settings?tab=integrations").text
-    assert "set up with your UPDATE_TOKEN" in page and "fm2_secret" not in page
+    assert "set up with your UPDATE_TOKEN" in page and ">Update now<" in page and "fm2_secret" not in page
     assert "fm2_secret" not in admin.get("/admin/health").text
     monkeypatch.setattr(config, "UPDATE_TOKEN", "")
     page = admin.get("/admin/settings?tab=integrations").text
@@ -133,6 +133,22 @@ def test_a_failed_check_is_tried_again_within_the_hour(monkeypatch):
     updates._fetch()
     waits = updates._state["checked"] + updates.DAY - time.time()
     assert 3500 < waits <= 3600 and updates._state["running"] is False
+
+
+def test_update_now_is_wherever_a_new_version_is_named(admin, fly, monkeypatch):
+    def buttons(path):
+        page = admin.get(path).text
+        return page.count(">Update now<"), "1.0.0-beta.2 is out" in page
+    # the page's own, and the line at the bottom
+    assert buttons("/admin/settings?tab=integrations") == (2, True)
+    assert buttons("/admin/health") == (2, True)
+    monkeypatch.setattr(config, "UPDATE_TOKEN", "")
+    assert buttons("/admin/settings?tab=integrations") == (0, True)
+    assert buttons("/admin/health") == (0, True)
+    monkeypatch.setattr(config, "UPDATE_TOKEN", "t")
+    monkeypatch.setattr(config, "VERSION", "1.0.0-beta.2")
+    assert buttons("/admin/settings?tab=integrations") == (0, False)
+    assert buttons("/admin/health") == (0, False)
 
 
 def test_a_button_that_asks_waits_for_the_answer():

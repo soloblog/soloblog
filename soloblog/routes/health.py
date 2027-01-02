@@ -6,7 +6,8 @@ from soloblog import config
 from soloblog import health
 from soloblog import posts
 from soloblog import settings
-from soloblog.ui import Layout, PageHeader, Tabs, TABS_CLS, SettingsPanel, ToggleField, FIELD_GAP, SYNC_SVG, GoLink
+from soloblog import updates
+from soloblog.ui import Layout, PageHeader, Tabs, TABS_CLS, SettingsPanel, ToggleField, FIELD_GAP, SYNC_SVG, GoLink, UpdateNow
 from soloblog.ui import EmptyState, TRASH_SVG, DOWNLOAD_SVG
 from soloblog import tz
 from datetime import datetime
@@ -42,6 +43,8 @@ def CheckRow(r):
     """One check: its icon, what it found and its area; opened, why it
     matters and the way to put it right."""
     action = r.get("action")
+    # a newer version, and updates are set up: the button that installs it
+    update = r["key"] == "updates" and updates.newer() and updates.ready(settings.get_all())
     return Details(
         Summary(
             icon(r["status"]),
@@ -58,10 +61,11 @@ def CheckRow(r):
             # where it's put right is a link; something done here, a button -
             # both at the right, as a card's actions are
             Div(
+                UpdateNow() if update else
                 GoLink(r["fix"], r["href"]) if r.get("fix") and r.get("href") else None,
                 Form(Button(SYNC_SVG, Span(action[0], cls="ml-1"), type="submit", cls="btn btn-sm"),
                      action=action[1], method="post") if action else None,
-                cls="flex flex-wrap items-center justify-end gap-3 mt-3")
+                cls="flex flex-wrap items-center justify-end gap-3 mt-3 text-sm")
             if (r.get("fix") and r.get("href")) or action else None,
             cls="collapse-content"
         ),

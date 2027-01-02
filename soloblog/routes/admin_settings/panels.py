@@ -18,7 +18,7 @@ from soloblog import post_templates
 from soloblog import updates
 from soloblog.formservices import FORWARDERS
 from soloblog.render import FORM_PROVIDERS
-from soloblog.ui import EnglishSelect, SetUpFirst, EMAIL_SETUP, PageField, SecretInput
+from soloblog.ui import EnglishSelect, SetUpFirst, UpdateNow, EMAIL_SETUP, PageField, SecretInput
 from soloblog.ui import TimezoneCombobox, Combobox, SEND_SVG
 from soloblog.ui import SortMoves
 from soloblog.ui.admin import SETTINGS_SECTIONS
@@ -561,15 +561,27 @@ def SmtpFields(s, hidden):
 HOST_SET = "Set on your host. Type one here to use it instead."
 
 
+def _version_line(s):
+    """Which version this is, and a newer one with the button that
+    installs it - or what setting updates up is for."""
+    newer, ready = updates.newer(), updates.ready(s)
+    return Div(
+        P(f"This site runs Soloblog {config.VERSION}. ",
+          Span(A(f"Soloblog {newer[0]}", href=newer[1], target="_blank", rel="noopener", cls="link"), " is out.")
+          if newer else None if ready else "Set up updates to install new versions from here.",
+          cls="text-sm text-base-content/70 flex-1 min-w-48"),
+        UpdateNow() if newer and ready else None,
+        cls=f"flex flex-wrap items-center gap-3 text-sm {FIELD_GAP}")
+
+
 def SecretPanels(s):
     provider = s["email_provider"]
     return Form(
         Div(
             SettingsPanel(
                 "Updates",
-                P("Gives you an Update now button when a new version is out.",
-                  cls=f"text-sm text-base-content/70 {FIELD_GAP}"),
-                P("Update now is set up with your UPDATE_TOKEN on Fly.io." if config.UPDATE_TOKEN else
+                _version_line(s),
+                P("Updates are set up with your UPDATE_TOKEN on Fly.io." if config.UPDATE_TOKEN else
                   "On Fly.io, the button needs an UPDATE_TOKEN secret on your app. ",
                   None if config.UPDATE_TOKEN else
                   A("How to set up Update now on Fly.io", href="/admin/help?tab=deployment#set-up-the-update-now-button",
