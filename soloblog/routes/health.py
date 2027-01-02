@@ -145,7 +145,7 @@ def InfoTab(host=""):
             cls="flex flex-wrap items-center justify-between gap-3 mb-4"),
         *[SettingsPanel(section, Table(Tbody(*[Tr(Th(label, scope="row", cls="font-normal text-base-content/60 w-40"),
                                                   Td(value, cls="break-all")) for label, value in rows]),
-                                       cls="table table-sm"), key=f"health-info-{section.lower()}")
+                                       cls="table table-sm"), key=f"health-info-{section.lower().replace(' ', '-')}")
           for section, rows in health.info()],
         # exactly what's copied of the log, so nothing goes unseen
         SettingsPanel("Recent problems",

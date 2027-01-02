@@ -2293,7 +2293,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // there's room for it - input.css)
     var tabs = document.createElement('div');
     tabs.className = 'editor-tabs group/tabs tabs tabs-border flex-nowrap';
-    tabs.setAttribute('role', 'tablist');
+    // buttons of a toolbar, each on or off: Focus isn't a view, so a list
+    // of tabs held something that wasn't one
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', 'View');
     // the view: Write, Preview or Side by side - Focus is on or off beside it
     var mode = function () { return mde.isSideBySideActive() ? 'side' : mde.isPreviewActive() ? 'preview' : 'write'; };
     [['write', 'Write'], ['preview', 'Preview'], ['side', 'Side by side'], ['focus', 'Focus']].forEach(function (spec) {
@@ -2313,7 +2316,6 @@ document.addEventListener('DOMContentLoaded', function () {
         tab.setAttribute('aria-pressed', 'false');
         tab.addEventListener('click', function () { EasyMDE.toggleFullScreen(mde); cm.focus(); });
       } else {
-        tab.setAttribute('role', 'tab');
         tab.addEventListener('click', function () {
           if (spec[0] !== 'side' && mde.isSideBySideActive()) EasyMDE.toggleSideBySide(mde);
           if (spec[0] === 'side' && !mde.isSideBySideActive()) {
@@ -2338,7 +2340,7 @@ document.addEventListener('DOMContentLoaded', function () {
           return;
         }
         tab.classList.toggle('tab-active', tab.dataset.mode === now);
-        tab.setAttribute('aria-selected', String(tab.dataset.mode === now));
+        tab.setAttribute('aria-pressed', String(tab.dataset.mode === now));
       });
     };
     var viewsSlot = document.getElementById('editor-views');

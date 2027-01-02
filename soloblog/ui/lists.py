@@ -107,7 +107,7 @@ def ListToolbar(filters=(), actions=None, filtered=False):
         # is primary - and not :has() on the row, which restyles the page)
         filters = search + [
             Input(type="checkbox", id="filter-toggle", checked=filtered, data_filter_toggle=True,
-                  cls="peer sr-only"),
+                  cls="peer sr-only sm:hidden"),
             Label("Filter", fr="filter-toggle",
                   cls="btn btn-sm sm:hidden peer-checked:bg-base-300 peer-focus-visible:outline-2 "
                       "peer-focus-visible:outline-offset-2"),

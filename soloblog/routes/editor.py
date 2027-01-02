@@ -1822,7 +1822,7 @@ def EditorPills(where, visibility, password, started_from):
         # screen its tap area reaches past its edges (touch-size, input.css)
         Span(Button(Span(f"Template: {started_from}", data_template_name=True),
                     CHEVRON_DOWN_SVG, type="button", data_open_dialog="template-start-dialog", command="show-modal", commandfor="template-start-dialog", data_tap_area=True,
-                    aria_label="Choose another template",
+                    aria_haspopup="dialog",
                     cls="badge badge-sm badge-outline gap-1 whitespace-nowrap cursor-pointer hover:border-primary"),
              data_tip="Choose another template", cls="tooltip tooltip-bottom") if started_from is not None else None,
         pill("Pinned") if where == "top" else None,

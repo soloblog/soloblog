@@ -404,7 +404,7 @@ html[data-animate][data-focus-mode] :is(.editor-focusbar, .editor-bar, .editor-t
    columns of a few words each */
 @media (width < 64rem) { .EasyMDEContainer .editor-toolbar button.side-by-side { display: none; } }
 /* an empty post's hint (editor_config.prefs_script) */
-.EasyMDEContainer .CodeMirror-placeholder { color: var(--tx-muted-50) !important; }
+.EasyMDEContainer .CodeMirror-placeholder { color: var(--tx-muted-50) !important; opacity: 1; }
 
 /* side by side and fullscreen: EasyMDE puts the toolbar and the preview
    on the same layer, so the preview (later in the page) covered the

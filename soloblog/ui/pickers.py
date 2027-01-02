@@ -160,7 +160,8 @@ def MediaPickerDialog(settings):
                     # instead of resizing (and re-centering) on every switch
                     Div(content, cls="tab-content pt-3 sm:min-h-80"),
                 )],
-                role="tablist", data_scroll_hint=True,
+                # radio buttons by role: the names of the places to pick from
+                role="group", aria_label="Where the image is", data_scroll_hint=True,
                 cls=f"tabs tabs-border tabs-sm min-h-0 overflow-y-auto {SCROLLS}"
             ),
             Div(
