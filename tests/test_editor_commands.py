@@ -734,14 +734,12 @@ def test_sections_are_offered_in_every_post():
     assert [ids for *_, ids, _ in help_sections] == [(c["id"],) for c in own]
 
 
-def test_a_long_title_fades_where_it_goes_on():
-    # a title longer than the line was cut off with nothing to say there
-    # was more (checked in a browser at 1440 and 375 px: faded at the right,
-    # and at both sides once moved along)
+def test_a_long_title_wraps():
+    # a one-line field cut a long title off (journeys/ types one in a browser)
     init = editor.EDITOR_INIT_JS
-    title = init[init.index("heading = document.createElement('input')"):init.index("var placeHeading")]
-    assert "SCROLLS_X" in title and "heading.setAttribute('data-scroll-x', '')" in title
-    assert "_scrollHintX(heading)" in init
+    title = init[init.index("heading = document.createElement('textarea')"):init.index("var placeHeading")]
+    assert "heading.rows = 1" in title and "heading.scrollHeight" in title
+    assert "headingAt.changed()" in title and "new ResizeObserver(" in title
 
 
 def test_media_details_sit_beside_the_page_on_a_wide_screen():

@@ -729,7 +729,7 @@ def test_rows_you_swipe_fade_where_there_is_more(admin):
     assert "".join(re.findall(r"'([^']*)'", copy)) == ui.SCROLLS_X
     assert "function _scrollHintX" in js and "querySelectorAll('[data-scroll-x]')" in js
     init = editor.EDITOR_INIT_JS
-    assert init.count("' + SCROLLS_X") == 3 and "_scrollHintX(row)" in init
+    assert init.count("' + SCROLLS_X") == 2 and "_scrollHintX(row)" in init
     save_post(admin, title="A row to select")
     html = admin.get("/admin/posts").text
     assert "data-scroll-x" in html and ui.SCROLLS_X.split()[1] in html

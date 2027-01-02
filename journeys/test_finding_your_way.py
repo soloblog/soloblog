@@ -279,3 +279,21 @@ def test_a_wide_table_scrolls_with_the_keyboard(owner, browser, site):
                 page.wait_for_function("() => document.activeElement.scrollLeft > 0")
         finally:
             context.close()
+
+
+def test_a_long_title_wraps_as_its_typed(owner):
+    """All of it is in view, a line break pasted in is a space, and Enter
+    goes on to the writing."""
+    owner.go("/admin/new")
+    title = owner.page.locator("[placeholder=Title]")
+    one_line = title.bounding_box()["height"]
+    words = "A title that is a good deal longer than one line of the editor so it goes on to another, and another after"
+    title.fill(words + "\nthat")
+    owner.page.wait_for_function("([el, was]) => el.offsetHeight > was * 1.5", arg=[title.element_handle(), one_line])
+    assert title.evaluate("e => e.scrollHeight <= e.clientHeight + 1")
+    assert owner.page.locator("input[name=title]").input_value() == words + " that"
+    title.press("Enter")
+    owner.page.keyboard.type("The writing.")
+    assert owner.page.evaluate("() => window._activeEasyMDE.value()") == "The writing."
+    title.fill("Short")
+    owner.page.wait_for_function("([el, was]) => el.offsetHeight === was", arg=[title.element_handle(), one_line])

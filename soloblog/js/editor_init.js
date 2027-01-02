@@ -1402,24 +1402,40 @@ document.addEventListener('DOMContentLoaded', function () {
     var titleField = form.querySelector('input[name=title]'), heading = null, headingAt = null;
     var cmFocus = mde.codemirror;
     if (titleField) {
-      heading = document.createElement('input');
-      heading.type = 'text';
+      // a text area one line high that grows: a long title wraps, where a
+      // one-line field cut it off
+      heading = document.createElement('textarea');
+      heading.rows = 1;
       heading.placeholder = 'Title';
       heading.setAttribute('aria-label', 'Title');
       heading.className = 'w-full pointer-coarse:min-h-11 bg-transparent border-0 outline-none p-0 ps-0.75 mb-4 text-2xl sm:text-3xl font-bold ' +
-                          'leading-tight placeholder:text-base-content/50 ' + SCROLLS_X;
-      // a title longer than the line fades at the side it goes on (live.js)
-      heading.setAttribute('data-scroll-x', '');
-      var titleEdges = function () { if (typeof _scrollHintX === 'function') _scrollHintX(heading); };
-      ['input', 'keyup', 'click', 'focus', 'select'].forEach(function (ev) { heading.addEventListener(ev, titleEdges); });
-      // leaving it puts the start of the title back in view
-      heading.addEventListener('blur', function () { setTimeout(titleEdges); });
+                          'leading-tight placeholder:text-base-content/50 block resize-none overflow-hidden';
+      // as tall as its lines, the writing (and an empty post's hint) moved
+      // down to make room
+      var titleWidth = 0, fitTitle = function () {
+        var was = heading.offsetHeight;
+        heading.style.height = 'auto';
+        heading.style.height = heading.scrollHeight + 'px';
+        titleWidth = heading.clientWidth;
+        cmFocus.getWrapperElement().style.setProperty('--title-h',
+          (heading.offsetHeight + parseFloat(getComputedStyle(heading).marginBottom)) + 'px');
+        if (headingAt && heading.offsetHeight !== was) headingAt.changed();
+      };
+      // its width changes with the window, Focus mode and the text's size
+      new ResizeObserver(function () { if (heading.clientWidth !== titleWidth) fitTitle(); }).observe(heading);
       // the heading sits inside the writing's editable area: its typing and
       // composing events stay with it, or the writing reads them too and
       // fast typing dropped characters
       ['keypress', 'beforeinput', 'input', 'compositionstart', 'compositionupdate', 'compositionend', 'paste', 'cut', 'copy']
         .forEach(function (ev) { heading.addEventListener(ev, function (e) { e.stopPropagation(); }); });
       heading.addEventListener('input', function () {
+        // a title is one line: a line break pasted into it is a space
+        if (/[\r\n]/.test(heading.value)) {
+          var at = heading.selectionStart;
+          heading.value = heading.value.replace(/\r\n?|\n/g, ' ');
+          heading.setSelectionRange(at, at);
+        }
+        fitTitle();
         titleField.value = heading.value;
         titleField.dispatchEvent(new Event('input', { bubbles: true }));
       });
@@ -1435,6 +1451,8 @@ document.addEventListener('DOMContentLoaded', function () {
           if (back) { e.preventDefault(); back.focus(); }
           return;
         }
+        // down the title's own lines first, where it has more than one
+        if (e.key === 'ArrowDown' && heading.selectionEnd < heading.value.length && heading.scrollHeight > 1.5 * parseFloat(getComputedStyle(heading).lineHeight)) return;
         if (e.key !== 'Enter' && e.key !== 'ArrowDown' && !(e.key === 'Tab' && !e.shiftKey)) return;
         e.preventDefault();
         cmFocus.focus();
@@ -1443,7 +1461,7 @@ document.addEventListener('DOMContentLoaded', function () {
       titleField.addEventListener('input', function (e) {
         // not while it's the same: setting the value cancels a word being
         // composed and moves the caret, and fast typing lost characters
-        if (e.target !== heading && heading.value !== titleField.value) heading.value = titleField.value;
+        if (e.target !== heading && heading.value !== titleField.value) { heading.value = titleField.value; fitTitle(); }
         document.querySelectorAll('[data-preview-title]').forEach(function (h) {
           h.textContent = titleField.value;
           h.hidden = !titleField.value.trim();
@@ -1465,11 +1483,10 @@ document.addEventListener('DOMContentLoaded', function () {
       // an empty post's grey hint goes under it, not over it
       var wrap = cmFocus.getWrapperElement();
       wrap.classList.add('[&_.CodeMirror-placeholder]:top-(--title-h)!');  // moved down, not pushing the heading
-      wrap.style.setProperty('--title-h', (heading.offsetHeight + parseFloat(getComputedStyle(heading).marginBottom)) + 'px');
+      fitTitle();
     };
     cmFocus.on('changes', placeHeading);
     placeHeading();  // in Write and in Focus alike - there's no other title box
-    if (heading) requestAnimationFrame(function () { if (typeof _scrollHintX === 'function') _scrollHintX(heading); });
     var showTitle = placeHeading;
     // however it's entered or left - the button, the keys, Esc
     new MutationObserver(function () {
