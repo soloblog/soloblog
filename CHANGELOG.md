@@ -24,6 +24,10 @@ versions may include breaking changes; they'll always be listed here.
   without a checked policy" from Soloblog's own script
 - When the check for a new version fails, Soloblog looks again in an hour
   instead of the next day
+- Back to a long page returns to your place at once: with Smooth scrolling
+  on, it scrolled all the way down from the top
+- With Sections appear on, what's on the screen as a page opens no longer
+  shows, disappears and comes in again
 
 ## [1.0.0-beta.2] - 2027-01-02
 

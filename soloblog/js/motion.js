@@ -127,10 +127,11 @@
       });
     }, { rootMargin: '0px 0px -12% 0px' });
     items.forEach(function (n) {
-      // "None" has nothing to wait for; nor has the writing already on the
-      // screen as the page opens - the reader starts reading at once
+      // "None" has nothing to wait for; nor has what's on the screen by now,
+      // or above it - the reader has seen it, and hiding it to bring it in
+      // again is a flash
       if (getComputedStyle(n).getPropertyValue('--reveal').trim() === 'none' ||
-          (n.hasAttribute('data-writing') && n.getBoundingClientRect().top < innerHeight)) {
+          n.getBoundingClientRect().top < innerHeight) {
         n.style.animation = 'none';
         n.setAttribute('data-revealed', '');
       } else seen.observe(n);
@@ -351,7 +352,21 @@
       ['pointerleave', 'focusout'].forEach(function (e) { row.addEventListener(e, function () { run.play(); }); });
     });
   }
-  function start() { watch(); reveal(); stories(); drift(); }
+  // Loaded, and the browser has put the page back where it was (Back, a
+  // reload) or at the heading in its URL: only now does smooth scrolling
+  // start (input.css, data-arrived) - it made that return a glide from the
+  // top - and only now is anything hidden to come in later
+  function arrive() {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        document.documentElement.setAttribute('data-arrived', '');
+        reveal();
+      });
+    });
+  }
+  function start() { watch(); stories(); drift(); }
+  if (document.readyState === 'complete') arrive();
+  else window.addEventListener('load', arrive);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

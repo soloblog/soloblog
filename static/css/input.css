@@ -1160,9 +1160,11 @@ html:not([data-animate]) .collapse::details-content { transition: none !importan
 }
 
 /* Settings > Appearance > Smooth scrolling - never against a reader's
-   own "reduce motion" */
+   own "reduce motion", and only once the page has arrived (data-arrived,
+   MOTION_JS): Back to a long page glided all the way down it from
+   the top, as the browser's own return to the place follows this too */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-smooth-scroll] { scroll-behavior: smooth; }
+  html[data-smooth-scroll][data-arrived] { scroll-behavior: smooth; }
 }
 
 /* Text in theme colours, readable in every theme. The defaults are the

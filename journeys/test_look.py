@@ -378,3 +378,46 @@ def test_a_settings_card_folds_smoothly(owner):
     turned = owner.page.evaluate(FOLD, 120)
     assert shut < max(turned) < full and turned[-1] == shut
     assert owner.page.locator("[data-panel=integrations-stock] h2 > button").get_attribute("aria-expanded") == "false"
+
+
+# every frame from the first paint on: how visible the first section is, and how far down the page is
+WATCH = """window.seen = []; (function frame() {
+  const first = document.querySelector('[data-section]');
+  if (first) seen.push([+getComputedStyle(first).opacity, Math.round(scrollY)]);
+  requestAnimationFrame(frame);
+})();"""
+
+
+def test_a_page_opens_still_and_back_returns_to_the_place(owner, browser, site):
+    """Sections appear: what's on the screen as a page opens stays put - it
+    showed, vanished and came in again. And Back to a place far down a
+    long page is there at once, not a glide from the top past every
+    section coming in."""
+    section = "## Part {n}\n\nSection: Features\nAppear: Rise\n\n### One\n\n" + "A few words.\n\n"
+    long = publish(owner, "A long page of parts", "".join(section.format(n=n) for n in range(1, 31)))
+    other = publish(owner, "Somewhere else", "A short post.")
+    reader = Window(browser, site["base"])
+    reader.page.set_viewport_size({"width": 1280, "height": 900})
+    reader.page.add_init_script(WATCH)
+    reader.go(long)
+    reader.page.wait_for_timeout(1500)
+    shown = [opacity for opacity, _ in reader.page.evaluate("seen")]
+    assert len(shown) > 20 and min(shown) == 1, shown[:60]
+
+    # one further down still comes in as it's scrolled to
+    last = reader.page.locator(".reveal-item").last
+    assert last.get_attribute("data-revealed") is None
+    last.scroll_into_view_if_needed()
+    reader.page.wait_for_timeout(2500)
+    assert last.get_attribute("data-revealed") is not None and last.evaluate("n => n.style.animation") != "none"
+    place = reader.page.evaluate("Math.round(scrollY)")
+    assert place > 2000
+
+    reader.go(other)
+    reader.page.go_back()
+    reader.page.wait_for_timeout(1500)
+    trail = [y for _, y in reader.page.evaluate("seen")]
+    assert abs(trail[-1] - place) < 5
+    # at the top until the browser puts it back, then there: nowhere between
+    assert not [y for y in trail if 5 < y < place - 5], trail[:60]
+    reader.close()
