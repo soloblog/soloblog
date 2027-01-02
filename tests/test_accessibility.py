@@ -328,3 +328,22 @@ def test_every_dialog_button_says_what_it_does(admin, client):
             kind, target = m.groups()
             want = "show-modal" if kind == "open" else "close"
             assert f'command="{want}"' in m.group(0) and f'commandfor="{target}"' in m.group(0), m.group(0)[:160]
+
+
+def _h1s(html):
+    page = _Page()
+    page.feed(html)
+    return [text.strip() for level, text in page.headings if level == 1]
+
+
+def test_a_page_with_its_title_hidden_still_has_one_main_heading(admin, client):
+    """The Hero it opens with is the h1; with no Hero, its title is there
+    for a screen reader. A title that shows is the h1, and a Hero an h2."""
+    hero = "## Say hello\n\nSection: Hero\n{}\nWords.\n\n## More\n\nSection: Hero\n\nWords.\n"
+    for style in ("", "Style: Window\n"):
+        slug = save_post(admin, title="Quiet title", body=hero.format(style), title_style="hidden")
+        assert _h1s(client.get(f"/post/{slug}").text) == ["Say hello"], style
+    slug = save_post(admin, title="Quiet title", body="Just words.\n\n## A part\n\nMore.", title_style="hidden")
+    assert _h1s(client.get(f"/post/{slug}").text) == ["Quiet title"]
+    slug = save_post(admin, title="Shown title", body=hero.format(""))
+    assert _h1s(client.get(f"/post/{slug}").text) == ["Shown title"]

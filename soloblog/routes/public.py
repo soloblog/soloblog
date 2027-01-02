@@ -1345,12 +1345,13 @@ def view_post(req, session, hdrs, slug: str, preview: str = "", lang: str = ""):
     series = [p for p in posts.series_siblings(row["series_name"]) if logged_in or posts.is_live(p)]
     # a deck needs the whole screen, so one that's cut short for a visitor
     # (a members post) stays a page, with the way in
-    lay = pages.render(row, s, new_tab_links(html_body) if s.get("links_new_tab") == "1" else html_body, toc_html, logged_in, series, deck=can_read)
-    if lay.get("deck"):
-        return Layout(lay["body"], *PostScripts(s, html_body), settings=s, logged_in=logged_in, bare=True)
     # a page as the homepage (Settings > Name and homepage > Homepage)
     at_home = req.url.path == "/"
     hides = _hidden_extras(row, s, can_read, at_home)
+    lay = pages.render(row, s, new_tab_links(html_body) if s.get("links_new_tab") == "1" else html_body, toc_html, logged_in, series, deck=can_read,
+                       title_shows="meta" not in hides and row["title_style"] != "hidden")
+    if lay.get("deck"):
+        return Layout(lay["body"], *PostScripts(s, html_body), settings=s, logged_in=logged_in, bare=True)
     hdrs.extend(lay["ld"])
 
     # header: breadcrumbs, then title, meta, tags, like button all together up top
@@ -1358,12 +1359,14 @@ def view_post(req, session, hdrs, slug: str, preview: str = "", lang: str = ""):
     crumbs = Breadcrumbs(post_crumbs(row, s)) if not at_home and "breadcrumbs" not in hides else None
     cover_width = pages.cover_width(row, s)
     opens_with_cover = bool(row["cover_image"]) and "meta" not in hides and cover_width in ("full", "screen")
-    title = PostTitle(row, lay.get("title_href"))
+    title = None if lay.get("h1") else PostTitle(row, lay.get("title_href"))
     edit = EditPostLink(slug) if logged_in else None
     byline = _byline(row, s, relative, html_body)
     buttons = PostButtons(row, s, slug, hides, logged_in)
     if "meta" in hides:
-        header_section = Div(crumbs, Div(edit, cls="flex justify-end") if logged_in else None)
+        # a page always has its main heading, for a screen reader to say where it is
+        header_section = Div(crumbs, H1(row["title"], cls="sr-only") if title else None,
+                             Div(edit, cls="flex justify-end") if logged_in else None)
     elif cover_width == "screen" and row["cover_image"]:
         header_section = Div(ScreenCover(row, s, hides, crumbs, title, edit, byline, cover_caption),
                              Div(buttons, cls="flex justify-end"))

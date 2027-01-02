@@ -21,7 +21,7 @@ def test_a_page_as_the_homepage(admin, client):
         blog = client.get("/blog").text
         assert "An ordinary post" in blog and "Hello from the front page." not in blog
         # just the page, until Settings adds things back
-        assert ">Welcome home</h1>" not in home and 'id="comments"' not in home
+        assert 'class="sr-only">Welcome home</h1>' in home and 'id="comments"' not in home
         # its one address is / - in lists and search, and its own page goes there
         assert posts.url_for(posts.get_post(slug)) == "/"
         own = client.get(f"/post/{slug}")

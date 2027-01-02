@@ -682,15 +682,17 @@ def _toc_without(toc_html, ids):
     return toc_html if "<li>" in toc_html else None
 
 
-def render(row, s, html, toc_html, logged_in, series=None, deck=True):
+def render(row, s, html, toc_html, logged_in, series=None, deck=True, title_shows=True):
     """{"body": what replaces the post body, "wide": bool, "has_wide_section":
     True when a section runs wider than the column, "ld": [extra
     structured data], "before": shown above the title, "column": the
-    width of what stays in the reading column of a wide page}."""
+    width of what stays in the reading column of a wide page, "h1": True
+    when its opening Hero is the page's main heading - the page's own title
+    being hidden (title_shows)}."""
     html = link_wiki(html, logged_in)
     from soloblog.ui import content_width
     wide = is_wide(row)
-    out = {"body": None, "wide": wide, "ld": [], "before": None,
+    out = {"body": None, "wide": wide, "ld": [], "before": None, "title_shows": title_shows,
            # on a wide page, what stays in the reading column - the title,
            # reactions, share buttons, author and comments - at the site's
            # own width (Settings > Appearance > Page width), Narrow or Standard
@@ -714,6 +716,11 @@ def render(row, s, html, toc_html, logged_in, series=None, deck=True):
     # on a wide page the writing stays in the site's column; only sections go wider
     out["body"] = prose_around_sections(html, outer_cls=WRITING_IN_COLUMN[content_width(s)] if wide else "",
                                         motion=section_motion(row, s))
+    # only now: until here a ## is found by its <h2
+    body = to_xml(out["body"])
+    as_h1 = _MAIN_H2.sub(r"<h1\1>\2</h1>", body, count=1)
+    if as_h1 != body:
+        out["body"], out["h1"] = NotStr(as_h1), True
     if row["in_wiki"]:
         _wiki_note(out, row, s, html, logged_in)
     if row["remind_update"]:
@@ -1789,10 +1796,16 @@ def _render_gallery(out, row, s, html, toc, logged_in, series):
     out["body"] = Div(_intro(intro) if intro.strip() else None, _prose(photos))
 
 
+_MAIN = "data-main-heading"
+_MAIN_H2 = re.compile(rf"<h2\b([^>]*\b{_MAIN}\b[^>]*)>(.*?)</h2>", re.S)
+
+
 def _render_hero(out, row, s, html, toc, logged_in, series):
     """A Hero, or any section with Style: Cover: its heading inside its
     picture or its words. Style: Window is a launch page's opening."""
-    h, full = out["heading"].replace("<h2", f"<h2 {_NO_COPY}", 1), out.get("full", False)
+    # with the page's title hidden, the Hero it opens with is its main heading
+    main = f" {_MAIN}" if out.get("lead") and not out.get("title_shows", True) else ""
+    h, full = out["heading"].replace("<h2", f"<h2 {_NO_COPY}{main}", 1), out.get("full", False)
     if out.get("style") == "window":
         label, html = _label_line(html)
         opening = _window_opening(_styled_heading(h, _OPENING_HEADING), label, html, s,
@@ -1847,7 +1860,8 @@ def _section_content(kind, text, row, s, toc, logged_in, series, out, heading=""
     Every kind is drawn by its own function, named in sections.REGISTRY."""
     # each reads its ### items as ##s (pages.sections splits on those);
     # _items_as_h3 gives the page its <h3>s back
-    part = {"body": None, "ld": [], "wide": False, "before": None, "heading": heading, **given}
+    part = {"body": None, "ld": [], "wide": False, "before": None, "heading": heading,
+            "title_shows": out.get("title_shows", True), **given}
     globals()[section_registry.REGISTRY[kind]["draw"]](part, row, s, re.sub(r"<(/?)h3\b", r"<\1h2", text), toc,
                                                       logged_in, series)
     if part.get("nothing"):
