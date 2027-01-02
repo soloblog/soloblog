@@ -29,7 +29,7 @@ def seen_by(client):
 
 c = TestClient(app, follow_redirects=False)
 home = c.get("/").text
-assert "Soloblog demo</strong> · resets in" in home and "Mira Castell" in home, "banner"
+assert "Soloblog demo</strong>" in home and "Resets in" in home and "Mira Castell" in home, "banner"
 # floating, so it never moves the site's own layout, and it can be put away
 assert "data-demo-note" in home and "closeDemoNote" in home and "fixed z-40 bottom-" in home
 # on a phone one line, which opens to its links
@@ -54,6 +54,23 @@ wiki = c.get("/wiki").text
 assert "How these notes work" in wiki and "Recently edited" in wiki and "Hydration" in wiki, "wiki"
 assert 'content="noindex, nofollow"' in home and "Disallow: /" in c.get("/robots.txt").text
 assert "Password: <strong>demo</strong>" in c.get("/login").text
+# one click into the admin, at the page a link names - and nowhere else
+assert 'href="/demo/admin"' in home and "/demo/admin?to=/admin/new" in tour, "one click in"
+one = TestClient(app, follow_redirects=False)
+assert one.get("/admin/posts").headers["location"].startswith("/login"), "not before"
+assert one.get("/demo/admin?to=/admin/settings%3Ftab%3Dstyle").headers["location"] == "/admin/settings?tab=style"
+assert one.get("/admin/posts").status_code == 200, "signed in"
+for bad in ("https://evil.example", "//evil.example", "/admin/..//evil.example", "/post/x", "/administrator"):
+    assert one.get("/demo/admin", params={"to": bad}).headers["location"] in ("/admin/posts", "/admin/..//evil.example"), bad
+# a short menu, and the pages it left out a click away
+import re
+menu = home.split("data-nav-menu", 1)[1].split("</header>", 1)[0]
+assert 'href="/handbook"' not in menu and len(set(re.findall(r'href="(/[a-z-]*)"', menu))) < 18, "the menu"
+assert 'href="/post/handbook"' in every_template and c.get("/post/handbook").status_code == 200, "examples"
+# every place the tour sends someone is there
+import html as _html
+for to in {_html.unescape(u) for u in re.findall(r'href="(/[^"#]+)"', tour)}:
+    assert one.get(to, follow_redirects=True).status_code == 200, to
 r = c.post("/login", data={"password": "demo"})
 assert r.status_code == 303, ("login", r.status_code)
 # logged in, the site's own pages don't claim to be the admin

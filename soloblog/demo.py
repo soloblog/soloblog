@@ -105,12 +105,45 @@ def _photo_bytes(key, url, cache):
     return raw
 
 
+def _ready_dir(cache) -> str:
+    """Where the finished photos are kept between rebuilds: their copies for
+    every screen size too. Named by what they're made from and how, so a
+    swapped photo or a change to images.py makes them afresh."""
+    import hashlib
+    from soloblog import images
+    h = hashlib.sha256(json.dumps([PHOTOS, _load_sources()], sort_keys=True).encode())
+    h.update(Path(images.__file__).read_bytes())
+    return os.path.join(cache, f"ready-{h.hexdigest()[:12]}")
+
+
+def _keep_ready(ready, urls):
+    """Copies the finished photos aside. Written under another name first:
+    a stop half way never leaves half of them looking finished."""
+    part = ready + ".part"
+    shutil.rmtree(part, ignore_errors=True)
+    shutil.copytree(config.uploads_dir(), os.path.join(part, "uploads"))
+    Path(part, "urls.json").write_text(json.dumps(urls), encoding="utf-8")
+    for old in os.listdir(os.path.dirname(ready)):
+        if old.startswith("ready-") and old != os.path.basename(part):
+            shutil.rmtree(os.path.join(os.path.dirname(ready), old), ignore_errors=True)
+    os.rename(part, ready)
+
+
 def _add_photos(cache):
     """Every photo into the media library, named and credited. Returns
-    {key: /uploads/url}."""
+    {key: /uploads/url}. Making them is nine tenths of a rebuild, and
+    someone is waiting for it when the demo wakes, so they're kept."""
     from soloblog import images
     sources = _load_sources()
-    urls = {}
+    ready = _ready_dir(cache)
+    kept = Path(ready, "urls.json")
+    urls = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
+    if urls:
+        shutil.copytree(os.path.join(ready, "uploads"), config.uploads_dir(), dirs_exist_ok=True)
+        for key, url in urls.items():
+            credit, _licence, alt = PHOTOS[key]
+            _credit(url, alt, credit, sources[key])
+        return urls
     for key, (credit, _licence, alt) in PHOTOS.items():
         src = sources[key]
         try:
@@ -119,12 +152,22 @@ def _add_photos(cache):
             log.warning("couldn't get the %s photo: %s", key, e)
             continue
         url = images.save_upload(raw, alt[:40])
-        filename = url.rsplit("/", 1)[1]
-        # from Unsplash: "Photo by Name on Unsplash", linked as its licence asks
-        images.set_meta(filename, alt, "", credit, src.get("page") or "",
-                        "unsplash" if src.get("source") == "unsplash" else "")
+        _credit(url, alt, credit, src)
         urls[key] = url
+        # the smaller copies pages ask for, made now - not by the first
+        # visitor, whose page would ask for dozens at once
+        for width in images.SIZES:
+            images.sized(url.rsplit("/", 1)[1], width)
+    if len(urls) == len(PHOTOS) and not os.environ.get("DEMO_OFFLINE"):
+        _keep_ready(ready, urls)
     return urls
+
+
+def _credit(url, alt, credit, src):
+    """From Unsplash: "Photo by Name on Unsplash", linked as its licence asks."""
+    from soloblog import images
+    images.set_meta(url.rsplit("/", 1)[1], alt, "", credit, src.get("page") or "",
+                    "unsplash" if src.get("source") == "unsplash" else "")
 
 
 def _frame(f) -> dict:
@@ -287,6 +330,13 @@ it, and [[Gear inches, and other numbers I now care about|my numbers page]]
 for the rest.
 """, dict(note, days=12, views=450)),
     ]
+
+
+# pages that show a template or a section, reached from Every template and
+# the tour: in the menu too, it was 28 links long and hid what Soloblog does
+EXAMPLES = ("kind-words", "talks", "press-kit", "small-fixes", "bread-classes", "zine-club", "repair-cafe",
+            "volunteers", "bake-stall", "handbook", "in-short", "uses")
+_TO_EXAMPLE = re.compile(rf"\]\(/({'|'.join(EXAMPLES)})(?=[#)])")
 
 
 def _views(current=""):
@@ -1084,7 +1134,7 @@ Section: Uses
 - **Figma** - for work.
 - **A plain text file called `done.txt`** - the most motivating app I own.
 """, dict(pinned=True, pin_location="header", parent="about", days=60)),
-        ("contact", "Contact", "", "", "", dict(pinned=True, pin_location="header", template="link",
+        ("contact", "Contact", "", "", "", dict(pinned=True, pin_location="footer", template="link",
                                                link="/contact", days=399)),
         ("privacy", "Privacy", "", "What this site does and doesn't keep about you.", """
 This site keeps as little about you as it can.
@@ -1166,7 +1216,7 @@ honestly, I think it knows.
 
 [^1]: Microbiologists would describe this more precisely and with fewer
     jokes about civilisation.
-""", dict(cover="loaf", days=210, views=1840, likes=64, sides="author=left,tags=right")),
+""", dict(cover="loaf", days=41, views=1840, likes=64, sides="author=left,tags=right")),
         ("emergency-focaccia", "Emergency focaccia, for people who forgot to plan dinner", "bread, recipes, kitchen",
          "Four hours from nothing to golden, dimpled, olive-oily bread. No starter, no plan, no problem.", f"""
 This is the bread I make when it's four o'clock, I have nothing for
@@ -1211,7 +1261,7 @@ Section: Method
 
 It keeps for a day, which is purely theoretical - it has never lasted
 that long in my kitchen.
-""", dict(cover="focaccia", template="recipe", days=150, views=2960, likes=121)),
+""", dict(cover="focaccia", template="recipe", days=6, views=2960, likes=121)),
         ("i-bought-a-1983-racing-bike-from-a-man-named-lars", "I bought a 1983 racing bike from a man named Lars",
          "bikes, projects", "It was rusty, it was beautiful, and Lars would only take cash.", f"""
 The listing said "old bike, needs love". The photo showed a blue steel
@@ -1239,7 +1289,7 @@ something I could hold.
 
 Lars shook my hand, told me to keep the chain oiled, and watched me
 push it down the road like I was taking his dog.
-""", dict(cover="bike_blue", series=("The Peugeot", 1), days=180, views=1320, likes=58)),
+""", dict(cover="bike_blue", series=("The Peugeot", 1), days=62, views=1320, likes=58)),
         ("rust-patience-and-a-very-small-wire-brush", "Rust, patience and a very small wire brush", "bikes, projects",
          "Three weekends, one very small brush and a lot of swearing in two languages.", f"""
 Restoring a bike is mostly cleaning. Nobody tells you this. The
@@ -1266,7 +1316,7 @@ a borrowed tool and a length of scaffolding pole that I'm told is not
 standard practice.
 
 {gallery("tools", "bike_lamp", "workshop")}
-""", dict(cover="workshop", series=("The Peugeot", 2), days=160, views=980, likes=41)),
+""", dict(cover="workshop", series=("The Peugeot", 2), days=48, views=980, likes=41)),
         ("back-on-the-road-mostly", "Back on the road (mostly)", "bikes, projects, outdoors",
          "The Peugeot's first real ride, and the one part I haven't fixed yet.", f"""
 It rides. It rides beautifully, in fact - light and quick and a little
@@ -1287,7 +1337,7 @@ it, which is always. It's on the list. Everything is on the list.
 {gallery("bike_red", "city_bike", "forest_road", style="filmstrip")}
 
 I sent Lars a photo. He replied, in full: "Good. Oil the chain."
-""", dict(cover="forest_road", series=("The Peugeot", 3), days=120, views=1105, likes=77)),
+""", dict(cover="forest_road", series=("The Peugeot", 3), days=34, views=1105, likes=77)),
         ("fog-ferries-and-one-extremely-patient-heron", "Fog, ferries and one extremely patient heron",
          "projects, photography, harbour", "Fifty foggy mornings on the harbour, and the heron who was there for all of them.", f"""
 ## The fog
@@ -1322,7 +1372,7 @@ timetable.
 ## More work
 
 Section: Previous and next
-""", dict(cover="pier_fog", template="project", days=95, views=2210, likes=140)),
+""", dict(cover="pier_fog", template="project", days=18, views=2210, likes=140)),
         ("everything-my-grandmother-knows-about-running-a-bakery",
          "Everything my grandmother knows about running a bakery", "bread, family",
          "She ran a bakery for thirty years. I asked her how. She mostly talked about ovens and gossip.", f"""
@@ -1367,7 +1417,7 @@ husbands did.
 **Me:** Any advice for my sourdough?
 
 **Oma:** Stop photographing it and eat it while it's warm.
-""", dict(cover="kneading", template="interview", days=75, views=3410, likes=212, visibility="members")),
+""", dict(cover="kneading", template="interview", days=11, views=3410, likes=212, visibility="members")),
         ("questions-people-ask-when-i-say-i-dont-own-a-car",
          "Questions people ask when I say I don't own a car", "bikes, city",
          "Yes, it rains. No, I'm not training for anything. Answers to the usual questions.", f"""
@@ -1407,7 +1457,7 @@ Only for being slightly less out of breath on the hill by the ferry.
 Section: End
 
 That's most of them. If yours isn't here, ask it below.
-""", dict(cover="city_bike", days=55, views=870, likes=33)),
+""", dict(cover="city_bike", days=95, views=870, likes=33)),
         ("ten-years-of-learning-norwegian-badly", "Ten years of learning Norwegian, badly", "language, travel",
          "A decade of verbs, dialects and being answered in English. A timeline of small victories.", f"""
 I've been learning Norwegian for ten years. My vocabulary is excellent;
@@ -1449,7 +1499,7 @@ The dream was about verbs. I conjugated them wrong, even asleep.
 
 Now working on dialects, which is like learning the language again,
 except everyone insists theirs is the correct one.
-""", dict(cover="oslo_sunset", days=40, views=1560, likes=95)),
+""", dict(cover="oslo_sunset", days=27, views=1560, likes=95)),
         ("how-i-back-up-40000-photos", "How I back up 40,000 photos without thinking about it",
          "tools, photography",
          "Three copies, two kinds of storage, one of them somewhere else. Set up once, then ignored forever.", f"""
@@ -1507,14 +1557,14 @@ About the price of one coffee a month for the cloud storage, and one
 evening to set up. The peace of mind is free.
 
 {img("drive")}
-""", dict(cover="platter", days=25, views=640, likes=28)),
+""", dict(cover="platter", days=78, views=640, likes=28)),
         ("worth-reading-the-right-to-repair", "Worth reading: the right to repair", "projects, reading",
          "Why being allowed to fix your own things matters, from phones to tractors to old bicycles.", """
 After a winter of rebuilding a bike from 1983 - every part of which can
 still be taken apart, cleaned and replaced - I went looking for why so
 few modern things can be. This is the best overview I've found: short,
 well-sourced, and quietly infuriating.
-""", dict(cover="tools", template="link", link="https://en.wikipedia.org/wiki/Right_to_repair", days=100, views=410,
+""", dict(cover="tools", template="link", link="https://en.wikipedia.org/wiki/Right_to_repair", days=110, views=410,
          likes=19)),
         ("the-five-minute-rule-and-other-tricks-for-finishing-things",
          "The five-minute rule, and other tricks for finishing things", "habits, projects",
@@ -1552,7 +1602,7 @@ if the first one doesn't ship.
 
 Not the internet - one person, who will ask how it's going. Mine is my
 grandmother, who has no mercy.
-""", dict(cover="notebook", days=12, views=1210, likes=88, visibility="paid")),
+""", dict(cover="notebook", days=55, views=1210, likes=88, visibility="paid")),
         ("fixing-things-notes-from-my-library-talk", "Fixing things: notes from my library talk", "projects, talks",
          "The slides from a twenty-minute talk at the library's repair café. Arrow keys to flip through.", """
 # Fixing things
@@ -1586,7 +1636,7 @@ Notes from the repair café, Maple Street Library
 ## Thank you
 
 Questions, broken toasters and cake welcome.
-""", dict(cover="library", template="slides", slides=True, days=45, views=300, likes=17)),
+""", dict(cover="library", template="slides", slides=True, days=70, views=300, likes=17)),
         ("weeknotes-rye-rain-and-a-new-bell", "Weeknotes: rye, rain and a new bell", "weeknotes",
          "A wet week, a better loaf and the first ride in the dark.", """
 A wet week, mostly spent indoors with the oven on.
@@ -1607,7 +1657,7 @@ A wet week, mostly spent indoors with the oven on.
 - [x] Order a new bell
 - [ ] Test the [zine club](/zine-club) idea on three friends
 - [ ] Bake for the Saturday stall
-""", dict(cover="bike_red", days=2, views=120, likes=9)),
+""", dict(cover="bike_red", days=120, views=120, likes=9)),
         ("a-small-victory-the-bread-knife-is-back", "A small victory: the bread knife is back", "kitchen",
          "It was missing for a month. The explanation is worse than you think.", """
 The good bread knife went missing in August. I searched the kitchen,
@@ -1617,7 +1667,7 @@ It turned up yesterday, in the bike toolbox, where I had apparently
 used it to scrape old grease off the Peugeot's chain rings.
 
 It has been washed. Twice. We are not talking about it.
-""", dict(cover="bakery", days=70, views=190, likes=24)),
+""", dict(cover="bakery", days=130, views=190, likes=24)),
         ("a-year-of-fog-five-ways", "A year of fog, five ways", "photography, fog",
          "Twelve months of the harbour in grey - and every way this site can lay out a gallery.", f"""
 I take a photo of the harbour most mornings. Most of them are of fog. Here
@@ -1654,7 +1704,7 @@ A row you scroll sideways, like holding the negatives up to the window.
 {gallery("heron", "heron2", "fjord_farm", "fjord", "old_lake", style="filmstrip")}
 
 Any photo opens bigger when you click it.
-""", dict(cover="fjord", days=4, views=640, likes=51)),
+""", dict(cover="fjord", days=2, views=640, likes=51)),
         ("gear-inches-and-other-numbers", "Gear inches, and other numbers I now care about", "bikes, projects",
          "The maths of an old bicycle, a flowchart for whether a part is worth saving, and a lot of notes.", r"""
 Restoring the Peugeot has turned me into someone with ==opinions about
@@ -1726,35 +1776,35 @@ Headset
 [^1]: Ambitious.
 
 *[PSI]: Pounds per square inch - how hard the tyres are pumped
-""", dict(cover="bike_lamp", days=8, views=720, likes=46)),
+""", dict(cover="bike_lamp", days=86, views=720, likes=46)),
     ] + _notes()
 
 
 COMMENTS = {
     "my-sourdough-starter-has-outlived-three-houseplants": [
-        ("Tom B.", "My starter is called Kevin and he has also outlived my houseplants. Solidarity.", 200, None),
-        ("Priya", "The toaster detail is doing a lot of work here and I'd like to know more.", 198, None),
-        ("Mira", "The toaster knew what it did.", 197, "author"),
+        ("Tom B.", "My starter is called Kevin and he has also outlived my houseplants. Solidarity.", 38, None),
+        ("Priya", "The toaster detail is doing a lot of work here and I'd like to know more.", 37, None),
+        ("Mira", "The toaster knew what it did.", 36, "author"),
     ],
     "emergency-focaccia": [
-        ("Jonas", "Made this tonight in exactly the panic you described. Guests asked for the recipe.", 140, None),
-        ("Elin", "Does it work with half wholemeal flour?", 130, None),
-        ("Mira", "It does - add a splash more water and give it an extra half hour to rise.", 129, "author"),
+        ("Jonas", "Made this tonight in exactly the panic you described. Guests asked for the recipe.", 5, None),
+        ("Elin", "Does it work with half wholemeal flour?", 4, None),
+        ("Mira", "It does - add a splash more water and give it an extra half hour to rise.", 3, "author"),
     ],
     "i-bought-a-1983-racing-bike-from-a-man-named-lars": [
-        ("Henrik", "Reynolds 531! Lars had taste. Keep the original decals if you can.", 176, None),
+        ("Henrik", "Reynolds 531! Lars had taste. Keep the original decals if you can.", 58, None),
     ],
     "fog-ferries-and-one-extremely-patient-heron": [
-        ("Sam W.", "I would read an entire book about that heron.", 90, None),
-        ("Aiko", "The museum photo at the end gave me chills. Same fog, a hundred years apart.", 88, None),
+        ("Sam W.", "I would read an entire book about that heron.", 15, None),
+        ("Aiko", "The museum photo at the end gave me chills. Same fog, a hundred years apart.", 13, None),
     ],
     "everything-my-grandmother-knows-about-running-a-bakery": [
-        ("Liv", "\"I knew who was getting divorced before their husbands did\" - I love her.", 70, None),
-        ("Marcus", "Please tell her the internet thinks she's wonderful.", 69, None),
-        ("Mira", "I did. She said the internet should visit more often and bring cake.", 68, "author"),
+        ("Liv", "\"I knew who was getting divorced before their husbands did\" - I love her.", 9, None),
+        ("Marcus", "Please tell her the internet thinks she's wonderful.", 8, None),
+        ("Mira", "I did. She said the internet should visit more often and bring cake.", 7, "author"),
     ],
     "the-five-minute-rule-and-other-tricks-for-finishing-things": [
-        ("Nadia", "Started a done.txt after reading this. Line one: \"read a blog post\". It counts.", 10, None),
+        ("Nadia", "Started a done.txt after reading this. Line one: \"read a blog post\". It counts.", 50, None),
     ],
 }
 
@@ -1833,171 +1883,149 @@ def _styles_page(photos):
             "[Go back to it](/demo/style)\n\n" + "\n\n".join(cards))
 
 
+def _try(page) -> str:
+    """Straight to a page of the admin, signed in (/demo/admin)."""
+    from urllib.parse import quote
+    return f"/demo/admin?to={quote(page)}"
+
+
 def _tour_page(photos):
-    """What the site can do, as a landing page made of sections - the way
-    in for someone seeing Soloblog for the first time."""
-    from glob import glob
+    """What to try, then what it makes, as a landing page of sections - the
+    way in for someone seeing Soloblog for the first time."""
     from soloblog import post_templates, presets
     from soloblog.sections import REGISTRY
     p = lambda key: f"![{PHOTOS[key][2]}]({photos.get(key, '')})"  # noqa: E731
-    languages = len(glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "locales", "*.json"))) + 1
-    return f"""## Everything this site can do
+    return f"""## A whole site to play with
 
 Section: Hero
 Style: Window
 
-Label: The tour
+Label: The Soloblog demo
 
-{p("tug_fog")}
+{p("yellow_boat")}
 
-I wanted to see everything this site could do, so I tried all of it.
-Every page here is real - open the admin and change any of it.
+Mira is made up, but her site is real. Open its admin and change anything: only you see your changes,
+and the demo starts afresh every few hours.
 
-[Start with the templates](/templates)
+Buttons: [Open the admin]({_try("/admin/posts")}) [Try another style](/styles)
 
-## In numbers
+## Six things to try
 
-Section: Numbers
-Style: Card
+Section: Steps
 
-### {len(post_templates.BUILT_IN)}
-templates
+1. **Write a post.** Type **/** on an empty line to add photos, a table, a gallery and more.
+   [Start writing]({_try("/admin/new")})
+2. **Change the colours.** Pick a palette and watch the whole site change.
+   [Pick a palette]({_try("/admin/settings?tab=style&panel=style-colours")})
+3. **Turn the blog into a magazine.** Or a portfolio, a wiki or a page of links.
+   [Try a style](/styles)
+4. **Start from a template.** A recipe, a CV or a price list, ready for your own words.
+   [Open the recipe]({_try("/admin/new?template=recipe")})
+5. **Answer Oma.** Mira's grandmother has left a comment, and it's waiting for approval.
+   [Read the comment]({_try("/admin/comments")})
+6. **See who's reading.** Visits, the most read posts and where readers come from.
+   [Open the stats]({_try("/admin/stats")})
 
-### {len(presets.PRESETS)}
-starting styles
+## What Mira has made
 
-### {len(REGISTRY)}
-kinds of section
+Section: Portfolio
+Show as: Grid
 
-### {languages}
-languages for visitors
+### A case study
 
-## From a draft to a page
+{p("coffee")}
 
-Section: Story
+A café's new look, with its photos full screen.
 
-### Write it
-
-{p("notebook_dark")}
-
-Type in the editor like any notebook. Press / for plans, photos, a contact form and the rest.
-
-### Start from a template
-
-{p("desk")}
-
-A recipe, a resume, a café menu - pick one, change the words and it's yours.
-
-### Add the parts you need
-
-{p("tools")}
-
-Numbers, a team, opening hours, a story like this one - in any page, in any order.
-
-## Where to look
-
-Section: Features
-
-### Every template
-
-Icon: layout-template
-
-A page made from each one, from a recipe to a café menu. [See them](/templates)
-
-### Every style
-
-Icon: palette
-
-The whole site as a magazine, a portfolio or a wiki - just for you. [Try one](/styles)
-
-### Every section
-
-Icon: puzzle
-
-Plans, numbers, a team, opening hours - in any page. [See them](/sections)
-
-### A portfolio, five ways
-
-Icon: image
-
-My projects as a grid, rows, full screen and more. [See my work](/projects)
-
-### Galleries
-
-Icon: camera
-
-A year of fog, in every gallery there is. [See the fog](/post/a-year-of-fog-five-ways)
-
-### Notes that link
-
-Icon: book-open
-
-A small wiki of bread and bicycle notes. [Read the notes](/wiki)
-
-### Members and paid posts
-
-Icon: lock
-
-Posts for members, and plans readers pay for. [See the plans](/membership)
-
-### Email
-
-Icon: mail
-
-New posts by email, with a weekly round-up. [Sign up](/newsletter)
-
-## Posts that do more
-
-Section: Bento grid
+[Corner Café](/corner-cafe)
 
 ### A recipe
 
 {p("focaccia")}
 
-With its servings, times and a print button.
+Servings, timings and a print button.
 
 [Emergency focaccia](/post/emergency-focaccia)
 
-### An interview
+### Photo galleries
 
-Questions and answers, for members.
+{p("fjord")}
+
+Twelve months of fog, laid out five ways.
+
+[A year of fog](/post/a-year-of-fog-five-ways)
+
+### A members' post
+
+{p("kneading")}
+
+An interview that only members can read to the end.
 
 [Oma's bakery](/post/everything-my-grandmother-knows-about-running-a-bakery)
 
+### A small business
+
+{p("workshop")}
+
+Opening hours, what gets fixed and how to get in touch.
+
+[The repair café](/repair-cafe)
+
 ### Slides
 
-A talk you flip through.
+{p("library")}
+
+A talk to flip through with the arrow keys.
 
 [Fixing things](/post/fixing-things-notes-from-my-library-talk)
 
-### A timeline
+## More to look through
 
-Ten years, year by year.
+Section: Features
 
-[Learning Norwegian](/post/ten-years-of-learning-norwegian-badly)
+### {len(presets.PRESETS)} styles
 
-### A series
+Icon: palette
 
-Three posts, read in order.
+Each one changes the whole site. [Try them](/styles)
 
-[The Peugeot](/series/the-peugeot)
+### {len(post_templates.BUILT_IN)} templates
 
-## How I set it up
+Icon: layout-template
 
-Section: Steps
+Pages ready to fill in. [See them](/templates)
 
-1. Picked a starting style, then my own colours.
-2. Wrote posts the way I write anything.
-3. Made pages from templates - a shop, a CV, a café.
-4. Added sections where a page needed more.
+### {len(REGISTRY)} sections
 
-## Your turn
+Icon: puzzle
+
+The parts that pages are made of. [See them](/sections)
+
+### A wiki
+
+Icon: book-open
+
+Notes that link to each other. [Read Mira's](/wiki)
+
+### Memberships
+
+Icon: lock
+
+Posts for members, free or paid. [See the plans](/membership)
+
+### A newsletter
+
+Icon: mail
+
+New posts by email. [See the sign-up](/newsletter)
+
+## Make your own
 
 Section: Call to action
 
-The admin is open to everyone, and it all resets every few hours.
+Soloblog is free and open source, and runs on your own server or hosting account.
 
-[Open the admin](/admin)
+Buttons: [Get Soloblog]({config.WEBSITE_URL}/get-started) [Open the admin]({_try("/admin/posts")})
 """
 
 
@@ -2659,7 +2687,7 @@ def _price_list_pdf() -> bytes:
 def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's own sample password
     """Fills an empty data folder with the sample blog. The admin's
     password is `password`."""
-    from soloblog import auth, posts, sections, settings
+    from soloblog import auth, pages, posts, sections, settings
     from soloblog.db import get_db, run_migrations
     random.seed(7)
     run_migrations()
@@ -2681,7 +2709,7 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
         "social_github": "https://example.com/github", "social_bluesky": "https://example.com/bluesky",
         "banner_enabled": "1", "banner_heading": "Hi, I'm Mira.",
         "banner_subheading": "I bake bread, fix old bicycles and photograph the fog. This is where I write it all down.",
-        "banner_button_text": "Take the tour", "banner_button_url": "/tour",
+        "banner_button_text": "See what this site can do", "banner_button_url": "/tour",
         # calm and muted, as the rest of Mira's photos are: misty hills over
         # still water, its grey sky dark enough behind the floating header to
         # read as the photo it is (a pale glare looked like a strip of page)
@@ -2707,8 +2735,6 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
         "newsletter_mode": "builtin", "newsletter_title": "Get new posts by email",
         "newsletter_intro": "One email when I write something new. No spam, no bread puns (some bread puns).",
         "links_enabled": "1", "toc_style": "side", "relative_dates": "0",
-        # the wiki is in the menu as Notes, after the repair café's page
-        "nav_wiki_on": "1", "nav_wiki_order": "4", "nav_wiki_label": "Notes",
         "footer_note": "© {year} Mira Castell · Baked fresh daily",
         # a short footer: her links, Privacy and the small print - her bio
         # is beside every post already, and Notes and the menu have the rest
@@ -2732,15 +2758,20 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
     db = get_db()
     for slug, title, tags, summary, body, f in posts_and_pages(photos):
         # every section's options written out, as Insert writes them
-        body = sections.write_out_options(body)
+        body = _TO_EXAMPLE.sub(r"](/post/\1", sections.write_out_options(body))
+        example = slug in EXAMPLES
+        frame = _frame(f)
+        if example:
+            # it still looks like the page it is: no date, no share buttons
+            frame["extras"] = pages.extras_value(pages.default_extras(True), False)
         series = f.get("series") or ("", 0)
-        posts.save_post(slug, title, author, body.strip(), tags, summary, True, bool(f.get("pinned")),
+        posts.save_post(slug, title, author, body.strip(), tags, summary, True, bool(f.get("pinned")) and not example,
                         photos.get(f.get("cover", ""), ""), series_name=series[0], series_order=series[1],
-                        parent_slug=f.get("parent", ""), pin_location=f.get("pin_location", "header"),
+                        parent_slug="templates" if example else f.get("parent", ""), pin_location=f.get("pin_location", "header"),
                         created_at=_when(f.get("days", 30)), link_url=f.get("link", ""),
                         visibility=f.get("visibility", "public"), sound=f.get("sound", ""),
-                        unlisted=bool(f.get("unlisted")), comments_enabled=f.get("comments", True),
-                        **_frame(f))
+                        unlisted=example or bool(f.get("unlisted")),
+                        comments_enabled=f.get("comments", not example), **frame)
         # never edited since, as far as readers can tell - no "Updated" beside every date
         db.execute("UPDATE posts SET views=?, likes=?, updated_at=created_at WHERE slug=?",
                    (f.get("views", 180 if f.get("pinned") else 0), f.get("likes", 0), slug))
@@ -2757,7 +2788,6 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
                                (slug, reaction, random.randint(2, max(3, f.get("likes", 10) // 3))))  # noqa: S311 - sample numbers, not security
     # Mira's projects in each arrangement, for the Portfolio card - her own
     # page follows the style a visitor tries
-    from soloblog import pages
     projects = posts.load_post_body("projects")
     for key, label in pages.PORTFOLIO_STYLES.items():
         name = label.split(" - ", 1)[0]
@@ -2770,8 +2800,9 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
                         **_frame(dict(template="landing", title_style="")))
     # the tour, and what it leads to
     for slug, title, body, summary, kw in (
-            ("tour", "Tour", _tour_page(photos), "Everything this site can do, and where to see it.",
-             _frame(dict(template="landing"))),
+            ("tour", "Tour", _tour_page(photos), "What to try in the demo, and what Soloblog can make.",
+             # it ends on its own button, not on sharing and a sign-up
+             {**_frame(dict(template="landing")), "extras": "none", "section_space": "small"}),
             ("templates", "Every template", _templates_page(photos),
              "Every template Soloblog has, and where to see it here.",
              dict(parent_slug="tour", **_frame(dict(template="landing", title_style="")))),
@@ -2779,17 +2810,13 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
              dict(parent_slug="tour", **_frame(dict(template="landing", title_style="")))),
             ("sections", "Every section", _sections_page(photos), "Every kind of section, in an ordinary page.",
              dict(parent_slug="tour"))):
-        posts.save_post(slug, title, author, sections.write_out_options(body), "", summary, True, True, "",
+        posts.save_post(slug, title, author, _TO_EXAMPLE.sub(r"](/post/\1", sections.write_out_options(body)), "", summary,
+                        True, True, "",
                         pin_location="header", created_at=_when(398), comments_enabled=False, **kw)
         db.execute("UPDATE posts SET updated_at=created_at WHERE slug=?", (slug,))
-    # the menu by what a visitor's after: her work, her shop, the repair
-    # café, her notes, about her, the tour and getting in touch - and the
-    # pages under each in the order they're read. Her notes are the wiki's own row (4)
-    for number, slug in zip((1, 2, 3, 5, 6, 7), ("projects", "shop", "repair-cafe", "about", "tour", "contact")):
-        db.execute("UPDATE posts SET pin_order=? WHERE slug=?", (number, slug))
-    for group in (("corner-cafe", "work-with-me", "cv", "kind-words", "talks", "press-kit"),
-                  ("small-fixes", "bread-classes", "zine-club"), ("volunteers", "bake-stall", "handbook"),
-                  ("in-short", "now", "bookshelf", "uses"), ("templates", "styles", "sections")):
+    # a short menu: the tour first, then what a site like Mira's has
+    for group in (("tour", "projects", "shop", "about"), ("styles", "templates", "sections"),
+                  ("corner-cafe", "work-with-me", "cv"), ("now", "bookshelf")):
         for i, slug in enumerate(group):
             db.execute("UPDATE posts SET pin_order=? WHERE slug=?", (i + 1, slug))
     for day in range(30):
@@ -2838,8 +2865,7 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
                            subscription_status=state, plan_interval=interval, plan_amount=amount,
                            plan_currency="usd", current_period_end=ends.isoformat(timespec="seconds"))
     db.commit()
-    # the smaller copies pages ask for, made now - not by the first visitor,
-    # whose page would ask for dozens at once
+    # the other images' smaller copies - the photos have theirs (_add_photos)
     from soloblog import images
     for item in images.list_uploads():
         if item["kind"] == "image":

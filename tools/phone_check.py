@@ -57,8 +57,8 @@ PUBLIC = ["/", "/tags", "/archive", "/links", "/contact", "/search?q=bread", "/p
           "/post/ten-years-of-learning-norwegian-badly", "/post/how-i-back-up-40000-photos",
           "/post/back-on-the-road-mostly",
           # a page made from each kind of template
-          "/sections", "/in-short", "/work-with-me", "/kind-words", "/press-kit", "/corner-cafe", "/small-fixes",
-          "/shop", "/bake-stall", "/zine-club", "/repair-cafe", "/volunteers", "/talks", "/handbook", "/about",
+          "/sections", "/post/in-short", "/work-with-me", "/post/kind-words", "/post/press-kit", "/corner-cafe", "/post/small-fixes",
+          "/shop", "/post/bake-stall", "/post/zine-club", "/post/repair-cafe", "/post/volunteers", "/post/talks", "/post/handbook", "/about",
           # the tour
           "/tour", "/templates", "/styles", "/post/projects-sideways", "/terms",
           # the members area

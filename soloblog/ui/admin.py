@@ -120,22 +120,23 @@ def DemoBanner(logged_in, admin_page=False):
     # the soft tint is see-through: on a solid card, over the page
     return Div(Div(
         Input(type="checkbox", id="demo-note-more", checked=bool(trying), cls="peer sr-only"),
-        Label(Span(Strong("Soloblog demo"), f" · resets in {when}"),
-              Span(CHEVRON_UP_SVG, data_chevron=True, cls="inline-flex sm:hidden opacity-60"),
+        Label(Strong("Soloblog demo", cls="whitespace-nowrap"),
+              Span(CHEVRON_UP_SVG, data_chevron=True, cls="inline-flex sm:hidden max-[359px]:hidden opacity-60"),
               fr="demo-note-more",
-              cls="flex-1 flex items-center gap-2 max-sm:min-h-11 max-sm:cursor-pointer rounded-field "
+              cls="flex-1 flex items-center gap-1 max-sm:min-h-11 max-sm:cursor-pointer rounded-field "
                   "peer-checked:[&>[data-chevron]]:rotate-180 "
                   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"),
+        # what people come for, so it's there without opening the box
+        None if admin_page else A("Open the admin", href="/admin" if logged_in else "/demo/admin", cls="btn btn-neutral btn-sm max-[359px]:px-2 max-[359px]:text-xs"),
         Button(X_SVG, type="button", aria_label="Close", data_tip="Close",
                cls="btn btn-ghost btn-xs btn-square tooltip tooltip-left -my-1 -me-2", **on("click", "closeDemoNote")),
         Div(DemoStyles(trying), cls=more) if trying else None,
-        Div(*([] if admin_page else [A("Take the tour", href="/tour", cls=link), " · "]),
-            *([A("Open the admin", href="/admin", cls=link), " · "] if logged_in and not admin_page else
-              [A("Log in", href="/login", cls=link), " · password ", Code(config.DEMO_PASSWORD), " · "]
-              if not logged_in else []),
+        Div(f"Resets in {when} · ",
+            "Only you see what you change · " if admin_page else None,
+            *([] if admin_page else [A("Take the tour", href="/tour", cls=link), " · "]),
             A("Get Soloblog", href=f"{config.WEBSITE_URL}/get-started", target="_blank", rel="noopener", cls=link),
             cls=more),
-        cls="alert alert-info alert-soft text-sm flex flex-wrap items-center gap-x-2 gap-y-1 max-sm:py-1"),
+        cls="alert alert-info alert-soft text-sm flex flex-wrap items-center max-sm:px-3 max-[359px]:gap-x-0 gap-x-1 sm:gap-x-2 gap-y-1 max-sm:py-1"),
         role="note", data_demo_note=True,
         # bottom left, above a fixed footer; in the admin, beside its rail
         cls="fixed z-40 bottom-[calc(var(--footer-h,0px)+1rem+env(safe-area-inset-bottom))] left-4 right-4 sm:right-auto sm:max-w-sm "

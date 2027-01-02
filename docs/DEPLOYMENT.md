@@ -944,7 +944,7 @@ your new handle.
 
 Run Soloblog as a public demo: a sample blog (Mira Castell's - every
 layout, pages, comments, stats) that anyone can browse and log into,
-with a password shown on the page. It's what the project's own demo
+one click away. It's what the project's own demo
 runs.
 
 ```bash
@@ -957,7 +957,7 @@ docker run -d --name soloblog-demo --restart unless-stopped -p 8080:8080 \
 | Variable | Default | What it does |
 |---|---|---|
 | `DEMO_MODE` | off | `1` turns the demo on. |
-| `DEMO_PASSWORD` | `demo` | The admin password, shown on the site. |
+| `DEMO_PASSWORD` | `demo` | The admin password, shown on the login page. |
 | `DEMO_RESET_HOURS` | `3` | How often it starts afresh. |
 | `DEMO_CACHE` | `demo-cache` in `/data` | Where the sample photos are kept between resets. |
 
@@ -965,13 +965,15 @@ docker run -d --name soloblog-demo --restart unless-stopped -p 8080:8080 \
 
 - **On every start** it empties the data folder (except the photo cache)
   and builds the sample blog again. The first start downloads its 36
-  photos - openly licensed, credited - which takes a minute.
+  photos - openly licensed, credited - which takes a minute. The
+  finished photos are kept too, so a later start takes about a second.
 - **It resets** by stopping after `DEMO_RESET_HOURS`, so the host must
   start it again: `--restart unless-stopped` with Docker; Render, Railway
   and Fly.io do it by themselves.
-- **A note** floats in a corner of every page: it's a demo, the password,
-  and when it next starts afresh, with a ✕ that puts it away on that
-  page. Search engines are asked not to list it.
+- **A note** floats in a corner of every page: it's a demo, and when it
+  next starts afresh, with a ✕ that puts it away on that page. Its **Open
+  the admin** button signs the visitor in, with no password to type.
+  Search engines are asked not to list the demo.
 - **Each visitor's changes are theirs alone.** The first time someone
   changes anything, or opens the admin, they get a copy of the sample
   site of their own (about 7 MB), and everything they write, upload or

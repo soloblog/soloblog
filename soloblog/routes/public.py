@@ -2219,6 +2219,18 @@ def uploaded_file(filename: str, w: int = 0):
                         filename=os.path.basename(path))
 
 
+@ar.get("/demo/admin")
+def demo_admin(session, to: str = "/admin/posts"):
+    """The public demo only: into the admin with one click, at the page the
+    tour names - its password is no secret, so nobody has to type it."""
+    from soloblog import auth
+    from soloblog.guards import is_local_path
+    if not config.DEMO_MODE:
+        return Response("Not found", status_code=404)
+    auth.log_in(session)
+    return RedirectResponse(to if to.startswith("/admin/") and is_local_path(to) else "/admin/posts", status_code=303)
+
+
 @ar.get("/demo/style/{key}")
 def demo_style(key: str):
     """The public demo only: try a settings preset, just for this visitor
