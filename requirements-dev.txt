@@ -1,6 +1,8 @@
 # what the test suite needs on top of the app itself - see tests/
 -r requirements.txt
 pytest==9.2.0
+# runs the tests side by side: -n 8 --dist loadfile
+pytest-xdist==3.9.0
 httpx==0.29.0
 # a local S3 API for tests/test_storage.py
 moto[s3,server]==5.2.7
@@ -30,6 +32,7 @@ cfn-lint==1.64.0
 cyclonedx-python-lib==11.14.0
 defusedxml==0.7.1
 docker==7.2.0
+execnet==2.1.2
 filelock==4.7.0
 Flask==3.1.3
 flask-cors==6.1.0

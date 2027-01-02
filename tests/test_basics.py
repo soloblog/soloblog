@@ -82,11 +82,14 @@ def test_stats_page_counts_visitor_views(admin, client):
     from conftest import save_post
     from soloblog import posts
     slug = save_post(admin, title="Counted post")
-    client.get(f"/post/{slug}")
-    client.get(f"/post/{slug}")
+    # the most read there is: Stats lists only the top posts, and the other
+    # tests' visits are in the same database
+    visits = max(posts.views_since("2000-01-01").values(), default=0) + 2
+    for _ in range(visits):
+        client.get(f"/post/{slug}")
     admin.get(f"/post/{slug}")  # the admin's own visit doesn't count
     assert posts.daily_views(30)[-1][1] >= 2
-    assert posts.views_since(posts.daily_views(30)[0][0])[slug] == 2
+    assert posts.views_since(posts.daily_views(30)[0][0])[slug] == visits
     r = admin.get("/admin/stats")
     assert r.status_code == 200 and "Counted post" in r.text
     for key, buckets in (("7d", 7), ("90d", 13), ("12m", 12)):

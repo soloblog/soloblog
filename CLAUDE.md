@@ -49,8 +49,8 @@ something that changes direction.
 | `docs/brand/` | The brand: the official words that describe Soloblog, and the logo (the S and dot, #605DFF), made by `tools/brand.py`. |
 | `tools/phone_check.py` | Every page on a phone, checked for layout problems, script errors and confirm buttons that don't send. |
 | `tools/fuzz_routes.py` | Every route sent what a bot or attacker might - none may crash. Part of the tests. |
-| `tests/` | pytest, about five minutes. |
-| `journeys/` | What people do, in a real browser against a real server - set up, write, comment, members, the look, backup, a phone. About eleven minutes. |
+| `tests/` | pytest, just over a minute side by side. |
+| `journeys/` | What people do, in a real browser against a real server - set up, write, comment, members, the look, backup, a phone. About three minutes side by side. |
 
 ## Python
 
@@ -66,11 +66,11 @@ docs/DEVELOPMENT.md > Local setup.
    `python -m ruff check .` always:
    - **Docs only** (Markdown, no code): the docs tests
      (docs/DEVELOPMENT.md > Checking a change).
-   - **Code:** `python -m pytest -q`. Add a test for new behaviour and
+   - **Code:** `python -m pytest -q -n 8 --dist loadfile`. Add a test for new behaviour and
      for every bug fixed.
-   - **Anything people see or do:** also `python -m pytest -q journeys` -
-     and a journey for a path that hasn't one yet - and the phone check
-     below.
+   - **Anything people see or do:** also
+     `python -m pytest -q -n 6 --dist loadfile journeys` - and a journey
+     for a path that hasn't one yet - and the phone check below.
 
    CI runs them all, but only on a version tag, a contributor's pull
    request or by hand - so they run here before every commit, and every

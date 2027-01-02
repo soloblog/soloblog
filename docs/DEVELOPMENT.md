@@ -469,7 +469,7 @@ same on a phone. They catch what reading the markup can't - a page that
 fails only once some setting is on, a button something sits over, two
 things that close at once. Any script error fails the journey.
 
-    python -m pytest -q journeys
+    python -m pytest -q -n 6 --dist loadfile journeys
 
 Email goes to an outbox folder instead of out (`MAIL_OUTBOX`, set only
 by whoever starts the server - never in production), for a journey to
@@ -1123,15 +1123,22 @@ test, a changelog line, the user guide, a commit message), is in
 [CLAUDE.md](../CLAUDE.md) > Every change. This is how the checks work.
 
 ```bash
-python -m pytest -q                   # the tests, in tests/ (with .venv active)
+python -m pytest -q -n 8 --dist loadfile            # the tests, in tests/ (with .venv active)
 python -m pytest -q tests/test_help_and_misc.py tests/test_names.py tests/test_brand.py \
   tests/test_admin_copy.py tests/test_platforms.py tests/test_templates_doc.py \
   tests/test_whatsnew.py tests/test_features.py   # the docs tests, for a change to docs only
 python -m ruff check .                # mistakes: likely bugs, security smells, needless complexity
-python -m pytest -q journeys          # what people do, in a real browser
+python -m pytest -q -n 6 --dist loadfile journeys   # what people do, in a real browser
 daisyft build                         # if you used new classes
 python tools/phone_check.py           # every page on a phone
 ```
+
+`-n` is how many run side by side (pytest-xdist), each with a site of its
+own: fewer on a computer with less memory, since each journey opens a
+browser, and none at all (leave both options out) to follow one failing
+test. `--dist loadfile` keeps a file's tests together and in order, which
+some of them need. A test can't count on another file having run first,
+nor on being alone in the database.
 
 Tests run against a throwaway `DATA_DIR` (see `tests/conftest.py`), with
 one admin account created through the real `/setup` flow. Background
