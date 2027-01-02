@@ -21,7 +21,7 @@ PICKER_GRID = "grid grid-cols-4 gap-2 max-h-80 overflow-y-auto p-1"
 PICKER_THUMB = "w-full h-20 object-cover rounded-field cursor-pointer hover:ring-2 hover:ring-primary"
 # a picture to pick: the button round it is the thumbnail's frame
 PICKER_PICK = "block w-full p-0 rounded-field cursor-pointer hover:ring-2 hover:ring-primary"
-PICKER_IMG = "w-full h-20 object-cover rounded-field"
+PICKER_IMG = "w-full h-20 rounded-field"
 
 
 PICKER_PAGE = 60  # thumbnails in the image picker before "Show more"
@@ -40,7 +40,8 @@ def PickerGrid(tab, items, q="", offset=0, oob=False, unused=(), kind="image", s
     # this is a page of PICKER_PAGE small copies, fetched as the picker opens
     # a button around each picture: picked by keyboard and named by its alt
     # text, as any button is
-    thumbs = [Div(Button(Img(src=images.thumb(u["url"]), decoding="async", alt=u["filename"], cls=PICKER_IMG),
+    thumbs = [Div(Button(Img(src=images.thumb(u["url"]), decoding="async", alt=u["filename"],
+                             cls=f"{PICKER_IMG} {images.fit(u.get('dimensions'), 1.6)}"),
                          type="button", data_url=u["url"], cls=f"media-picker-row {PICKER_PICK}") if kind == "image" else
                   # a sound: its name to pick by - there's nothing to see
                   Button(SPEAKER_SVG, Span(u["filename"], cls="text-xs break-all line-clamp-2"), type="button",
@@ -86,7 +87,7 @@ def StockResults(source, results):
             "unsplash": "https://unsplash.com/?utm_source=soloblog&utm_medium=referral"}[source]
     return Div(
         Div(*[Button(Img(src=r["thumb"], alt=r["alt"] or f"{stock.SOURCES[source]} photo", decoding="async",
-                         cls=PICKER_IMG),
+                         cls=f"{PICKER_IMG} object-cover"),
                      type="button", data_full=r["full"], data_alt=r["alt"],
                      data_credit=r.get("credit", ""), data_credit_url=r.get("credit_url", ""), data_source=source,
                      data_download=r.get("download", ""),

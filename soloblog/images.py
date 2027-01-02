@@ -264,6 +264,14 @@ def thumb(url: str) -> str:
     return f"{url}?w={SIZES[0]}" if width and width > SIZES[0] else url
 
 
+def fit(size, box=4 / 3) -> str:
+    """How a card shows an image of this (width, height): filled, or whole
+    when it's so wide or tall that filling would show a sliver of it - a
+    logo was a few letters."""
+    shape = size[0] / size[1] / box if size and all(size) else 1
+    return "object-contain p-2 bg-base-200" if shape > 1.8 or shape < 1 / 1.8 else "object-cover"
+
+
 def _dimensions(path):
     """(width, height) in pixels, or None if the file can't be read as
     an image - a media card shouldn't 500 the whole page over one

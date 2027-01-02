@@ -36,3 +36,10 @@ def test_no_directions_around_the_admin(admin):
 
 def test_the_check_sees_the_help_lines(admin):
     assert len(HELP.findall(admin.get("/admin/settings?tab=posts").text)) > 5
+
+
+def test_a_wide_image_shows_whole_in_media():
+    from soloblog import images
+    assert "object-contain" in images.fit((459, 67)) and "object-contain" in images.fit((300, 1200))
+    for photo in ((1600, 1200), (1200, 1600), (1920, 1080), None):
+        assert images.fit(photo) == "object-cover", photo

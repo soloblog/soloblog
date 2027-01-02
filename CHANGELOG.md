@@ -28,6 +28,7 @@ versions may include breaking changes; they'll always be listed here.
 
 ### Fixed
 
+- Media and the image picker show a wide logo whole, not a few letters of it
 - Every page has one main heading for a screen reader, also when the title
   is hidden: the Hero a page opens with, or the title itself
 - A screen reader names each row of a Compare table, and each slider by its

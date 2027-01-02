@@ -95,7 +95,7 @@ def MediaCard(item, mode="gallery", return_to="/admin/media"):
                  action="/admin/media/delete-forever", method="post", cls="contents"),
             cls="join"
         )
-        image = MediaPreview(item, "aspect-[4/3] w-full object-cover")
+        image = MediaPreview(item, f"aspect-[4/3] w-full {images.fit(item.get('dimensions'))}")
     else:
         delete_btn = IconAction(
             TRASH_SVG, "Trash", danger=True, menu_label=False,
@@ -127,7 +127,7 @@ def MediaCard(item, mode="gallery", return_to="/admin/media"):
         # clickable rows already use is what tells you the thumbnail
         # itself is clickable too, since a plain image gives no such
         # hint otherwise.
-        image = MediaPreview(item, "aspect-[4/3] w-full object-cover cursor-pointer hover:ring-2 hover:ring-primary",
+        image = MediaPreview(item, f"aspect-[4/3] w-full {images.fit(item.get('dimensions'))} cursor-pointer hover:ring-2 hover:ring-primary",
                              **details_attrs)
     dims = item.get("dimensions")
     dims_text = f"{dims[0]}×{dims[1]} px" if dims else None
