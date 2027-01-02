@@ -7,23 +7,28 @@ versions may include breaking changes; they'll always be listed here.
 
 ## [Unreleased]
 
+## [1.0.0-beta.2] - 2027-01-02
+
+Mostly fixes: backups and moving host, phones, keyboards and screen
+readers, and four for security. Nothing to do but update.
+
 ### Added
 
-- Post settings > Publishing has a Date, to change a published post's
-  date
-- Moving host with a downloaded backup: setup can restore it, and you
-  log in with your old password
-- Sync images asks which way: this site to your bucket, or your bucket to
-  this site - and copies only what's missing or different
+- **Change a post's date**: Post settings > Publishing has a Date for a
+  published post
+- **Move host with a backup**: setup can restore a downloaded backup, and
+  you log in with your old password
+- **Sync images both ways**: this site to your bucket, or your bucket to
+  this site - it copies only what's missing or different
 - Restoring a bucket backup can bring back the bucket's images too
-- A page in the menu or footer can go under one of Soloblog's own pages,
-  like Home or Blog, as it can under a page of yours
+- **Pages under Home or Blog**: a page in the menu or footer can go under
+  one of Soloblog's own pages, as it can under a page of yours
 - Search lists Soloblog's own pages in your menu, like Blog or Archive,
   when their name matches
 - Restoring a locked backup asks for the passphrase it was made with,
   when it isn't the one set now
-- A new server that can't open its newest backup asks to restore your
-  site, instead of starting as an empty site
+- **A new server never starts empty by mistake**: when it can't open its
+  newest backup, it asks to restore your site
 - A post on your site has a button back to Posts and pages, beside Edit
 - Admin lists open the tab you were on last, with the filters and sort
   you chose, in this browser
@@ -31,15 +36,16 @@ versions may include breaking changes; they'll always be listed here.
   again
 - Site health > Log lists what your site's security policy kept out -
   an embed or a script from a site it doesn't trust - and on which page
-- With a passkey set up, the login page offers it in the password field's
-  own list, so a tap logs you in
-- A page opens at once from a link on your site: the browser loads it as
-  the reader points at the link, and a post's view counts only if they
-  open it
+- **Log in with a tap**: with a passkey set up, the login page offers it
+  in the password field's own list
+- **Pages open at once**: the browser loads a page on your site as the
+  reader points at its link, and a post's view counts only if they open
+  it
 - With Cards one in a row, Title and summary puts each post's words under
   its picture, a wide card, or on the picture as Magazine's newest post
-- Same on every page, in Settings > Style > Motion, gives every post,
-  page and section the site's way of appearing - or none
+- **One animation for the whole site**: Same on every page, in Settings >
+  Style > Motion, gives every post, page and section the site's way of
+  appearing - or none
 
 ### Changed
 
@@ -73,7 +79,7 @@ versions may include breaking changes; they'll always be listed here.
 - Each kind of section, Key: line and value has one name: Picture and
   text is Image and text, Pictures together is Images, A line after a
   picture is Captions, and second names like Stats or Timeline are only
-  search words in Insert
+  search words in Insert - a page that has an old name keeps working
 - The newsletter's sign-up box under each post is off until you switch
   it on; a site that already shows it keeps it
 - The newsletter's "Show it on the homepage too" is "Show it on the blog

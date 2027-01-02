@@ -18,7 +18,7 @@ caproverOneClickApp:
   variables:
     - id: $$cap_version
       label: Version
-      defaultValue: 1.0.0-beta
+      defaultValue: 1.0.0-beta.2
       description: The version to install - see https://github.com/soloblog/soloblog/releases
   instructions:
     start: Soloblog - a free, open source blog and website for one person, run on your own server or hosting account.

@@ -10,7 +10,7 @@ for _type, _ext in (("image/webp", ".webp"), ("image/avif", ".avif"), ("image/sv
                     ("audio/mpeg", ".mp3"), ("audio/ogg", ".ogg"), ("audio/wav", ".wav")):
     mimetypes.add_type(_type, _ext)
 
-VERSION = "1.0.0-beta"
+VERSION = "1.0.0-beta.2"
 
 # the project's own home and where people can support it - linked from
 # the optional "Powered by Soloblog" footer line and the admin

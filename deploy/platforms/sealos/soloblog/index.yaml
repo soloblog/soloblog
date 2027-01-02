@@ -36,7 +36,7 @@ kind: StatefulSet
 metadata:
   name: ${{ defaults.app_name }}
   annotations:
-    originImageName: ghcr.io/soloblog/soloblog:1.0.0-beta
+    originImageName: ghcr.io/soloblog/soloblog:1.0.0-beta.2
     deploy.cloud.sealos.io/minReplicas: '1'
     deploy.cloud.sealos.io/maxReplicas: '1'
   labels:
@@ -60,7 +60,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: ${{ defaults.app_name }}
-          image: ghcr.io/soloblog/soloblog:1.0.0-beta
+          image: ghcr.io/soloblog/soloblog:1.0.0-beta.2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

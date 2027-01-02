@@ -471,11 +471,11 @@ Images are published for `linux/amd64` and `linux/arm64`:
 | Tag | Tracks |
 |---|---|
 | `:latest` | the newest release - it only moves when a version comes out |
-| `:1.0.0-beta` | one release, never changes |
+| `:1.0.0-beta.2` | one release, never changes |
 | `:edge` | the next version, still being built - to try it, not for a real blog |
 | `:sha-<commit>` | one exact build |
 
-**Keeping a site on one version?** Run a version's tag (`:1.0.0-beta`)
+**Keeping a site on one version?** Run a version's tag (`:1.0.0-beta.2`)
 instead of `:latest`. With Watchtower, also give the Soloblog container
 the label `com.centurylinklabs.watchtower.enable=false`.
 

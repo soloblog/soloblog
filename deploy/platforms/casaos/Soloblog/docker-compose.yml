@@ -2,7 +2,7 @@ name: soloblog
 services:
   soloblog:
     # starts as root to hand /data to its own user, then runs as that user
-    image: ghcr.io/soloblog/soloblog:1.0.0-beta
+    image: ghcr.io/soloblog/soloblog:1.0.0-beta.2
     restart: unless-stopped
     environment:
       HOSTED_ON: CasaOS
@@ -44,7 +44,7 @@ x-casaos:
   author: ZRPlus Studio
   developer: ZRPlus Studio
   category: Social
-  version: "1.0.0-beta"
+  version: "1.0.0-beta.2"
   release_notes:
     en_US: First release
   website: https://soloblog.zrplus.net

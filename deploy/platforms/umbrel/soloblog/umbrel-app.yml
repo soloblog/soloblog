@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: social
 name: Soloblog
-version: "1.0.0-beta"
+version: "1.0.0-beta.2"
 tagline: Your own blog and website. Yours to keep.
 description: >-
   First-time setup asks for a setup token. Right-click Soloblog on the home screen and choose Show default credentials - the password shown is your setup token. Then choose your own password.

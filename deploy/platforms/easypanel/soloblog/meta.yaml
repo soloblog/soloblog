@@ -35,7 +35,7 @@ schema:
     appServiceImage:
       type: string
       title: App Service Image
-      default: ghcr.io/soloblog/soloblog:1.0.0-beta
+      default: ghcr.io/soloblog/soloblog:1.0.0-beta.2
 benefits:
   - title: Yours to keep
     description:

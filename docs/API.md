@@ -63,7 +63,7 @@ curl https://yourblog.com/api/v1/site \
 ```
 
 ```json
-{"title": "My Blog", "url": "https://yourblog.com", "version": "1.0.0-beta",
+{"title": "My Blog", "url": "https://yourblog.com", "version": "1.0.0-beta.2",
  "language": "en", "key": {"name": "My laptop", "scope": "draft"}}
 ```
 

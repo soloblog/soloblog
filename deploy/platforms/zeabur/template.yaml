@@ -44,7 +44,7 @@ spec:
       domainKey: PUBLIC_DOMAIN
       spec:
         source:
-          image: ghcr.io/soloblog/soloblog:1.0.0-beta
+          image: ghcr.io/soloblog/soloblog:1.0.0-beta.2
         ports:
           - id: web
             port: 8080

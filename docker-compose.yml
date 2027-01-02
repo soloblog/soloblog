@@ -10,7 +10,7 @@
 services:
   soloblog:
     # :latest follows the master branch. Pin a release instead (e.g.
-    # :1.0.0-beta) if you'd rather update on your own schedule.
+    # :1.0.0-beta.2) if you'd rather update on your own schedule.
     image: ghcr.io/soloblog/soloblog:latest
     # or build from this checkout instead of pulling the published image:
     # build: .
