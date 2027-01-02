@@ -389,9 +389,11 @@ _BUTTON = ("display:inline-block;background:#18181b;color:#ffffff;text-decoratio
            "border-radius:6px;font-weight:600")
 
 
-def _email_page(s, inner, token):
+def _email_page(s, inner, token="", footer=None):
+    """footer: (why they get it, how to stop, where) - a subscriber's own,
+    from their token, unless it's given."""
     from html import escape
-    why, stop, link = _footer(s, token)
+    why, stop, link = footer or _footer(s, token)
     return (f'<!doctype html><html><body style="margin:0;padding:24px 12px;background:#f4f4f5">'
             f'<div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px 28px;'
             f'font:16px/1.6 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;'

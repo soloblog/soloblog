@@ -116,7 +116,7 @@ def next_steps(s):
     from soloblog.db import get_db
     return [
         # done as Site health sees it: your address, and a way to send
-        (SEND_SVG, "Set up email", "So password resets, sign-in alerts and new comments reach you.",
+        (SEND_SVG, "Set up email", "So password resets, sign-in alerts and a weekly summary reach you.",
          # the panel that's still to do: the address first, then a way to send
          "/admin/settings?tab=email&panel=" + ("email-sending" if s.get("admin_email") else "email-admin"),
          s.get("email_provider") in ("smtp", "api") and bool(s.get("admin_email"))),

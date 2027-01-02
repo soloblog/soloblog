@@ -333,11 +333,10 @@ Shown while comments or the contact form is on.
 
 ### Notifications
 
-Shown while comments or the contact form is on.
-
 - **Email me about new comments** (on/off) - An email when a comment is waiting for your approval. With Soloblog's own comments. Needs email set up.
+- **Email me a summary each week** (on/off) - An email to your admin email on Mondays at 9, in your site's time zone: last week's views, top posts, new subscribers and members, what's waiting for you, and any problem Site health found. Off to start with. Needs email set up. See [Get a weekly summary by email](grow.md#get-a-weekly-summary-by-email).
 - **Also email messages to** - Your address, to get each message by email as well. Replying to the email answers the visitor. With Soloblog's own contact form. Needs email set up.
-- **Send new comments and messages to** - To get a message in Slack or Discord when a comment or contact message arrives. Paste a webhook URL - a link Slack or Discord makes for posting into one of your channels.
+- **Send new comments and messages to** - To get a message in Slack or Discord when a comment or contact message arrives. Paste a webhook URL - a link Slack or Discord makes for posting into one of your channels. Shown while comments or the contact form is on.
 
 Spam protection is in [Security](#spam-protection).
 

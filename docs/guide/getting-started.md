@@ -35,8 +35,8 @@ a short list that makes it safe and ready to share.
 Your site is ready. The last screen lists six jobs worth doing before
 you share it:
 
-- **Set up email**, so password resets, sign-in alerts and new comments
-  reach you.
+- **Set up email**, so password resets, sign-in alerts and, if you switch
+  it on, a [weekly summary](grow.md#get-a-weekly-summary-by-email) reach you.
 - **Protect your login** with a passkey.
 - **Plan your backups**: download one, or connect cloud storage.
 - **Describe your site** in a sentence, for search results and link

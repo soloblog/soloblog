@@ -375,18 +375,21 @@ def ReaderPanels(s):
                                     help="An email when a comment is waiting for your approval.", cls=FIELD_GAP),
                         data_shown_for="comments_system=", hidden=bool(s["comments_system"])),
                     data_shown_for="comments_enabled=1", hidden=s["comments_enabled"] != "1"),
+                ToggleField("Email me a summary each week", "weekly_email", checked=(s["weekly_email"] == "1"),
+                            help="Your views, new readers and what's waiting for you, on Mondays at 9.", cls=FIELD_GAP),
                 Div(Div(FormField("Also email messages to",
                                   Input(name="contact_email", type="email", value=s["contact_email"],
                                         placeholder="you@example.com", cls="input input-sm w-full"),
                                   cls=FIELD_GAP),
                         data_shown_for="contact_mode=builtin", hidden=s["contact_mode"] == "embed"),
                     data_shown_for="contact_enabled=1", hidden=s["contact_enabled"] != "1"),
-                FormField(
+                Div(FormField(
                     "Send new comments and messages to",
                     Input(name="comment_webhook_url", value=s["comment_webhook_url"],
                           placeholder="https://hooks.slack.com/...", cls="input input-sm w-full"),
                     help="A webhook URL from Slack or Discord."
-                ),
+                ), data_shown_for="comments_enabled=1;contact_enabled=1",
+                    hidden=s["comments_enabled"] != "1" and s["contact_enabled"] != "1"),
                 key="messages-notify"
             ),
             cls=f"flex flex-col gap-3 {SECTION_GAP}"

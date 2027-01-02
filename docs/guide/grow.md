@@ -14,6 +14,7 @@ you.
 [Join the fediverse](#join-the-fediverse) ·
 [Show up in search engines](#show-up-in-search-engines) ·
 [Read the stats](#read-the-stats) ·
+[Get a weekly summary by email](#get-a-weekly-summary-by-email) ·
 [Translate posts](#translate-posts)
 
 ## Moderate comments
@@ -374,6 +375,30 @@ counts only if they open it.
 
 **Prefer Plausible, Cloudflare or Google Analytics?** Set one up in
 **Settings > Analytics and ads** - select **Edit** beside **Analytics**.
+
+## Get a weekly summary by email
+
+One email each Monday that says how your site did last week, so you
+don't have to remember to look.
+
+1. Open **Settings > Comments and messages**.
+2. Under **Notifications**, switch on **Email me a summary each week**.
+
+The email arrives on Mondays at 9 in the morning, in your site's time
+zone. It goes only to your admin email, and has:
+
+- **Views** last week, and how many more or fewer than the week before.
+- **Most read**: your top five posts and pages.
+- **New readers**: new newsletter subscribers and members, if you use
+  those.
+- **Waiting for you**: comments to approve and messages you haven't read.
+- **Site health**: anything that needs your attention.
+
+**Nothing arrives?** Your site needs email set up, and your address in
+**Settings > Email > Admin email**. Select **Send a test email** there to
+check both. See [Set up email that arrives](run.md#set-up-email-that-arrives).
+
+**Want to stop it?** The link at the bottom of the email opens the switch.
 
 ## Translate posts
 

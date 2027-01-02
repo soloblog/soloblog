@@ -230,3 +230,14 @@ def test_the_environment_list_leads_to_a_setting_saved_here(owner):
     assert field.is_visible() and field.input_value() == "smtp.example.com"
     box, height = field.bounding_box(), owner.page.viewport_size["height"]
     assert 0 <= box["y"] and box["y"] + box["height"] <= height
+
+
+def test_the_weekly_summary_is_off_until_its_switched_on(owner):
+    w = owner
+    w.go("/admin/settings?tab=messages")
+    switch = w.page.get_by_role("switch", name="Email me a summary each week")
+    assert not switch.is_checked()
+    switch.click()
+    w.page.locator("#settings-body").get_by_text("Saved").first.wait_for()
+    w.go("/admin/settings?tab=messages")
+    assert switch.is_checked()

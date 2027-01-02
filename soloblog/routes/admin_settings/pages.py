@@ -249,17 +249,15 @@ def _pages(s):
 
     def messages():
         g, v = _panels(GeneralPanels(s)), _panels(ReaderPanels(s))
-        # blocked words, the alerts and the email notice are for either feature: they wait for one of the switches
+        # blocked words are for either feature: they wait for one of the switches
         either = "comments_enabled=1;contact_enabled=1"
         off = s["comments_enabled"] != "1" and s["contact_enabled"] != "1"
         blocked, notify = g["messages-blocked"], v["messages-notify"]
-        for panel in (blocked, notify):
-            panel.attrs["data-shown-for"] = either
-            if off:
-                panel.attrs["hidden"] = True
-        # once, at the top: both the reply emails and the alerts need it
-        email = None if s["email_provider"] in ("smtp", "api") else Div(
-            SetUpFirst("email", EMAIL_SETUP), data_shown_for=either, hidden=off or None)
+        blocked.attrs["data-shown-for"] = either
+        if off:
+            blocked.attrs["hidden"] = True
+        # once, at the top: the reply emails, the alerts and the weekly summary all need it
+        email = None if s["email_provider"] in ("smtp", "api") else Div(SetUpFirst("email", EMAIL_SETUP))
         return SettingsForm("/admin/settings/messages", email, g["messages-comments"],
                             _together(v["messages-contact"]), blocked, notify, SpamNote())
 
@@ -396,7 +394,7 @@ SEARCH_ALSO = {
     "Text font": "typeface typography", "Heading font": "typeface typography", "Text size": "font size bigger",
     "Site title": "name blog name", "Custom code": "css javascript script analytics head html",
     "Analytics": "stats tracking visitors google plausible",
-    "Notifications": "email alerts slack discord webhook new comment message", "Redirects": "old links moved 301",
+    "Notifications": "email alerts slack discord webhook new comment message weekly summary report digest", "Redirects": "old links moved 301",
     "Site URL": "address web address domain base_url", "Search engines": "seo google", "Collapsible headings": "fold folding accordion",
     "Collapsible contents": "fold folding table of contents",
 }

@@ -172,6 +172,7 @@ soloblog/             the app itself, one package
   storage.py          optional S3-compatible bucket: SigV4 client, image
                       mirroring, automatic backups, restore on boot
   netguard.py         outbound requests go to public addresses only
+  weekly.py           the owner's weekly summary by email
   mail.py, notify.py, stock.py, formservices.py   other outside services
 deploy/             proxy, Kubernetes, systemd, CapRover and Cloudflare Tunnel configs
 static/css/input.css           Tailwind/daisyUI entry point + custom CSS

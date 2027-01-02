@@ -173,6 +173,8 @@ def _loop():
             check()
         except Exception:
             log.exception("checking for posts to send failed")
+        from soloblog import weekly
+        weekly.tick()
 
 
 def start():

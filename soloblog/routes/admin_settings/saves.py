@@ -191,6 +191,7 @@ GENERAL_FIELDS = {
     "home_page_shows": some_of(lambda: posts.HOME_EXTRAS),
     # Comments
     "comments_enabled": flag, "reply_emails": flag, "comments_autoload": flag, "notify_comments": flag,
+    "weekly_email": flag,
     "comment_webhook_url": text(),
     "comments_system": one_of(lambda: extcomments.SYSTEMS),
     **{key: cleaned(lambda value, key=key: extcomments.clean(key, value))

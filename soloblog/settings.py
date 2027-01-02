@@ -316,6 +316,8 @@ DEFAULTS = {
     # (Settings > Comments and messages)
     "admin_email": "",
     "notify_comments": "0",
+    "weekly_email": "0",            # a summary of the week, on Mondays (weekly.py)
+    "weekly_email_last": "",        # the week the last one went out in ("2026-W44")
     "signin_alerts": "1",           # email the admin when a browser it hasn't seen signs in
     # the password's recovery key (auth.py): its hash and when it was made
     "recovery_key_hash": "",

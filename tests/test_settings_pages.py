@@ -414,7 +414,7 @@ def test_no_link_still_points_at_the_old_comments_and_contact_pages():
     assert not found, found
 
 
-def test_blocked_words_and_alerts_wait_for_either_switch_and_email_is_asked_for_once(admin):
+def test_blocked_words_wait_for_either_switch_and_email_is_asked_for_once(admin):
     import re
     keys = ("comments_enabled", "contact_enabled", "email_provider")
     before = {k: settings.get(k) for k in keys}
@@ -422,7 +422,11 @@ def test_blocked_words_and_alerts_wait_for_either_switch_and_email_is_asked_for_
     try:
         settings.set_many({"email_provider": "", "comments_enabled": "0", "contact_enabled": "0"})
         page = admin.get("/admin/settings?tab=messages").text
-        assert " hidden" in panel(page, "messages-blocked") and " hidden" in panel(page, "messages-notify")
+        assert " hidden" in panel(page, "messages-blocked")
+        # the weekly summary is there whatever's on; the webhook is for comments and messages
+        assert " hidden" not in panel(page, "messages-notify") and 'name="weekly_email"' in page
+        webhook = page[:page.index('name="comment_webhook_url"')]
+        assert " hidden" in webhook[webhook.rindex('data-shown-for="comments_enabled=1;contact_enabled=1"') - 60:][:140]
         body = page[page.index("id=\"settings-body\""):]
         assert body.count(">Set up email<") == 1
         # the contact form alone is enough to show them, with comments off
