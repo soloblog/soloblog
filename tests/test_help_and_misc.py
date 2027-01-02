@@ -344,8 +344,10 @@ def test_a_search_result_is_marked_with_a_wash_that_fades():
     # rounded corners stayed: a wash of the palette's primary, fading away
     from soloblog import app as app_module
     js = app_module.INDEX_SEARCH_JS
-    assert "ring-offset-4" not in js and "bg-primary/15" in js and "duration-1000" in js
-    assert "target.classList.remove.apply(target.classList, FADE)" in js
+    assert "ring-offset-4" not in js and "after:bg-primary/15" in js and "after:duration-1000" in js
+    assert "target.classList.remove.apply(target.classList, LAYER.concat('after:duration-1000'))" in js
+    # never the place's own corners: that bent the bar beside a changed setting
+    assert "'rounded-field'" not in js
 
 
 def test_phone_header_and_footer_are_sized_for_a_finger(client):

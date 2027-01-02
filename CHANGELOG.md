@@ -7,6 +7,11 @@ versions may include breaking changes; they'll always be listed here.
 
 ## [Unreleased]
 
+### Fixed
+
+- The place a search result takes you to is marked without bending the
+  coloured bar beside a changed setting
+
 ## [1.0.0-beta.2] - 2027-01-02
 
 New tools for writing and images, a weekly summary by email, updates from

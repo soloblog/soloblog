@@ -348,18 +348,24 @@ function _arrive() {
     });
   }
   // marked with a soft wash of the palette's primary colour, a little past
-  // its edges, that fades away - a ring set off from it looked like a frame
-  // around a heading, and left its rounded corners behind
-  var WASH = ['bg-primary/15', 'shadow-[0_0_0_0.5rem_color-mix(in_oklab,var(--color-primary)_15%,transparent)]'];
-  var FADE = ['rounded-field', 'transition-[background-color,box-shadow]', 'duration-1000', 'ease-out'];
+  // its edges, that fades in and away - a ring set off from it looked like a
+  // frame around a heading. It's a layer over the place, not its own
+  // background: rounding the place itself bent the bar beside a changed
+  // setting, which sprang straight again at the end
+  var LAYER = ['after:absolute', 'after:-inset-2', 'after:rounded-field', 'after:bg-primary/15', 'after:pointer-events-none',
+    'after:transition-opacity', 'after:ease-out', 'after:opacity-0'];
+  if (getComputedStyle(target).position === 'static') LAYER.push('relative');
   setTimeout(function () {
     target.scrollIntoView({block: 'center', behavior: 'instant'});
-    target.classList.add.apply(target.classList, FADE.concat(WASH));
+    target.classList.add.apply(target.classList, LAYER);
+    void target.offsetWidth;  // drawn clear first, so it fades in
+    target.classList.add('after:opacity-100!', 'after:duration-300');
     setTimeout(function () {
-      target.classList.remove.apply(target.classList, WASH);
+      target.classList.remove('after:opacity-100!', 'after:duration-300');
+      target.classList.add('after:duration-1000');
       // once it's faded, nothing of it stays
-      setTimeout(function () { target.classList.remove.apply(target.classList, FADE); }, 1100);
-    }, 1800);
+      setTimeout(function () { target.classList.remove.apply(target.classList, LAYER.concat('after:duration-1000')); }, 1100);
+    }, 2000);
   }, 50);
 }
 // a result on the page that's open already (only its place or the words
