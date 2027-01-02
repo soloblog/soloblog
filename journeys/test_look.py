@@ -515,26 +515,42 @@ def test_rows_slide_into_place(owner):
     back in with Undo. A row moved with its arrow slides too. With reduce
     motion, nothing moves."""
     w = owner
-    for title in ("Row one", "Row two", "Row three"):  # the newest is listed first
+    for title in ("Row one", "Row two", "Row three"):
         publish(w, title, "Words.")
     w.go("/admin/posts?q=Row")  # these three, whatever else is on the site
     _watch(w)
 
+    def places():
+        """Each row's top: three posts of one day come in any order."""
+        return w.page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('[data-tick-row]')]
+            .map(r => [r.innerText.trim().split('\\n')[0], Math.round(r.getBoundingClientRect().top)]))""")
+
+    def slid(before, after):
+        return {row for row in after if row in before and after[row] != before[row]}
+
     def trash():
-        row = w.page.locator("[data-tick-row]", has_text="Row two")
+        row = w.page.locator("[data-tick-row]", has_text=top)
         row.get_by_role("button", name="More").click()
         w.page.locator("[popover]:popover-open").get_by_role("button", name="Trash").click()
         w.page.locator("dialog[open]").get_by_role("button", name="Trash").click()
         row.wait_for(state="detached")
 
+    def settled():
+        w.page.wait_for_function("() => !document.getAnimations().some(a => a.effect.target.matches('[data-tick-row]'))")
+        return places()
+
+    before = settled()
+    top = min(before, key=before.get)  # the one with the others under it
     trash()
-    moved = dict(w.page.evaluate("moved"))
-    assert moved.get("Row one") == "slides" and "Row three" not in moved, moved
+    moved, after = dict(w.page.evaluate("moved")), settled()
+    assert set(before) == {"Row one", "Row two", "Row three"} and set(after) == set(before) - {top}
+    assert slid(before, after) == set(after), "the rows under it moved up"
+    assert moved == dict.fromkeys(slid(before, after), "slides")
     w.page.evaluate("window.moved.length = 0")
     w.page.get_by_role("button", name="Undo").click()
-    w.page.locator("[data-tick-row]", has_text="Row two").wait_for()
-    moved = dict(w.page.evaluate("moved"))
-    assert moved.get("Row two") == "fades in" and moved.get("Row one") == "slides", moved
+    w.page.locator("[data-tick-row]", has_text=top).wait_for()
+    moved, back = dict(w.page.evaluate("moved")), settled()
+    assert moved == {**dict.fromkeys(slid(after, back), "slides"), top: "fades in"}
 
     w.page.emulate_media(reduced_motion="reduce")
     w.page.evaluate("window.moved.length = 0")
