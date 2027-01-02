@@ -304,7 +304,7 @@ def TagCloud(counts, limit=None, narrow=False):
     def size(n):
         return sizes[round((math.log(n) - low) / (high - low) * 4)] if high > low else "badge-md"
     # a name too long for the space ends in … rather than breaking the badge
-    return Div(*[A(Span(f"#{t}", cls="truncate min-w-0"), Span(str(n), cls="text-base-content/50 tabular-nums shrink-0"),
+    return Div(*[A(Span(f"#{t}", cls="truncate min-w-0"), Span(str(n), cls="text-base-content/70 tabular-nums shrink-0"),
                    href=tag_url(t), cls=f"badge badge-soft {size(n)} max-w-full whitespace-nowrap hover:underline "
                                         "[@media(pointer:coarse)]:min-h-6")
                  for t, n in counts],

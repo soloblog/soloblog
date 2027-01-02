@@ -461,9 +461,10 @@ def _ld(data) -> Script:
 
 # daisyUI fills inline code, and code blocks, with base-200 - the admin's
 # own background, where a lone / or # vanished and a block was only an
-# outline. A tint of the text colour shows on any background, the same
-# for both; ! as daisyUI's :root .prose rule outranks it.
-INLINE_CODE = "[&_:not(pre)>code]:bg-base-content/10! [&_:not(pre)>code]:wrap-anywhere [&_pre]:bg-base-content/10!"
+# outline. A tint of the text colour shows on any background - a block's
+# fainter, so its coloured words still read (input.css, .codehilite); !
+# as daisyUI's :root .prose rule outranks it.
+INLINE_CODE = "[&_:not(pre)>code]:bg-base-content/10! [&_:not(pre)>code]:wrap-anywhere [&_pre]:bg-base-content/2.5!"
 # a short list reads as one block: 4px between its items, not the 12px
 # the text styling gives them (items holding paragraphs keep those apart)
 LIST_GAP = "prose-li:my-1"
@@ -1084,11 +1085,11 @@ def _remind_update(out, row, logged_in):
     except ValueError:
         age = 0
     out["before"] = Div(
-        Span(i18n.t("Last updated {date}", date=format_date(updated)), cls="font-medium"),
+        Span(i18n.t("Last updated {date}", date=format_date(updated)), cls="font-medium text-base-content"),
         cls="alert alert-info alert-soft text-sm mb-4 block")
     if logged_in and age > 90:
         out["before"] = Div(out["before"], Div(f"Last updated {age} days ago - time for an update?",
-                                               cls="alert alert-warning alert-soft text-sm mb-4"))
+                                               cls="alert alert-warning alert-soft text-sm mb-4 text-base-content"))
 
 
 def _link_to(out, row, s):
@@ -1470,7 +1471,7 @@ GROUP_SPACE = "mb-8 sm:mb-12"      # an intro or heading, before its items
 # a call to action: a card in the main colour, its words in the colour made for it
 CTA_CARD = (f"card bg-primary text-primary-content {SHADOW_RAISED} px-6 py-14 sm:py-20 text-center items-center "
             "overflow-hidden")
-ON_PRIMARY = "text-primary-content/85 [&_a]:text-primary-content [&_strong]:text-primary-content"
+ON_PRIMARY = "text-primary-content [&_a]:text-primary-content [&_strong]:text-primary-content"
 # a quieter second button on the main colour: daisyUI's outline button
 # takes the page's text colour, which can vanish there, so its own colour
 # variables are set to the card's text colour - filled with it on hover
@@ -1540,7 +1541,7 @@ def _with_class(img, cls):
 
 # a photo credit over a card's picture, small, in its corner - a line of
 # its own under the picture crowded the card's words
-CREDIT_OVER = ("absolute bottom-1.5 end-2 rounded-field bg-black/45 px-1.5 py-0.5 text-xs text-white/85 "
+CREDIT_OVER = ("absolute bottom-1.5 end-2 rounded-field bg-black/65 px-1.5 py-0.5 text-xs text-white/90 "
                "[&_a]:text-white [&_a]:no-underline")
 
 

@@ -210,6 +210,8 @@ def test_theme_text_is_readable_in_every_theme():
     from soloblog.themes import DAISYUI_THEMES
     css = Path(built).read_text(encoding="utf-8")
     gen = Path(os.path.join(here, "static", "css", "contrast.css")).read_text(encoding="utf-8")
+    from soloblog import pages
+    source = Path(os.path.join(here, "static", "css", "input.css")).read_text(encoding="utf-8")
     for theme in DAISYUI_THEMES:
         colours = tc.theme_colours(css, theme)
         block = re.search(r'html\[data-theme="' + theme + r'"\]\s*\{([^}]*)\}', gen)
@@ -222,6 +224,14 @@ def test_theme_text_is_readable_in_every_theme():
                 a = int(re.search(r"(\d+)%", values[f"tx-muted-{n}"]).group(1)) / 100 if f"tx-muted-{n}" in values else n / 100
                 shade = tc.over(lab(colours["base-content"]), lab(colours[bg]), a)
                 assert tc.contrast(shade, lab(colours[bg])) >= 4.5, (theme, n, bg)
+        # code, on its box's faint tint (pages.INLINE_CODE, .codehilite in input.css)
+        assert ("[&_pre]:bg-base-content/2.5!" in pages.INLINE_CODE and "var(--tx-primary) 60%" in source)
+        for bg in ("base-100", "base-200"):
+            box = tc.linear_srgb(tc.lab_mix(tc.parse_oklch(colours["base-content"]), tc.parse_oklch(colours[bg]), 0.025))
+            for name in ("primary", "secondary", "accent", "info", "success", "error"):
+                shade = tc.linear_srgb(tc.lab_mix(tc.parse_oklch(values.get(f"tx-{name}", colours[name])),
+                                                  tc.parse_oklch(colours["base-content"]), 0.6))
+                assert tc.contrast(shade, box) >= 4.5, (theme, name, bg)
         for fill in tc.FILLS:
             text = values.get(f"color-{fill}-content", colours[f"{fill}-content"])
             assert tc.contrast(lab(text), lab(colours[fill])) >= 4.5, (theme, fill)

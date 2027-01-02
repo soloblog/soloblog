@@ -743,42 +743,44 @@ html[data-focus-mode] .EasyMDEContainer :is(.CodeMirror-fullscreen, .editor-prev
    daisyUI's own semantic colors instead, so code follows whatever
    theme is active the same way everything else does. Not exhaustive -
    the common token types, not every Pygments class that exists - but
-   should keep almost anything readable. */
+   should keep almost anything readable. Each is part of the way to
+   the text's own colour: the box is a little darker than the page those
+   colours are made to read on, and this is 4.5:1 on it in every theme. */
 .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .cs {
-  color: var(--tx-muted-50); font-style: italic;
+  color: color-mix(in oklab, var(--tx-muted-50) 60%, var(--color-base-content)); font-style: italic;
 }
 .codehilite .k, .codehilite .kc, .codehilite .kd, .codehilite .kn,
 .codehilite .kp, .codehilite .kr, .codehilite .kt, .codehilite .ow {
-  color: var(--tx-primary); font-weight: 600;
+  color: color-mix(in oklab, var(--tx-primary) 60%, var(--color-base-content)); font-weight: 600;
 }
 .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sb,
 .codehilite .sc, .codehilite .sd, .codehilite .se, .codehilite .sh,
 .codehilite .si, .codehilite .sx, .codehilite .sr, .codehilite .ss {
-  color: var(--tx-success);
+  color: color-mix(in oklab, var(--tx-success) 60%, var(--color-base-content));
 }
 .codehilite .m, .codehilite .mf, .codehilite .mi, .codehilite .mo, .codehilite .il {
-  color: var(--tx-secondary);
+  color: color-mix(in oklab, var(--tx-secondary) 60%, var(--color-base-content));
 }
 .codehilite .nf, .codehilite .nc, .codehilite .nn {
-  color: var(--tx-info);
+  color: color-mix(in oklab, var(--tx-info) 60%, var(--color-base-content));
 }
 .codehilite .nd, .codehilite .ni {
-  color: var(--tx-accent);
+  color: color-mix(in oklab, var(--tx-accent) 60%, var(--color-base-content));
 }
 .codehilite .nb, .codehilite .bp {
-  color: var(--tx-primary);
+  color: color-mix(in oklab, var(--tx-primary) 60%, var(--color-base-content));
 }
 .codehilite .o, .codehilite .p {
-  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  color: color-mix(in oklab, var(--tx-muted-50) 60%, var(--color-base-content));
 }
 .codehilite .err {
-  color: var(--tx-error); text-decoration: underline wavy;
+  color: color-mix(in oklab, var(--tx-error) 60%, var(--color-base-content)); text-decoration: underline wavy;
 }
 .codehilite .gh, .codehilite .gu {
   color: var(--color-base-content); font-weight: 600;
 }
-.codehilite .gd { color: var(--tx-error); }
-.codehilite .gi { color: var(--tx-success); }
+.codehilite .gd { color: color-mix(in oklab, var(--tx-error) 60%, var(--color-base-content)); }
+.codehilite .gi { color: color-mix(in oklab, var(--tx-success) 60%, var(--color-base-content)); }
 
 /* fullscreen/side-by-side editing has to sit above the post editor's
    sticky action bar (z-10) and the fixed header (z-30) - EasyMDE's own
@@ -1095,7 +1097,7 @@ html:not([data-animate]) .collapse::details-content { transition: none !importan
   border: var(--border) solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
   border-bottom-width: calc(var(--border) + 2px); border-radius: var(--radius-field);
 }
-.prose .keys > span { padding: 0 0.15em; opacity: 0.6; }
+.prose .keys > span { padding: 0 0.15em; opacity: 0.8; }
 .tabbed-set { position: relative; display: flex; flex-direction: column; margin: 1.25em 0; }
 .tabbed-set > input { position: absolute; opacity: 0; pointer-events: none; }
 .tabbed-labels {

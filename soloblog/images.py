@@ -895,7 +895,7 @@ def credit_html(meta: dict) -> str:
 CAPTION_CLS = "text-xs text-base-content/60 text-center"
 # on its own dark chip, as a gallery tile's credit (pages.CREDIT_OVER): the
 # picture behind is any colour
-CAPTION_OVER_CLS = ("absolute bottom-2 end-3 z-10 rounded-field bg-black/45 px-1.5 py-0.5 text-xs text-white/85 "
+CAPTION_OVER_CLS = ("absolute bottom-2 end-3 z-10 rounded-field bg-black/65 px-1.5 py-0.5 text-xs text-white/90 "
                     "[&_a]:text-white")
 
 

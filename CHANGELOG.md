@@ -34,6 +34,8 @@ versions may include breaking changes; they'll always be listed here.
   first image
 - A table or code wider than the screen scrolls with the keyboard, and its
   name says which table or code it is
+- Text that was hard to read: image credits, code, words on a colored
+  banner, the date on a page that shows when it was updated
 - **Update now** waits for your answer: it started the update while it was
   still asking, whatever you chose
 - Settings' cards open and close smoothly: they stood still for a moment,
