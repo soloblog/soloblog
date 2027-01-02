@@ -341,3 +341,13 @@ def test_a_site_in_arabic_reads_right_to_left(owner, browser, site, tmp_path):
         reader.close()
     finally:
         _posts_written_in(w, "English")
+
+
+def test_a_page_writes_nothing_the_security_policy_reports(browser, site, set_up):
+    reader = Window(browser, site["base"])
+    reader.page.add_init_script(
+        "window.reported = []; document.addEventListener('securitypolicyviolation',"
+        " e => reported.push(e.effectiveDirective + ' ' + e.sourceFile + ' ' + e.sample))")
+    reader.go("/")
+    assert reader.page.evaluate("reported") == []
+    reader.close()

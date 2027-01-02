@@ -947,7 +947,9 @@ app, rt = fast_app(
         Link(rel="stylesheet", href=f"/static/css/output.css?v={themes.served_css()[1]}"),
         # htmx never runs a <script> inside swapped-in HTML - every live
         # update's behavior already lives in app.js (see ACTIONS_JS)
-        Meta(name="htmx-config", content='{"allowScriptTags": false}'),
+        # And it doesn't write its own loading styles into the page: nothing
+        # uses them, and the browser reported each one (csp.report_only_policy)
+        Meta(name="htmx-config", content='{"allowScriptTags": false, "includeIndicatorStyles": false}'),
         # deferred: fetched alongside the page and run once it's read, in
         # this order, before DOMContentLoaded - the page shows without
         # waiting for them. The theme, which must come first, is inline
