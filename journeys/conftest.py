@@ -32,10 +32,19 @@ except ImportError:  # pragma: no cover
     sync_playwright = None
 
 
-def _free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+def _ports():
+    """Free ports from a hundred that are this worker's alone. Any free one,
+    as the system gives, was now and then given to two workers at once:
+    the second's tests then ran against the first's site."""
+    worker = int(os.environ.get("PYTEST_XDIST_WORKER", "gw0").removeprefix("gw") or 0)
+    for port in range(21000 + worker * 100, 21100 + worker * 100):
+        with socket.socket() as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                s.bind(("127.0.0.1", port))
+            except OSError:
+                continue
+        yield port
 
 
 def pytest_collection_modifyitems(items):
@@ -51,22 +60,33 @@ def start_server():
     for moving a site to it."""
     data = tempfile.mkdtemp(prefix="journey-")
     outbox = os.path.join(data, "outbox")
-    port = _free_port()
-    base = f"http://127.0.0.1:{port}"
-    env = {**os.environ, "DATA_DIR": data, "PORT": str(port), "BASE_URL": base, "ENV": "production",
-           "SETUP_TOKEN": TOKEN, "MAIL_OUTBOX": outbox, "PYTHONUNBUFFERED": "1"}
-    log = open(os.path.join(data, "server.log"), "w")  # noqa: SIM115 - the server writes to it until it stops
-    server = subprocess.Popen([sys.executable, "app.py"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-    for _ in range(150):
-        try:
-            urllib.request.urlopen(base + "/healthz", timeout=1)  # noqa: S310 - the app on localhost
-            break
-        except Exception:
+    log_path = os.path.join(data, "server.log")
+    for port in _ports():
+        base = f"http://127.0.0.1:{port}"
+        env = {**os.environ, "DATA_DIR": data, "PORT": str(port), "BASE_URL": base, "ENV": "production",
+               "SETUP_TOKEN": TOKEN, "MAIL_OUTBOX": outbox, "PYTHONUNBUFFERED": "1"}
+        log = open(log_path, "w")  # noqa: SIM115 - the server writes to it until it stops
+        server = subprocess.Popen([sys.executable, "app.py"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        for _ in range(150):
+            if server.poll() is not None:
+                break
+            try:
+                urllib.request.urlopen(base + "/healthz", timeout=1)  # noqa: S310 - the app on localhost
+            except Exception:
+                time.sleep(0.2)
+                continue
+            # its own word for it: another run's server could answer there
+            with open(log_path) as f:
+                if "Uvicorn running on" in f.read():
+                    return server, {"base": base, "data": data, "outbox": outbox}
             time.sleep(0.2)
-    else:
-        server.terminate()
-        pytest.fail("the server didn't start - see " + log.name)
-    return server, {"base": base, "data": data, "outbox": outbox}
+        else:
+            break
+        with open(log_path) as f:
+            if "address already in use" not in f.read():
+                break
+    server.terminate()
+    pytest.fail("the server didn't start - see " + log_path)
 
 
 @pytest.fixture(scope="session")
