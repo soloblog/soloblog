@@ -1,7 +1,9 @@
+import ast
 import io
 import json
 import threading
 import urllib.error
+from pathlib import Path
 
 import pytest
 
@@ -118,3 +120,23 @@ def test_elsewhere_the_token_does_nothing(admin, fly, monkeypatch):
     assert "Set up updates first" in admin.post("/admin/update").text
     assert 'name="update_hook_url"' in admin.get("/admin/settings?tab=integrations").text
     assert fly.calls == []
+
+
+def test_a_button_that_asks_waits_for_the_answer():
+    # data-confirm asks, then submits a form; htmx knows nothing of it and
+    # sends its own request at the first press. A button htmx sends asks
+    # with hx-confirm
+    sent_at_once = []
+    for path in Path(updates.__file__).parent.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call):
+                named = {k.arg for k in node.keywords}
+                if named & {"data_confirm", "confirm"} and named & {"hx_get", "hx_post", "hx_put", "hx_delete"}:
+                    sent_at_once.append(f"{path.name}:{node.lineno}")
+    assert sent_at_once == []
+
+
+def test_update_now_asks_first(admin, fly):
+    page = admin.get("/admin/posts").text
+    button = page[:page.index(">Update now<")].rsplit("<button", 1)[1]
+    assert "hx-confirm=" in button and "data-confirm" not in button

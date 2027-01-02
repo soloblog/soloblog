@@ -12,6 +12,11 @@ versions may include breaking changes; they'll always be listed here.
 - **Update now on Fly.io**: a site on Fly.io can update itself from the
   admin, once its app has an `UPDATE_TOKEN`
 
+### Fixed
+
+- **Update now** waits for your answer: it started the update while it was
+  still asking, whatever you chose
+
 ## [1.0.0-beta.2] - 2027-01-02
 
 Mostly fixes: backups and moving host, phones, keyboards and screen
