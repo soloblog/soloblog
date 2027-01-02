@@ -841,3 +841,19 @@ def test_nothing_uses_pillows_imagemath():
     assert "CVE-2026-137940" in (root / ".github/workflows/security.yml").read_text()
     files = [*(root / "soloblog").rglob("*.py"), *(root / "tools").rglob("*.py"), root / "app.py"]
     assert not [f.name for f in files if "ImageMath" in f.read_text(encoding="utf-8")]
+
+
+def test_public_pages_fade_into_each_other_only_with_animations_on(client, admin):
+    """Settings > Style > Animations. The admin never asks for it, and a
+    device asking for less motion is left out by the rule itself."""
+    from soloblog import settings
+    page = client.get("/").text
+    assert "@view-transition" in page and "pagereveal" in page
+    assert page.index("prefers-reduced-motion: no-preference") < page.index("@view-transition")
+    assert "@view-transition" not in admin.get("/admin/posts").text
+    assert "@view-transition" not in client.get("/login").text
+    settings.set_many({"page_animations": "0"})
+    try:
+        assert "@view-transition" not in client.get("/").text
+    finally:
+        settings.set_many({"page_animations": "1"})

@@ -144,6 +144,23 @@ SPECULATION_RULES = json.dumps({"prefetch": [{
 }]})
 
 
+# One public page fades into the next (Settings > Style > Animations), by
+# the browser's own page transition. Both pages must ask for it, so to and
+# from the admin there's none. Here and not in input.css: @view-transition
+# can't be tied to html[data-animate]. A page that arrived this way skips
+# its own fade (page-in), or it would fade twice; a browser without these
+# transitions keeps that one
+PAGE_FADE_CSS = """@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+  html[data-faded-in] #page-content { animation: none; }
+}"""
+PAGE_FADE_JS = """addEventListener('pagereveal', function (e) {
+  if (e.viewTransition) document.documentElement.setAttribute('data-faded-in', '');
+});"""
+
+
 def analytics_tags(provider: str, site_id: str):
     """The provider's own snippet. site_id was checked against a strict
     pattern when it was saved (admin_settings.ANALYTICS_ID_RE)."""
@@ -290,6 +307,8 @@ def apply_site_config(req, session):
     if public and mastodon:
         # Mastodon's "More from ..." byline on link previews of your posts
         req.hdrs.append(Meta(name="fediverse:creator", content=mastodon))
+    if public and req.htmlkw.get("data-animate"):
+        req.hdrs.extend([Style(NotStr(PAGE_FADE_CSS)), Script(PAGE_FADE_JS, nonce=csp.NONCE)])
     if public:
         # a page the reader is about to open is fetched as the pointer
         # rests on its link (or a finger goes down on it), so it opens at once

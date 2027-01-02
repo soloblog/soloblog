@@ -19,6 +19,7 @@ versions may include breaking changes; they'll always be listed here.
   missing summary, and takes you to each one
 - **End of section** in Insert, or a line that says `Section: End`: ordinary
   writing can follow a section without a heading
+- **Each page fades into the next** on your site, with Animations on
 - **A passkey is offered after you log in** with your password, so next time
   your fingerprint, face or PIN is enough
 - **A weekly summary by email**, if you switch it on: views, top posts, new

@@ -476,3 +476,23 @@ def test_a_number_starts_at_nothing_and_counts_up(owner, browser, site):
     assert figures[0] == 0 and figures[-1] == 41 and figures == sorted(figures), figures[:40]
     assert number.inner_html().strip() == "41"
     reader.close()
+
+
+def test_a_page_fades_into_the_next(browser, site, owner):
+    """Settings > Style > Animations: the browser's own page transition,
+    and the page's own fade left out - not at all with reduce motion."""
+    post = publish(owner, "Faded into", "Words.")
+    for reduce in (False, True):
+        w = Window(browser, site["base"])
+        try:
+            w.page.add_init_script("addEventListener('pagereveal', e => { window.fading = !!e.viewTransition; })")
+            if reduce:
+                w.page.emulate_media(reduced_motion="reduce")
+            w.go("/blog")
+            w.page.get_by_role("link", name="Faded into").first.click()
+            w.page.wait_for_url("**" + post)
+            w.page.wait_for_load_state("networkidle")
+            assert w.page.evaluate("window.fading") is not reduce
+            assert w.page.evaluate("getComputedStyle(document.getElementById('page-content')).animationName") == "none"
+        finally:
+            w.close()

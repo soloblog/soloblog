@@ -730,7 +730,7 @@ def _motion_panel(s):
     return SettingsPanel(
         "Motion",
         ToggleField("Animations", "page_animations", checked=(s["page_animations"] == "1"),
-                    help="Pages fade in, panels slide, sections collapse - never for readers who've asked "
+                    help="Each page fades into the next, panels slide, sections collapse - never for readers who've asked "
                          "their device for less motion.", cls=FIELD_GAP),
         ToggleField("Sections appear", "sections_appear", checked=(s["sections_appear"] == "1"),
                     help="Each section of a page, and the writing around it, comes into view as it scrolls in.",
