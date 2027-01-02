@@ -65,3 +65,31 @@ def test_the_password_can_be_shown_while_typing(browser, site, set_up):
         assert box.get_attribute("type") == "password" and eye.get_attribute("aria-label") == "Show password"
     finally:
         w.close()
+
+
+def test_a_passkey_is_offered_after_logging_in(browser, site, set_up):
+    w = Window(browser, site["base"].replace("127.0.0.1", "localhost"))
+    cdp = w.context.new_cdp_session(w.page)
+    cdp.send("WebAuthn.enable")
+    cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+        "protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
+        "hasUserVerification": True, "isUserVerified": True, "automaticPresenceSimulation": True}})
+    try:
+        # none yet: the ones the other journeys added are taken off
+        sign_in(w)
+        w.go("/admin/settings?tab=security")
+        while w.page.locator("form[action='/admin/passkeys/delete']").count():
+            with w.page.expect_navigation(wait_until="networkidle"):
+                w.page.locator("form[action='/admin/passkeys/delete']").first.evaluate(
+                    "f => HTMLFormElement.prototype.submit.call(f)")
+        w.go("/admin/posts")
+        w.page.locator("button:has-text('Log out')").first.evaluate("b => b.form.requestSubmit()")
+        w.page.wait_for_load_state("networkidle")
+        sign_in(w)
+        assert w.page.url.endswith("/admin/passkey-offer")
+        w.page.get_by_role("button", name="Add a passkey").click()
+        w.page.wait_for_url(lambda url: "/admin" not in url)
+        w.go("/admin/settings?tab=security")
+        assert w.page.locator("form[action='/admin/passkeys/delete']").count() == 1
+    finally:
+        w.close()

@@ -319,6 +319,7 @@ DEFAULTS = {
     "weekly_email": "0",            # a summary of the week, on Mondays (weekly.py)
     "weekly_email_last": "",        # the week the last one went out in ("2026-W44")
     "signin_alerts": "1",           # email the admin when a browser it hasn't seen signs in
+    "passkey_offer": "1",           # "0": Not now, when a passkey was offered after a login
     # the password's recovery key (auth.py): its hash and when it was made
     "recovery_key_hash": "",
     "recovery_key_made": "",

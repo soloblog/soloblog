@@ -32,13 +32,27 @@ function _passkeyStatus(id, text) {
   if (el) { el.textContent = text; paintStatus(el, 'text-error'); }
 }
 function passkeysSupported() { return !!(window.PublicKeyCredential && navigator.credentials); }
+// the log in form says whether this device can make a passkey of its own
+// (a fingerprint, a face, a PIN), so one is offered only where it works.
+// A passkey belongs to a name, never to an IP address
+document.addEventListener('DOMContentLoaded', async function () {
+  var field = document.querySelector('input[name=passkey_able]');
+  if (!field || !passkeysSupported() || /^[\d.]+$|:|\[/.test(location.hostname)) return;
+  try {
+    if (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) field.value = '1';
+  } catch (e) { /* not said: not offered */ }
+});
+// from Settings > Security, with a name typed for it, or from the offer
+// after logging in (data-next: where that goes on to)
 async function addPasskey() {
   if (!passkeysSupported()) return _passkeyStatus('passkey-status', "This browser can't make passkeys");
+  var name = document.getElementById('passkey-name');
+  var next = document.getElementById('passkey-status').getAttribute('data-next');
   try {
     var opts = await (await fetch('/admin/passkeys/options', { method: 'POST' })).json();
     var cred = await navigator.credentials.create({ publicKey: _creationOptions(opts) });
     var body = {
-      name: document.getElementById('passkey-name').value,
+      name: name ? name.value : (navigator.userAgentData && navigator.userAgentData.platform) || '',
       credential: typeof cred.toJSON === 'function' ? cred.toJSON() : {
         id: cred.id, rawId: _bufToB64u(cred.rawId), type: cred.type,
         response: {
@@ -52,7 +66,7 @@ async function addPasskey() {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     })).json();
     if (r.error) return _passkeyStatus('passkey-status', r.error);
-    location.href = '/admin/settings?tab=security&toast=' + encodeURIComponent('Passkey added');
+    location.href = next || '/admin/settings?tab=security&toast=' + encodeURIComponent('Passkey added');
   } catch (e) {
     // the person closed the prompt, or the device said no
     _passkeyStatus('passkey-status', e.name === 'InvalidStateError'

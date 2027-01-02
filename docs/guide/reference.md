@@ -542,7 +542,7 @@ After your password, a 6-digit code from an authenticator app on your phone, suc
 
 Log in with your fingerprint, face or device PIN instead of a password. A fake login page can't steal a passkey, and it skips the two-factor code.
 
-- **Add a passkey** - Confirm with your fingerprint, face or device PIN. Add one on each device you log in from.
+- **Add a passkey** - Confirm with your fingerprint, face or device PIN. Add one on each device you log in from. Until you have one, Soloblog also offers it once after you log in with your password, on a device that can make passkeys.
 - **Name** - So you can tell your passkeys apart. Each one can be removed.
 
 ### Recovery key

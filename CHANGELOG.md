@@ -19,6 +19,8 @@ versions may include breaking changes; they'll always be listed here.
   missing summary, and takes you to each one
 - **End of section** in Insert, or a line that says `Section: End`: ordinary
   writing can follow a section without a heading
+- **A passkey is offered after you log in** with your password, so next time
+  your fingerprint, face or PIN is enough
 - **A weekly summary by email**, if you switch it on: views, top posts, new
   readers and what's waiting for you
 - **Find and replace** in Posts and pages: change the same words in every

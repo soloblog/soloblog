@@ -49,3 +49,49 @@ def test_relying_party_follows_the_real_origin():
     # behind a TLS-terminating proxy the app sees http, the browser https
     rp, origins = passkeys.relying_party(_Req("blog.example.com", headers={"x-forwarded-proto": "https"}))
     assert rp == "blog.example.com" and origins == ["https://blog.example.com"]
+
+
+# ---- the offer after a login with the password
+
+def _log_in(client, **fields):
+    from conftest import PASSWORD
+    client.cookies.clear()
+    return client.post("/login", data={"password": PASSWORD, **fields}, follow_redirects=False).headers.get("location")
+
+
+def test_a_passkey_is_offered_after_the_password_and_not_after_not_now(admin, monkeypatch):
+    from soloblog import settings
+    try:
+        assert 'name="passkey_able"' in admin.get("/login").text
+        # only from a device that can make one, and not one you don't stay logged in on
+        assert _log_in(admin, keep="1") == "/" and _log_in(admin, passkey_able="1") == "/"
+        assert _log_in(admin, keep="1", passkey_able="1") == "/admin/passkey-offer"
+        page = admin.get("/admin/passkey-offer").text
+        assert "Add a passkey" in page and "Not now" in page
+        # with one already, or turned down: straight in
+        monkeypatch.setattr(passkeys, "count", lambda: 1)
+        assert _log_in(admin, keep="1", passkey_able="1") == "/"
+        assert admin.get("/admin/passkey-offer", follow_redirects=False).headers["location"] == "/"
+        monkeypatch.undo()
+        assert admin.post("/admin/passkey-offer", follow_redirects=False).headers["location"] == "/"
+        assert _log_in(admin, keep="1", passkey_able="1") == "/"
+        assert 'name="passkey_able"' not in admin.get("/login").text
+    finally:
+        settings.set_many({"passkey_offer": "1"})
+
+
+def test_the_offer_waits_for_the_second_step(admin, monkeypatch):
+    from soloblog import totp
+    monkeypatch.setattr(totp, "is_enabled", lambda: True)
+    monkeypatch.setattr(totp, "check", lambda code: code == "123456")
+    assert _log_in(admin, keep="1", passkey_able="1") == "/login/code"
+    assert "/login" in admin.get("/admin/passkey-offer", follow_redirects=False).headers["location"]
+    r = admin.post("/login/code", data={"code": "123456"}, follow_redirects=False)
+    assert r.headers["location"] == "/admin/passkey-offer"
+
+
+def test_only_the_owner_sees_the_offer_or_turns_it_down(client):
+    from soloblog import settings
+    assert client.get("/admin/passkey-offer", follow_redirects=False).status_code == 303
+    client.post("/admin/passkey-offer", follow_redirects=False)
+    assert settings.get("passkey_offer") == "1"

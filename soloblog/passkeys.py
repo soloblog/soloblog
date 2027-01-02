@@ -57,6 +57,12 @@ def count() -> int:
     return get_db().execute("SELECT COUNT(*) AS n FROM passkeys").fetchone()["n"]
 
 
+def offering() -> bool:
+    """Whether to offer one after a login with the password: none yet, and
+    the offer not turned down. Never in the demo, whose login is shared."""
+    return not count() and settings.get("passkey_offer") != "0" and not config.DEMO_MODE
+
+
 def delete(credential_id: str):
     get_db().execute("DELETE FROM passkeys WHERE id=?", (credential_id,))
     get_db().commit()

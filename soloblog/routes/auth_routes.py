@@ -41,11 +41,12 @@ def AuthCard(title, description, *content):
     )
 
 
-def _page(hdrs, title, path, card):
+def _page(hdrs, title, path, card, logged_in=False):
     if hdrs is not None:
         from soloblog.seo import page_meta
         page_meta(hdrs, title, path=path)
-    return Layout(_tie_error(card), settings=settings.get_all(), pinned_tree=posts.list_pinned_tree())
+    return Layout(_tie_error(card), settings=settings.get_all(), pinned_tree=posts.list_pinned_tree(),
+                  logged_in=logged_in)
 
 
 # the field each sign-in error is about, by words in it
@@ -466,6 +467,8 @@ def login_page(hdrs=None, error: str = "", back: str = ""):
                                                 autocomplete="current-password webauthn" if passkeys.count()
                                                 else "current-password", cls="input input-sm w-full")),
             KeepSignedIn(),
+            # the browser says so if this device could make a passkey (passkeyAble)
+            Input(type="hidden", name="passkey_able", value="") if passkeys.offering() else None,
             _submit("Log in", LOGIN_SVG),
             action="/login", method="post", data_passkey_autofill=True if passkeys.count() else None
         ),
@@ -655,7 +658,7 @@ def _wrong_password():
 
 
 @ar.post("/login")
-def do_login(req, session, password: str, keep: str = ""):
+def do_login(req, session, password: str, keep: str = "", passkey_able: str = ""):
     if not password:
         return login_page(error="Enter your password.")
     who = f"ip:{ratelimit.client_ip(req)}"
@@ -671,13 +674,44 @@ def do_login(req, session, password: str, keep: str = ""):
         return login_page(error="Wrong password.")
     ratelimit.take_back(who, "login")
     session["keep_off"] = not keep
+    # not on a shared computer, and not in the way of an app waiting for the login
+    session["passkey_ask"] = bool(keep and passkey_able and passkeys.offering() and not session.get("after_login"))
 
     if totp.is_enabled():
         # the password was right - but the session isn't logged in until
         # the authenticator code is too
         session["2fa_pending"] = int(time.time())
         return RedirectResponse("/login/code", status_code=303)
-    return _signed_in(req, session, RedirectResponse(landing(session), status_code=303))
+    return _signed_in(req, session, RedirectResponse(_after_password(session), status_code=303))
+
+
+def _after_password(session) -> str:
+    """Where a login with the password goes: by way of the offer of a
+    passkey, when there's one to make."""
+    return "/admin/passkey-offer" if session.pop("passkey_ask", False) else landing(session)
+
+
+@ar.get("/admin/passkey-offer")
+def passkey_offer(session, hdrs=None):
+    """Right after logging in with the password: a passkey instead, next
+    time. Asked, never made unasked, and not again after Not now."""
+    if not passkeys.offering():
+        return RedirectResponse("/", status_code=303)
+    return _page(hdrs, "Add a passkey", "/admin/passkey-offer", AuthCard(
+        "Log in with your fingerprint next time?",
+        "A passkey logs you in with this device's fingerprint, face or PIN. Your password still works.",
+        Button(KEY_SVG, Span("Add a passkey", cls="ml-1"), type="button", data_onclick="addPasskey",
+               cls="btn btn-primary btn-sm w-full mt-2"),
+        P(id="passkey-status", role="status", data_next="/", cls="text-xs"),
+        Form(Button("Not now", type="submit", cls="btn btn-sm btn-ghost w-full"),
+             action="/admin/passkey-offer", method="post"),
+    ), logged_in=True)
+
+
+@ar.post("/admin/passkey-offer")
+def passkey_not_now(session):
+    settings.set_many({"passkey_offer": "0"})
+    return RedirectResponse("/", status_code=303)
 
 
 def _pending(session) -> bool:
@@ -715,7 +749,7 @@ def do_login_code(req, session, code: str = ""):
     if not totp.check(code):
         return login_code_page(session, error="That code didn't work.")
     session.pop("2fa_pending", None)
-    return _signed_in(req, session, RedirectResponse(landing(session), status_code=303))
+    return _signed_in(req, session, RedirectResponse(_after_password(session), status_code=303))
 
 
 @ar.post("/login/passkey/options")
@@ -736,6 +770,7 @@ async def passkey_login_verify(request, session, keep: str = ""):
     if not passkeys.verify_login(request, session, credential):
         return JSONResponse({"error": "That passkey didn't work"}, status_code=400)
     session.pop("2fa_pending", None)
+    session.pop("passkey_ask", None)
     session["keep_off"] = not keep
     return _signed_in(request, session, JSONResponse({"ok": True, "redirect": landing(session)}))
 

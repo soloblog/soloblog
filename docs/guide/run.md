@@ -511,6 +511,11 @@ Make sure nobody but you can log in to your site.
 With a passkey, you log in with your fingerprint, face or PIN instead of
 typing a password. A fake login page can't steal a passkey.
 
+**Asked to add a passkey when you log in?** After you log in with your
+password, Soloblog offers to add one on a device that can make them. Select
+**Add a passkey**, or **Not now**, and it won't ask again. You can add one in
+**Settings > Security** whenever you like.
+
 **Prefer a code from an app on your phone?** Under **Two-factor authentication**,
 select **Turn on**, scan the QR code with an authenticator app, and keep
 the ten recovery codes somewhere safe. Each time you log in, you then
