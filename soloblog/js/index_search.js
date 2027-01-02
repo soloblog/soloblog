@@ -353,7 +353,8 @@ function _arrive() {
   // background: rounding the place itself bent the bar beside a changed
   // setting, which sprang straight again at the end
   var LAYER = ['after:absolute', 'after:-inset-2', 'after:rounded-field', 'after:bg-primary/15', 'after:pointer-events-none',
-    'after:transition-opacity', 'after:ease-out', 'after:opacity-0'];
+    // behind what's there, not over it: it tinted the colours to pick from
+    'isolate', 'after:-z-10', 'after:transition-opacity', 'after:ease-out', 'after:opacity-0'];
   if (getComputedStyle(target).position === 'static') LAYER.push('relative');
   setTimeout(function () {
     target.scrollIntoView({block: 'center', behavior: 'instant'});

@@ -348,6 +348,8 @@ def test_a_search_result_is_marked_with_a_wash_that_fades():
     assert "target.classList.remove.apply(target.classList, LAYER.concat('after:duration-1000'))" in js
     # never the place's own corners: that bent the bar beside a changed setting
     assert "'rounded-field'" not in js
+    # and behind what's there: over it, it tinted the palettes to pick from
+    assert "'isolate', 'after:-z-10'" in js
 
 
 def test_phone_header_and_footer_are_sized_for_a_finger(client):
