@@ -1890,7 +1890,15 @@ def _try(page) -> str:
     return f"/demo/admin?to={quote(page)}"
 
 
-def _tour_page(photos):
+def _hero_picture() -> str:
+    """Soloblog itself, at the top of its tour: demo_hero.webp."""
+    from soloblog import images
+    url = images.save_upload(Path(__file__).with_name("demo_hero.webp").read_bytes(), "Soloblog's editor and the page it makes")
+    images.set_meta(url.rsplit("/", 1)[1], "A recipe open in the editor, and the finished page on a phone", "", "", "", "")
+    return url
+
+
+def _tour_page(photos, picture):
     """What to try, then what it makes, as a landing page of sections - the
     way in for someone seeing Soloblog for the first time."""
     from soloblog import post_templates, presets
@@ -1903,7 +1911,7 @@ Style: Window
 
 Label: The Soloblog demo
 
-{p("yellow_boat")}
+![A recipe open in the editor, and the finished page on a phone]({picture})
 
 Mira is made up, but her site is real. Open its admin and change anything: only you see your changes,
 and the demo starts afresh every few hours.
@@ -2801,9 +2809,9 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
                         **_frame(dict(template="landing", title_style="")))
     # the tour, and what it leads to
     for slug, title, body, summary, kw in (
-            ("tour", "Tour", _tour_page(photos), "What to try in the demo, and what Soloblog can make.",
+            ("tour", "Tour", _tour_page(photos, _hero_picture()), "What to try in the demo, and what Soloblog can make.",
              # it ends on its own button, not on sharing and a sign-up
-             {**_frame(dict(template="landing")), "extras": "none", "section_space": "small"}),
+             {**_frame(dict(template="landing")), "extras": "none", "section_space": "medium"}),
             ("templates", "Every template", _templates_page(photos),
              "Every template Soloblog has, and where to see it here.",
              dict(parent_slug="tour", **_frame(dict(template="landing", title_style="")))),
