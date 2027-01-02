@@ -91,9 +91,10 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-sort-move]');
     if (!btn) return;
-    var li = btn.closest('li'), list = li.parentElement;
+    var li = btn.closest('li'), list = li.parentElement, spots = rowSpots(list, ':scope > li');
     if (btn.dataset.sortMove === 'up' && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
     if (btn.dataset.sortMove === 'down' && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+    slideRows(list, ':scope > li', spots);
     save(list);
     announce(li);
     btn.focus();
@@ -101,11 +102,12 @@
   document.addEventListener('reset', function (e) {
     setTimeout(function () {
       e.target.querySelectorAll('[data-sortable]').forEach(function (list) {
-        var field = list.parentElement.querySelector('[data-sort-order]');
+        var field = list.parentElement.querySelector('[data-sort-order]'), spots = rowSpots(list, ':scope > li');
         field.value.split(',').forEach(function (key) {
           var li = list.querySelector(':scope > li[data-key="' + key + '"]');
           if (li) list.appendChild(li);
         });
+        slideRows(list, ':scope > li', spots);
       });
     });
   }, true);

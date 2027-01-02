@@ -155,7 +155,7 @@ Up to 10. Like the palettes that come with Soloblog, their text colours are adju
 
 Under **Advanced**. See [Make sections appear as readers scroll](design.md#make-sections-appear-as-readers-scroll). Readers who've set their device to reduce motion never see animations, whatever you choose here.
 
-- **Animations** (on/off) - Each page fades into the next, menus and panels slide, sections collapse smoothly. Off, nothing moves - not the editor's sheets or drawers either.
+- **Animations** (on/off) - Each page fades into the next, menus, panels and the rows of a list slide, sections collapse smoothly. Off, nothing moves - not the editor's sheets or drawers either.
 - **Sections appear** (on/off) - Each section of a page, and the writing around it, comes into view as it scrolls in. Off to start with. Only while Animations are on. Each post or page can choose its own, and a section's own `Appear:` line wins.
 - **How sections appear** - With Sections appear on: Fade, Rise, Zoom, Slide left, Slide right, Slide both ways, Focus or Tilt. Fade to start with.
 - **Same on every page** (on/off) - Every post, page and section appears as set here, whatever its own Post settings or `Appear:` line says. With Sections appear off as well, nothing on the site moves as it scrolls in.

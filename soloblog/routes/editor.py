@@ -1948,7 +1948,7 @@ def PinRow(p, indent, is_first, is_last, prev_top_level, has_children_slugs):
                        _delete_form(p, return_to=_pinned_at(slug=p["slug"])), id=f"pin-acts-{p['slug']}"),
             cls="list-col-grow flex justify-between items-start gap-3"
         ),
-        cls="list-row" + (" pl-10" if indent else "")
+        cls="list-row" + (" pl-10" if indent else ""), data_slides=p["slug"]
     )
 
 
@@ -2004,7 +2004,7 @@ def SiteRow(key, where, is_first, is_last):
                        rename, leave, id=f"pin-acts-site-{ident}"),
             cls="list-col-grow flex justify-between items-start gap-3"
         ),
-        cls="list-row", id=f"site-row-{ident}"
+        cls="list-row", id=f"site-row-{ident}", data_slides=f"site-{ident}"
     )
 
 

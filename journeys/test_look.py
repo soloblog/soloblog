@@ -478,6 +478,14 @@ def test_a_number_starts_at_nothing_and_counts_up(owner, browser, site):
     reader.close()
 
 
+def _watch(w):
+    """What a script moves from here on, by its first words."""
+    w.page.evaluate("""() => { window.moved = []; const was = Element.prototype.animate;
+        Element.prototype.animate = function (how) {
+          moved.push([this.innerText.trim().split('\\n')[0], how[0].transform ? 'slides' : 'fades in']);
+          return was.apply(this, arguments); }; }""")
+
+
 def test_a_page_fades_into_the_next(browser, site, owner):
     """Settings > Style > Animations: the browser's own page transition,
     and the page's own fade left out - not at all with reduce motion."""
@@ -496,3 +504,43 @@ def test_a_page_fades_into_the_next(browser, site, owner):
             assert w.page.evaluate("getComputedStyle(document.getElementById('page-content')).animationName") == "none"
         finally:
             w.close()
+
+
+def test_rows_slide_into_place(owner):
+    """A post moved to trash: the rows under it slide up, and it fades
+    back in with Undo. A row moved with its arrow slides too. With reduce
+    motion, nothing moves."""
+    w = owner
+    for title in ("Row one", "Row two", "Row three"):  # the newest is listed first
+        publish(w, title, "Words.")
+    w.go("/admin/posts")
+    _watch(w)
+
+    def trash():
+        row = w.page.locator("[data-tick-row]", has_text="Row two")
+        row.get_by_role("button", name="More").click()
+        w.page.locator("[popover]:popover-open").get_by_role("button", name="Trash").click()
+        w.page.locator("dialog[open]").get_by_role("button", name="Trash").click()
+        row.wait_for(state="detached")
+
+    trash()
+    moved = dict(w.page.evaluate("moved"))
+    assert moved.get("Row one") == "slides" and "Row three" not in moved, moved
+    w.page.evaluate("window.moved.length = 0")
+    w.page.get_by_role("button", name="Undo").click()
+    w.page.locator("[data-tick-row]", has_text="Row two").wait_for()
+    moved = dict(w.page.evaluate("moved"))
+    assert moved.get("Row two") == "fades in" and moved.get("Row one") == "slides", moved
+
+    w.page.emulate_media(reduced_motion="reduce")
+    w.page.evaluate("window.moved.length = 0")
+    trash()
+    assert w.page.evaluate("moved") == []
+    w.page.emulate_media(reduced_motion="no-preference")
+
+    w.go("/admin/settings?tab=profile")
+    row = w.page.locator("[data-sortable] > li").first
+    row.scroll_into_view_if_needed()
+    _watch(w)
+    row.locator("[data-sort-move=down]").first.click()
+    assert [how for _, how in w.page.evaluate("moved")] == ["slides", "slides"]

@@ -20,6 +20,8 @@ versions may include breaking changes; they'll always be listed here.
 - **End of section** in Insert, or a line that says `Section: End`: ordinary
   writing can follow a section without a heading
 - **Each page fades into the next** on your site, with Animations on
+- **Rows slide into place** in the admin's lists when one goes, comes back or
+  moves
 - **A passkey is offered after you log in** with your password, so next time
   your fingerprint, face or PIN is enough
 - **A weekly summary by email**, if you switch it on: views, top posts, new

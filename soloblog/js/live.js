@@ -7,6 +7,44 @@
 // the page header's status slot here too. Without JavaScript, every one
 // of these is still an ordinary form or link.
 function _liveRoot() { return document.querySelector('#page-content[data-live]'); }
+// Rows slide to where they now are, rather than jump, when one leaves the
+// list, comes back or changes places: where each was is measured before,
+// and it's moved from there after. Rows are told apart by what their
+// checkbox stands for, or by their own key - a row that wasn't there fades in.
+// A list too long to follow just changes
+var ROWS_TO_SLIDE = 200;
+function _rowKey(row) {
+  var key = row.dataset.slides || row.dataset.key;
+  if (key) return key;
+  var box = row.querySelector('input[type=checkbox][name][value]');
+  return box && box.value;
+}
+var LIVE_ROWS = '[data-tick-row], [data-slides]';
+function rowSpots(root, rows) {
+  var spots = new Map();
+  if (!_foldMotion()) return null;
+  var all = root.querySelectorAll(rows);
+  if (!all.length || all.length > ROWS_TO_SLIDE) return null;
+  all.forEach(function (row) { spots.set(_rowKey(row), row.getBoundingClientRect()); });
+  return spots;
+}
+function slideRows(root, rows, spots) {
+  if (!spots) return;
+  var all = [].slice.call(root.querySelectorAll(rows), 0, ROWS_TO_SLIDE), h = window.innerHeight;
+  // measured first and moved after, so the page is laid out once
+  all.map(function (row) { return {row: row, was: spots.get(_rowKey(row)), now: row.getBoundingClientRect()}; })
+    .forEach(function (r) {
+      var how = {duration: 220, easing: 'ease-out'};
+      if (!r.was) {
+        if (r.now.top < h && r.now.bottom > 0) r.row.animate([{opacity: 0}, {opacity: 1}], how);
+        return;
+      }
+      var x = r.was.left - r.now.left, y = r.was.top - r.now.top;
+      if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
+      if (Math.min(r.was.top, r.now.top) > h || Math.max(r.was.bottom, r.now.bottom) < 0) return;
+      r.row.animate([{transform: 'translate(' + x + 'px,' + y + 'px)'}, {transform: 'none'}], how);
+    });
+}
 function _liveSwap(html) {
   // the search box being typed in keeps its focus and caret
   var box = document.activeElement;
@@ -351,8 +389,10 @@ document.addEventListener('submit', function (e) {
       location.href = res.r.redirected ? res.r.url : location.href;
       return;
     }
+    var spots = rowSpots(_liveRoot(), LIVE_ROWS);
     _liveSwap(res.html);
     if (res.r.redirected) _liveStatusFrom(landed);
+    if (_liveRoot()) slideRows(_liveRoot(), LIVE_ROWS, spots);
   }).catch(function () {
     setBusy(submitter, false);
     showStatus("Couldn't reach the server - try again", 'error');
