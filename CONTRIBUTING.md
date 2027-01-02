@@ -38,9 +38,9 @@ change. Pull requests that don't are closed.
    [docs/STANDARDS.md](docs/STANDARDS.md) lists the outside standards a
    change meets - OWASP, WCAG and the rest - and how each is checked.
 2. Keep each pull request to one change, and open it against the next
-   version's branch (`1.1`, say - the highest-numbered one), not `master`:
-   `master` is the latest release. A fix for a bug in the release itself
-   can go to `master`.
+   version's branch (`1.1`, say - the highest-numbered one) if there is
+   one, else `master`, as during the beta. With a version branch, `master`
+   is the latest release, and only a fix for a bug in it goes there.
 3. Write each commit message as [CLAUDE.md](CLAUDE.md#commit-messages)
    says: what changed and why, in plain words, with no personal details.
 4. Before submitting, run `python -m pytest` and `python -m ruff check .`,

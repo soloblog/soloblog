@@ -138,7 +138,13 @@ new feature.
 
 ## Branches and pull requests
 
-`master` is the latest release, and the next version is built on its
+**During the beta there's one long-lived branch, `master`:** features and
+fixes both go there, and a beta is a tag on it. With no stable release to
+keep apart, a second branch would only be a copy. What follows starts with
+1.0.0, when the first version branch is made; until then, read `master`
+wherever it says the version branch.
+
+From 1.0.0, `master` is the latest release, and the next version is built on its
 own branch, named after it:
 
 ```

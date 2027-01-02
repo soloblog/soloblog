@@ -1172,7 +1172,8 @@ every value is bound with `?`.
    `python tools/platforms.py version` - it brings every app-store package
    in `deploy/platforms/` to the same version (a test fails until it has).
 5. Commit on the version branch (`1.1`), merge it into `master` with a
-   merge commit (a pull request, once public), then tag `master`:
+   merge commit (a pull request, once public) - during the beta, commit on
+   `master` itself - then tag `master`:
    `git tag v1.1.0 && git push --tags`. A patch is tagged on
    `master` straight after its fix is merged.
 6. The Docker workflow checks the tag against `VERSION` and the changelog

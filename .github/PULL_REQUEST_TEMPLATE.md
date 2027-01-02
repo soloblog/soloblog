@@ -1,6 +1,6 @@
 ## What this changes
 
-<!-- One change per pull request, into the next version's branch (1.1, say) - master is the
+<!-- One change per pull request, into the next version's branch (1.1, say) if there is one, else master - with one, master is the
 latest release. Link the issue it closes: "Closes #12". -->
 
 ## Checked

@@ -96,10 +96,11 @@ docs/DEVELOPMENT.md > Local setup.
 5. **Commits:** one change per commit, written as
    [Commit messages](#commit-messages) says, as
    `ZRPlus Studio <hello.soloblog@zrplus.net>` - never a personal
-   address. `master` is the latest release: features go on a branch into the
-   next version's branch (`1.1`), fixes to the release into `master`,
-   each by pull request - except the maintainer's own small changes,
-   committed to `master` and `1.1` directly (docs/MAINTAINING.md >
+   address. During the beta everything goes into `master`, the only
+   long-lived branch. From 1.0.0 `master` is the latest release: features
+   go on a branch into the next version's branch (`1.1`), fixes to the
+   release into `master`. Each by pull request - except the maintainer's
+   own small changes, committed directly (docs/MAINTAINING.md >
    Branches and pull requests). Version numbers and branches are the
    maintainer's call.
 
