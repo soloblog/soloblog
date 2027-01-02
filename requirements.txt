@@ -57,7 +57,7 @@ starlette==1.11.2
 tomli==2.5.0
 tomli_w==1.2.0
 truststore==0.10.5
-typer==0.31.0
+typer==0.31.1
 typing_extensions==4.16.0
 urllib3==2.8.1
 uvicorn==0.58.0
