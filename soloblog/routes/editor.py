@@ -14,6 +14,7 @@ from soloblog import js
 from soloblog import newsletter
 from soloblog import posts
 from soloblog import post_templates
+from soloblog import prepublish
 from soloblog import pages
 from soloblog import sections as section_registry
 from soloblog import settings
@@ -27,7 +28,7 @@ from soloblog import members
 from soloblog.render import format_date, render_post
 from soloblog.actions import on, EL, VALUE
 from soloblog.ui import Tabs, TABS_CLS, LinkPickerButton, IDENTIFIER
-from soloblog.ui import IconAction, FOCUS_SVG, DOTS_SVG, PLUS_SVG, CHEVRON_DOWN_SVG, EYE_SVG, EYE_OFF_SVG, SITE_ROW_WORDS, SITE_LABEL_MAX
+from soloblog.ui import IconAction, FOCUS_SVG, DOTS_SVG, ALERT_SVG, PLUS_SVG, CHEVRON_DOWN_SVG, EYE_SVG, EYE_OFF_SVG, SITE_ROW_WORDS, SITE_LABEL_MAX
 from soloblog.ui import DEFAULT_TAG, SCROLLS_X, RowActions, MenuLabel, SearchBox, DRAWER_W, TEMPLATE_SVG, SCROLLS, SEARCH_DIALOG_BOX, SEARCH_DIALOG_ACTION
 from soloblog.ui import (ListHeader, BulkButton, SearchField, FilterSelect, list_summary, RowCheck, TICK_ROW, TICK_ROW_CLS, DUPLICATE_SVG, Layout, EmptyState, FIELD_GAP, FormField, ToggleField, MediaPickerDialog, MediaPickerButton,
                  LinkPickerDialog, SettingsPanel, TagList, SaveStatus, EDIT_SVG, TRASH_SVG, RESTORE_SVG, VIEW_SVG, MOVE_SVG, CHECK_SVG, GEAR_SVG, X_SVG, COPY_SVG,
@@ -1087,7 +1088,65 @@ def EditorHeading(row, start, pinned, pin_location):
     )
 
 
-def EditorBar(own_slug):
+# what the check before publishing says of each thing it finds (prepublish.check)
+CHECK_WORDS = {
+    "sample": ("1 line of sample text left in", "{n} lines of sample text left in"),
+    "image": ("1 image still to add", "{n} images still to add"),
+    "link": ("1 link that goes nowhere", "{n} links that go nowhere"),
+    "alt": ("1 image without alt text", "{n} images without alt text"),
+    "cover": ("The cover image has no alt text",) * 2,
+    "summary": ("No summary",) * 2,
+}
+
+
+def CheckItems(found, cover="", cls=None):
+    """What the check found, each going to its place: a line of the text, a
+    field of Post settings, or the cover in Media."""
+    def item(f):
+        words = CHECK_WORDS[f["kind"]][f["count"] != 1].format(n=f["count"])
+        if f["kind"] == "cover":
+            return A(words, href=f"/admin/media?q={quote(cover.rsplit('/', 1)[-1])}", cls=cls)
+        return Button(words, type="button", data_line=f["line"], cls=cls,
+                      **on("click", "goToCheck", f["kind"], EL))
+    return [Li(item(f)) for f in found]
+
+
+def PostCheck(found, cover="", oob=False):
+    """Beside Save: how many things to look at in the post, and its list.
+    Nothing when there's nothing."""
+    n = i18n.counted(len(found), "thing")
+    return Div(
+        # no room for the number on the narrowest phone
+        Button(ALERT_SVG, Span(len(found), cls="max-[22rem]:hidden"), type="button", popovertarget="post-check-list",
+               aria_label=f"{n} to check", data_tip=f"{n} to check",
+               cls="btn btn-ghost btn-sm px-2 gap-1 text-warning tooltip tooltip-bottom"),
+        Ul(Li("Worth a look", cls="menu-title"), *CheckItems(found, cover), id="post-check-list", popover="auto",
+           cls=f"menu menu-sm dropdown-content dropdown-end w-max {glass_fill(settings.get_all())} rounded-box z-20 p-2 "
+               "shadow border-[length:var(--border)] border-base-200"),
+        id="post-check", hx_swap_oob="true" if oob else None, cls="contents"
+    ) if found else Div(id="post-check", hx_swap_oob="true" if oob else None, hidden=True)
+
+
+def PublishCheck(found, cover="", oob=False):
+    """The same, under Published as it's switched on - where the editor's
+    own bar can be out of sight."""
+    return Div(
+        P("Worth a look first:", cls="text-xs text-base-content/60"),
+        Ul(*CheckItems(found, cover, "underline underline-offset-2 decoration-base-content/40"),
+           cls="menu menu-sm w-full p-0"),
+        id="publish-check", role="status", hx_swap_oob="true" if oob else None, cls=f"-mt-2 {FIELD_GAP}"
+    ) if found else Div(id="publish-check", role="status", hx_swap_oob="true" if oob else None)
+
+
+@ar.post("/admin/check")
+def check_post(session, body: str = "", cover_image: str = "", summary: str = ""):
+    """What to look at before the post goes out - asked as Published is
+    switched on. Nothing is saved."""
+    found = prepublish.check(body, cover_image, summary)
+    return PostCheck(found, cover_image), PublishCheck(found, cover_image, oob=True)
+
+
+def EditorBar(own_slug, found=(), cover=""):
     # One bar over the text: Write / Preview / Focus mode on its left
     # (EDITOR_INIT_JS puts them in #editor-views),
     # the save state as a dot and the post's actions on its right - on a
@@ -1106,6 +1165,7 @@ def EditorBar(own_slug):
         # that don't fit fold into ⋯, which only shows then, Discard and View
         # first (fitEditorBar, EDITOR_INIT_JS)
         Div(
+            PostCheck(found, cover),
             Div(
                 IconAction(X_SVG, "Discard", size="sm", tip="tooltip-bottom", menu_label="folded", data_fold_first=True,
                            **on("click", "discardForm", EL)),
@@ -1171,6 +1231,7 @@ def PublishingPanel(row, pinned, pin_location):
         "Publishing",
         ToggleField("Published", "published", checked=bool(published),
                     help="When off, the post is a draft only you can see.", cls=FIELD_GAP),
+        PublishCheck(()),
         FormField(
             "Publish at",
             Input(name="scheduled_at", type="datetime-local", value=tz.utc_to_local_input(scheduled_at),
@@ -1433,7 +1494,8 @@ def PostForm(action, row=None, body_md="", preview_url=None, prefill_title="", s
             # the title is typed into a heading at the top of the writing
             # (EDITOR_INIT_JS) - this is what's saved
             Input(type="hidden", name="title", value=title),
-            EditorBar(own_slug),
+            EditorBar(own_slug, prepublish.check(body_md, row["cover_image"]) if row and row["published"] else (),
+                      row["cover_image"] if row else ""),
             Textarea(body_md, name="body", id="body-editor"),
             # a dialog: over the editor where there's no room beside it
             # (showModal - the browser keeps the page out of reach, closes it
@@ -2563,14 +2625,10 @@ def save(request, session, form: SentPost, slug: str = None, new_slug: str = "",
             return SaveStatus(error, "error")
         # the editor's own URL (and its form action) name the old slug
         return FtResponse("", headers={"HX-Redirect": f"/admin/edit/{wanted_slug}?toast={quote('Saved - URL changed')}"})
-    # images screen readers can't describe - a nudge, not a stop
-    missing = images.missing_alt(body, cover_image)
-    history = RevisionsList(new_slug, oob=True)
-    if missing:
-        return Span("Saved", Span(f" · {i18n.counted(missing, 'image')} without alt text "
-                                  "(Admin > Media, No alt text)", cls="text-warning"),
-                    id="save-status", role="status", cls="text-xs text-success"), history
-    return SaveStatus("Saved"), history
+    # what's easy to miss, once it's out (or going out) - a nudge, not a stop
+    found = prepublish.check(body, cover_image) if saved["published"] else []
+    return (SaveStatus("Saved"), RevisionsList(new_slug, oob=True), PostCheck(found, cover_image, oob=True),
+            PublishCheck((), oob=True))
 
 
 def TagsManager(q=""):

@@ -53,6 +53,14 @@ the result, not the line.
 press **Ctrl+Alt+P**. You see the post exactly as readers will. Select
 **Write**, or press **Esc**, to go back to writing.
 
+**What's the number with a warning sign beside Save?** Things worth a
+look before people read the post: images without alt text, images still
+to add, links that go nowhere, sample text left over from a template,
+and no summary. They're listed when you switch **Published** on, and the
+number stays beside **Save** while a published post still has any. Select
+it, then select a line to go to that place. You can publish and save
+either way.
+
 **Not ready to publish?** Leave **Published** off and save. The post is
 a draft, which only you can see. To show a draft to someone before it's
 published, open **Settings**: at the top is a link anyone can open
@@ -101,8 +109,8 @@ images. Then choose how they're laid out:
 Readers can open any image in a gallery full size, move between the
 images with the arrows or by swiping, and zoom in.
 
-**Forgot some alt text?** After you save, the line beside **Save** says
-how many images have none. To find every image without it, open
+**Forgot some alt text?** When you publish, the warning sign beside
+**Save** lists images without any. To find every image without it, open
 **Media** and set **Kind** to **No alt text**.
 
 **Want to crop or rotate an image?** Select it in **Media**. **Crop to**,
@@ -249,7 +257,7 @@ Write a post now, and have it published automatically at a time you choose.
 
 1. In the editor, open **Settings** (the gear icon), then **Publishing**.
 2. Set **Publish at** to the day and time. **Published** switches on by
-   itself.
+   itself, and lists anything worth a look first.
 3. Select **Save**.
 
 The post shows as **Scheduled** in **Posts and pages**, and on the

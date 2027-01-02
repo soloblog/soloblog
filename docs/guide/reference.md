@@ -610,7 +610,7 @@ own. Beside the editor, use the editor's own **Save**.
 
 ### Publishing
 
-- **Published** (on/off) - When off, the post is a draft only you can see.
+- **Published** (on/off) - When off, the post is a draft only you can see. Switching it on lists anything worth a look first, such as an image without alt text.
 - **Publish at** - The post goes live at this time, in your site's time zone. Clear it
   to publish straight away.
 - **Date** (once the post is published) - The date shown on the post: the day you first

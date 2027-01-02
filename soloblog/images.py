@@ -741,19 +741,27 @@ def search_text(items, usage) -> dict:
 
 
 _MD_IMAGE = re.compile(r"!\[([^\]]*)\]\((/uploads/[^)\s]+)")
-_GALLERY_BLOCK = re.compile(r"^```gallery[^\n]*\n(.*?)^```", re.M | re.S)
+GALLERY_BLOCK = re.compile(r"^```gallery[^\n]*\n(.*?)^```", re.M | re.S)
 
 
-def missing_alt(body: str, cover: str = "") -> int:
-    """How many of our images in a post have no alt text - none typed in
-    the markdown, none saved in the media library. Screen readers have
-    nothing to say for them."""
-    urls = [url for alt, url in _MD_IMAGE.findall(body or "") if not alt.strip()]
-    for block in _GALLERY_BLOCK.findall(body or ""):
-        urls += [line.split("|")[0].strip() for line in block.splitlines() if line.strip().startswith("/uploads/")]
-    if (cover or "").startswith("/uploads/"):
-        urls.append(cover)
-    return sum(1 for url in dict.fromkeys(urls) if not meta_for_url(url).get("alt_text"))
+def lines_without_alt(body: str) -> list:
+    """The lines of a post's text with an image of ours that has no alt text -
+    none typed in the markdown, none saved in the media library. Screen
+    readers have nothing to say for it. Each image once, where it's first."""
+    at = {}
+    for m in _MD_IMAGE.finditer(body):
+        if not m.group(1).strip():
+            at.setdefault(m.group(2), body.count("\n", 0, m.start()))
+    for block in GALLERY_BLOCK.finditer(body):
+        first = body.count("\n", 0, block.start(1))
+        for n, line in enumerate(block.group(1).splitlines()):
+            if line.strip().startswith("/uploads/"):
+                at.setdefault(line.split("|")[0].strip(), first + n)
+    return sorted(n for url, n in at.items() if not meta_for_url(url).get("alt_text"))
+
+
+def cover_without_alt(cover: str) -> bool:
+    return (cover or "").startswith("/uploads/") and not is_missing(cover) and not meta_for_url(cover).get("alt_text")
 
 
 def alt_texts() -> dict:

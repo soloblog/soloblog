@@ -14,6 +14,9 @@ versions may include breaking changes; they'll always be listed here.
 - **Update now** is in Settings > Integrations > Updates and in Site
   health too, with the version your site runs
 - `{year}` in the Footer note shows the current year
+- **Check before publishing**: switching **Published** on lists images
+  without alt text, links that go nowhere, a template's sample text and a
+  missing summary, and takes you to each one
 - **Open source licences**, linked from Help and Site health: every project
   Soloblog is made with, and its licence
 

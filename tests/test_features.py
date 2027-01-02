@@ -98,7 +98,7 @@ def test_images_without_alt_text(admin):
         Image.new("RGB", (200, 100)).save(os.path.join(config.UPLOADS_DIR, name), "WEBP")
     images.set_meta("alt-yes.webp", "A described picture", "")
     body = "![](/uploads/alt-yes.webp)\n\n![](/uploads/alt-no.webp)\n\n![typed here](/uploads/alt-no.webp)\n"
-    assert images.missing_alt(body) == 1
+    assert images.lines_without_alt(body) == [2]
     slug = save_post(admin, title="Pictures")
     r = admin.post("/admin/save", headers={"hx-request": "true"},
                    data={"slug": slug, "title": "Pictures", "body": body, "published": "1"})

@@ -159,6 +159,7 @@ soloblog/             the app itself, one package
   licences/           generated: the licence of everything Soloblog uses (tools/licences.py)
   comments.py         comments, threading, confirmation tokens
   images.py           uploads (WebP, audio, video), size copies, trash, alt text and credits
+  prepublish.py       what to look at before a post goes out: alt text, empty links, sample text
   settings.py         key/value settings with DEFAULTS, cached
   backup.py           zip export/inspect/restore
   importers.py        WordPress, Ghost, Medium, Substack and markdown-folder imports

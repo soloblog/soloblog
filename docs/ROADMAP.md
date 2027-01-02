@@ -54,9 +54,6 @@ out, are in [DECISIONS.md](DECISIONS.md). An idea of your own starts in
   **Add selection** puts the post's selected words at its end, and
   **Insert** puts the pad's words at the cursor. Plain text; one pad,
   not one per post.
-- **A note for sample words left in.** Applying a template adds its
-  sample words ("The first step."), which can reach a live page.
-  Publishing a page that still has them says so, gently.
 - **Referral and paid links marked for search engines.** A link can be
   marked as a referral or paid link, and gets `rel="sponsored"`, which
   search engines ask for on links that earn money. The simplest way: a

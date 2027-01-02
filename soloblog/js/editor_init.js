@@ -923,6 +923,48 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('change', syncPills);
     form.addEventListener('reset', function () { setTimeout(syncPills); });
   }
+  // The check before publishing (routes/editor.py PostCheck): asked as
+  // Published is switched on, its answer beside Save and under the switch
+  form.addEventListener('change', function (e) {
+    if (e.target.name !== 'published') return;
+    if (!e.target.checked) {
+      ['post-check', 'publish-check'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.replaceChildren();
+      });
+      return;
+    }
+    var f = form.elements;
+    htmx.ajax('POST', '/admin/check', { target: '#post-check', swap: 'outerHTML', values: {
+      body: mde.value(), cover_image: f.cover_image.value, summary: f.summary.value } });
+  });
+  // each thing it found keeps to its line as the text above changes
+  function pinChecks() {
+    document.querySelectorAll('#post-check [data-line], #publish-check [data-line]').forEach(function (b) {
+      if (!b._line) b._line = mde.codemirror.getLineHandle(+b.dataset.line);
+    });
+  }
+  pinChecks();
+  document.addEventListener('htmx:afterSettle', pinChecks);
+  window.goToCheck = function (kind, el) {
+    var menu = el.closest('[popover]');
+    if (menu) menu.hidePopover();
+    if (kind === 'summary') {
+      var field = form.elements.summary;
+      togglePostSettings(true);
+      openFoldsAround(field);
+      // once the sidebar has slid in
+      setTimeout(function () { field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true }); }, 250);
+      return;
+    }
+    var line = el._line && mde.codemirror.getLineNumber(el._line);
+    togglePostSettings(false);
+    // the line was deleted since: nowhere to go
+    if (line == null) return;
+    // the sidebar gives the focus back to its button as it closes
+    var covered = document.querySelector('#post-settings-panel[open]:not([data-docked])');
+    setTimeout(function () { mde.goToLine(line); }, covered ? 250 : 0);
+  };
   // only the post's own fields - not a search that isn't part of it (form="no-form")
   form.addEventListener('input', function (e) { if (e.target.form === form) markDirty(); });
   form.addEventListener('submit', function () { dirty = false; });
@@ -1322,6 +1364,10 @@ document.addEventListener('DOMContentLoaded', function () {
       window.addEventListener('resize', function () { if (window.innerWidth !== w) { w = window.innerWidth; fit(); } });
     };
     onWidth(fitEditorBar);
+    // the check beside Save takes room as it comes and goes
+    document.addEventListener('htmx:afterSettle', function (e) {
+      if (e.target.id === 'post-check') fitFocusBar();
+    });
     setTimeout(fitEditorBar);
     var phoneWidth = matchMedia('(width < 40rem)');
     var fitFocusBar = function () {
