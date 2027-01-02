@@ -1901,3 +1901,28 @@ def test_a_site_that_chose_how_sections_appear_keeps_it_on_update(monkeypatch):
     assert updated({"section_motion": "rise"}) == "1"
     assert updated({"section_motion": "fade"}) is None and updated({"section_motion": "none"}) is None
     assert updated({}) is None
+
+
+LEAVE_ALONE = ('data-bwignore="true"', 'data-1p-ignore="true"', 'data-lpignore="true"',
+               'data-form-type="other"', 'data-protonpass-ignore="true"')
+
+
+def _field(page, name):
+    return next(tag for tag in re.findall(r"<input[^>]*>", page) if f'name="{name}"' in tag)
+
+
+def test_password_managers_leave_a_visitors_name_and_email_alone(client, admin):
+    """A message, a comment and the newsletter aren't logins, so a password
+    manager doesn't open over them - and the browser's own suggestions
+    still work. Members' sign-in is a login, and keeps it."""
+    from soloblog.newsletter import Box
+    from soloblog.routes.contact import ContactForm
+    from soloblog.routes.public import CommenterFields
+    from fasthtml.common import to_xml
+    s = {**settings.get_all(), "newsletter_mode": "builtin", "email_provider": "smtp", "contact_mode": "builtin"}
+    fields = [_field(to_xml(ContactForm(s)), "name"), _field(to_xml(ContactForm(s)), "email"),
+              _field(to_xml(CommenterFields(None)), "author_name"), _field(to_xml(CommenterFields(None)), "email"),
+              _field(to_xml(Box(s)), "email")]
+    for field in fields:
+        assert all(mark in field for mark in LEAVE_ALONE), field
+        assert 'autocomplete="name"' in field or 'autocomplete="email"' in field

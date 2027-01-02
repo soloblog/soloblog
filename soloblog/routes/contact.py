@@ -16,7 +16,7 @@ from soloblog import ratelimit
 from soloblog import settings
 from soloblog.render import format_date, embed_url
 from soloblog.ui import IconAction, STATUS_BESIDE, STATUS_ROW, TITLE_CLS, Tabs, TABS_CLS
-from soloblog.ui import RowActions
+from soloblog.ui import NOT_A_LOGIN, RowActions
 from soloblog.ui import (ListHeader, BulkButton, list_summary, ListToolbar, SearchField, FilterSelect, OffNotice, RowCheck, TICK_ROW, TICK_ROW_CLS, Layout, PageHeader, EmptyState, ErrorPage, FormField, Pagination, rows_per_page, FIELD_GAP, TRASH_SVG,
                 REPLY_SVG, SEND_SVG, RESTORE_SVG, CHECK_SVG, MAIL_SVG)
 from soloblog.guards import is_local_path, status_redirect, undo_url
@@ -62,10 +62,10 @@ def ContactForm(s):
         Div(Div(
             Form(
                 Div(
-                    FormField(i18n.t("Name"), Input(name="name", required=True, maxlength="100", autocomplete="name",
+                    FormField(i18n.t("Name"), Input(name="name", required=True, maxlength="100", autocomplete="name", **NOT_A_LOGIN,
                                             cls="input input-sm w-full remember-name-field")),
                     FormField(i18n.t("Email"), Input(name="email", type="email", required=True, maxlength="200",
-                                             autocomplete="email", cls="input input-sm w-full")),
+                                             autocomplete="email", **NOT_A_LOGIN, cls="input input-sm w-full")),
                     cls=f"grid grid-cols-1 sm:grid-cols-2 gap-2 {FIELD_GAP}"
                 ),
                 FormField(i18n.t("Message"), Textarea(name="body", required=True, rows="6", maxlength="5000",

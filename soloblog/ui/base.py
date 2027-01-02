@@ -18,6 +18,12 @@ FIELD_GAP = "mb-3"
 # a field holding a code or a URL slug rather than words: a phone neither
 # capitalises nor "corrects" it
 IDENTIFIER = {"autocapitalize": "off", "autocorrect": "off", "spellcheck": "false"}
+# a name or email that isn't a login (a message, a comment, the newsletter):
+# password managers leave the field alone. Bitwarden, 1Password, LastPass,
+# Dashlane and Proton Pass each look for their own. autocomplete stays, for
+# the browser's own suggestions
+NOT_A_LOGIN = {"data-bwignore": "true", "data-1p-ignore": "true", "data-lpignore": "true",
+               "data-form-type": "other", "data-protonpass-ignore": "true"}
 PAGE_PAD = "px-4 py-8"
 # a status in a row of buttons ("Saved", "Copied 8 images..."): it takes
 # the row's free space and its words end against the buttons, beside

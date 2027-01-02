@@ -563,6 +563,7 @@ def Box(s, page=False):
     the newsletter's off. page: /newsletter itself, its heading the page's
     and the card the same as Join's and Sign in's. With members on, a
     visitor joins here - members and subscribers one list."""
+    from soloblog.ui import NOT_A_LOGIN
     from soloblog import members
     m = mode(s)
     member = members.current() if members.enabled(s) else None
@@ -574,7 +575,7 @@ def Box(s, page=False):
     intro = s.get("newsletter_intro") or i18n.t("No spam - just the next post, when it's out. Unsubscribe any time.")
     if m == "builtin":
         form = Form(
-            Div(Input(name="email", type="email", required=True, placeholder="you@example.com", autocomplete="email",
+            Div(Input(name="email", type="email", required=True, placeholder="you@example.com", autocomplete="email", **NOT_A_LOGIN,
                       aria_label=i18n.t("Email address"), cls="input input-sm join-item flex-1 min-w-0"),
                 Button(i18n.t("Subscribe"), type="submit", cls="btn btn-primary btn-sm join-item"), cls="join w-full"),
             # honeypot, like the comment form's
@@ -587,7 +588,7 @@ def Box(s, page=False):
     else:
         label, _, _, action, field = SERVICES[m]
         form = Form(
-            Div(Input(name=field, type="email", required=True, placeholder="you@example.com", autocomplete="email",
+            Div(Input(name=field, type="email", required=True, placeholder="you@example.com", autocomplete="email", **NOT_A_LOGIN,
                       aria_label=i18n.t("Email address"), cls="input input-sm join-item flex-1 min-w-0"),
                 Button(i18n.t("Subscribe"), type="submit", cls="btn btn-primary btn-sm join-item"), cls="join w-full"),
             P(i18n.t("Opens {service} to finish.", service=label), cls="text-xs text-base-content/50 mt-2"),
@@ -599,6 +600,7 @@ def Box(s, page=False):
 def _join(s, m):
     """(title, intro, form) for the box with members on: an email, joining
     - and, with Soloblog's own newsletter, new posts by email too."""
+    from soloblog.ui import NOT_A_LOGIN
     letter = m == "builtin"
     if letter:
         title = s.get("newsletter_title") or i18n.t("Get new posts by email")
@@ -607,7 +609,7 @@ def _join(s, m):
         title = i18n.t("Become a member")
         intro = s.get("members_intro") or i18n.t("Members can read every members-only post. Joining is free.")
     form = Form(
-        Div(Input(name="email", type="email", required=True, placeholder="you@example.com", autocomplete="email",
+        Div(Input(name="email", type="email", required=True, placeholder="you@example.com", autocomplete="email", **NOT_A_LOGIN,
                   aria_label=i18n.t("Email address"), cls="input input-sm join-item flex-1 min-w-0"),
             Button(i18n.t("Subscribe") if letter else i18n.t("Join"), type="submit",
                    cls="btn btn-primary btn-sm join-item"), cls="join w-full"),

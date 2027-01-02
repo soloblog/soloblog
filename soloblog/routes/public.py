@@ -782,17 +782,17 @@ def CommenterFields(member):
     if they've none yet; anyone else gives a name and an email to confirm.
     Each field has its label above it - a placeholder went as soon as
     typing started, and the email's reason with it."""
-    from soloblog.ui import FormField
+    from soloblog.ui import FormField, NOT_A_LOGIN
     if member and member["name"]:
         return P(i18n.t("Commenting as {name}", name=member["name"]), cls="text-sm text-base-content/60 mb-2 w-full")
-    name = FormField(i18n.t("Name"), Input(name="author_name", required=True, autocomplete="name", maxlength="80" if member else None,
+    name = FormField(i18n.t("Name"), Input(name="author_name", required=True, autocomplete="name", maxlength="80" if member else None, **NOT_A_LOGIN,
                                            cls="input input-sm w-full remember-name-field" if not member
                                            else "input input-sm w-full"))
     if member:
         return Div(name, cls="mb-2 w-full")
     return Div(
         name,
-        FormField(i18n.t("Email"), Input(name="email", type="email", required=True, autocomplete="email",
+        FormField(i18n.t("Email"), Input(name="email", type="email", required=True, autocomplete="email", **NOT_A_LOGIN,
                                          cls="input input-sm w-full"),
                   help=i18n.t("Your email confirms the comment and is never shown.")),
         cls="grid grid-cols-1 sm:grid-cols-2 gap-x-2 mb-2 w-full items-start"
