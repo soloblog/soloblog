@@ -351,3 +351,30 @@ def test_a_page_writes_nothing_the_security_policy_reports(browser, site, set_up
     reader.go("/")
     assert reader.page.evaluate("reported") == []
     reader.close()
+
+
+FOLD = """press => new Promise(done => {
+  const card = document.querySelector('[data-panel=integrations-stock]'), button = card.querySelector('h2 > button');
+  const heights = [], start = performance.now();
+  button.click();
+  (function frame() {
+    heights.push(Math.round(card.getBoundingClientRect().height));
+    if (press && performance.now() - start > press) { press = 0; button.click(); }
+    if (performance.now() - start < 900) requestAnimationFrame(frame); else done(heights);
+  })();
+})"""
+
+
+def test_a_settings_card_folds_smoothly(owner):
+    owner.go("/admin/settings?tab=integrations")
+    opened, closed = owner.page.evaluate(FOLD, 0), owner.page.evaluate(FOLD, 0)
+    shut, full = opened[0], opened[-1]
+    assert full > shut + 100 and closed[-1] == shut
+    for heights in (opened, closed):
+        # on its way, not still and then there in one jump
+        assert len({h for h in heights if shut < h < full}) >= 4, heights
+    assert opened == sorted(opened) and closed == sorted(closed, reverse=True)
+    # pressed again half-way, it turns back and ends shut
+    turned = owner.page.evaluate(FOLD, 120)
+    assert shut < max(turned) < full and turned[-1] == shut
+    assert owner.page.locator("[data-panel=integrations-stock] h2 > button").get_attribute("aria-expanded") == "false"

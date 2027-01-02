@@ -18,6 +18,8 @@ versions may include breaking changes; they'll always be listed here.
 
 - **Update now** waits for your answer: it started the update while it was
   still asking, whatever you chose
+- Settings' cards open and close smoothly: they stood still for a moment,
+  then jumped
 - Site health's log no longer fills with "wrote HTML into the page
   without a checked policy" from Soloblog's own script
 - When the check for a new version fails, Soloblog looks again in an hour

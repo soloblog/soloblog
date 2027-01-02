@@ -8,6 +8,7 @@ function panelOpen(p) {
 function setPanel(p, open) {
   if (p.tagName === 'DETAILS') { p.open = open; return; }
   if (panelOpen(p) === open) return;
+  if (p._fold) _foldStop(p);
   p.toggleAttribute('data-open', open);
   p.classList.toggle('collapse-open', open);
   p.classList.toggle('collapse-close', !open);
@@ -44,20 +45,50 @@ document.addEventListener('DOMContentLoaded', function () { restorePanelStates(d
 // on document: these scripts run in <head>, before there's a body
 document.addEventListener('htmx:afterSwap', function (e) { restorePanelStates(e.target); });
 
-// A folding section (daisyUI's collapse on a <details> - Settings'
-// panels, a post's folding headings, the contents) opens and closes
-// smoothly: a browser only snaps a <details> open or shut, and daisyUI
-// animates only its checkbox kind. Height and a fade over 0.3s, like the
-// drawers; not with Animations off or the reader's "reduce motion". The
-// <details> still opens and closes itself, so its toggle event - and the
-// remembered state above - work as before.
+// Everything that folds - Settings' panels, a <details> with daisyUI's
+// collapse look, a post's folding headings, Help - opens and closes the
+// same way: its height moves and its words fade, a little longer the
+// further it goes. Pressed again half-way, it turns back from where it is.
+// Not with Animations off or the reader's "reduce motion".
 function _foldMotion() {
   return document.documentElement.hasAttribute('data-animate') &&
          !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+function _foldStop(el) {
+  [el._fold, el._fade].forEach(function (a) { if (a) { a.onfinish = null; a.cancel(); } });
+  el._fold = el._fade = null;
+  el.style.overflow = '';
+  el.removeAttribute('data-closing');
+}
+// el's height goes from what it is now to what target() measures, and
+// words - what's inside - fade with it. data-folding pauses daisyUI's own
+// 0.2s transitions (input.css): while they run, what's measured is the
+// height a panel is leaving, not the one it's going to, so it stood still
+// and then jumped. data-closing turns its arrow back as it starts.
+function _foldTo(el, words, opening, target, done) {
+  var from = el.hidden ? 0 : el.getBoundingClientRect().height;
+  var seen = el._fade ? +getComputedStyle(words).opacity : opening ? 0 : 1;
+  _foldStop(el);
+  el.setAttribute('data-folding', '');
+  var to = target();
+  el.toggleAttribute('data-closing', !opening);
+  el.style.overflow = 'hidden';
+  var timing = {duration: Math.min(380, 200 + Math.abs(to - from) * 0.2), easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards'};
+  if (words) el._fade = words.animate({opacity: [seen, opening ? 1 : 0]}, timing);
+  var fold = el._fold = el.animate({height: [from + 'px', to + 'px']}, timing);
+  fold.onfinish = function () {
+    done();
+    _foldStop(el);
+    // the browser takes in how it ended now, while daisyUI's transitions
+    // are still off - otherwise it sees that and them back on together,
+    // and showed the content again for a moment (Firefox)
+    el.getBoundingClientRect();
+    requestAnimationFrame(function () { if (!el._fold) el.removeAttribute('data-folding'); });
+  };
+}
 // a panel's button - or its heading's edge, where daisyUI draws the arrow.
-// Smoothly, as a <details> fold is below: the body shows while the height
-// moves, and folds for good once it's done
+// What it says and remembers changes at once; it looks open until it has
+// shrunk
 function _panelLook(p, open) {
   p.classList.toggle('collapse-open', open);
   p.classList.toggle('collapse-close', !open);
@@ -66,22 +97,16 @@ document.addEventListener('click', function (e) {
   var head = e.target.closest && e.target.closest('[data-panel] > h2');
   if (!head || e.target.closest('a, input, select, textarea')) return;
   var p = head.parentElement, opening = !panelOpen(p);
-  if (p._fold) p._fold.cancel();
   if (!_foldMotion()) { setPanel(p, opening); return; }
-  var from = p.getBoundingClientRect().height;
-  _panelLook(p, opening);
-  var to = p.getBoundingClientRect().height;
-  _panelLook(p, true);
-  if (opening) setPanel(p, true);
-  p.style.overflow = 'hidden';
-  var fold = p._fold = p.animate({height: [from + 'px', to + 'px']}, {duration: 300, easing: 'ease-out'});
-  var done = function () {
-    p.style.overflow = '';
-    p._fold = null;
-    if (!opening) setPanel(p, false);
-  };
-  fold.onfinish = done;
-  fold.oncancel = function () { p.style.overflow = ''; p._fold = null; };
+  _foldTo(p, head.nextElementSibling, opening, function () {
+    setPanel(p, opening);
+    _panelLook(p, true);
+    return opening ? p.getBoundingClientRect().height : head.offsetHeight + p.offsetHeight - p.clientHeight;
+  }, function () { _panelLook(p, opening); });
+  // how it stands, and Edit, are back beside its name
+  if (!opening) head.querySelectorAll('[data-panel-state], [data-panel-state] ~ *').forEach(function (word) {
+    word.animate({opacity: [0, 1]}, {duration: 250, easing: 'ease-out'});
+  });
 });
 document.addEventListener('click', function (e) {
   if (e.defaultPrevented || !_foldMotion() || !e.target.closest) return;
@@ -92,36 +117,15 @@ document.addEventListener('click', function (e) {
   var inner = e.target.closest('a, button, input, select, textarea');
   if (inner && summary.contains(inner)) return;
   e.preventDefault();
+  // the <details> still opens and closes itself, so its toggle event - and
+  // the remembered state above - work as before
   var opening = !d.open || d.hasAttribute('data-closing');
-  var from = d.getBoundingClientRect().height;
-  if (d._fold) d._fold.cancel();
-  if (d._fade) d._fade.cancel();
-  d.removeAttribute('data-closing');
-  // data-folding pauses daisyUI's own 0.2s one (input.css) - it would
-  // fight this, throw off the heights measured here, and Firefox skips it
-  var content = summary.nextElementSibling;
-  d.setAttribute('data-folding', '');
-  d.open = false;
-  var shut = d.getBoundingClientRect().height;
-  d.open = true;
-  var to = opening ? d.getBoundingClientRect().height : shut;
-  if (!opening) d.setAttribute('data-closing', '');
-  var timing = {duration: 300, easing: 'ease-out', fill: 'forwards'};
-  d.style.overflow = 'hidden';
-  var fold = d._fold = d.animate({height: [from + 'px', to + 'px']}, timing);
-  if (content) d._fade = content.animate({opacity: opening ? [0, 1] : [1, 0]}, timing);
-  fold.onfinish = function () {
-    if (!opening) { d.removeAttribute('data-closing'); d.open = false; }
-    d.style.overflow = '';
-    fold.cancel();
-    if (d._fade) d._fade.cancel();
-    d._fold = d._fade = null;
-    // the browser takes in "shut" now, while daisyUI's transitions are
-    // still off - otherwise it sees that and them back on together, and
-    // its 0.2s delay showed the content again for a moment (Firefox)
-    d.getBoundingClientRect();
-    requestAnimationFrame(function () { if (!d._fold) d.removeAttribute('data-folding'); });
-  };
+  _foldTo(d, summary.nextElementSibling, opening, function () {
+    d.open = false;
+    var shut = d.getBoundingClientRect().height;
+    d.open = true;
+    return opening ? d.getBoundingClientRect().height : shut;
+  }, function () { if (!opening) d.open = false; });
 });
 
 // the contents' arrow beside a heading (render.toc_markup): folds its
@@ -144,18 +148,11 @@ function foldSection(btn, open) {
   var body = document.getElementById(btn.getAttribute('aria-controls'));
   if (!body) return;
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (body._fold) body._fold.cancel();
-  if (open) body.hidden = false;
-  if (!_foldMotion()) { if (!open) body.hidden = 'until-found'; return; }
-  var h = body.scrollHeight;
-  body.style.overflow = 'hidden';
-  var fold = body._fold = body.animate({height: open ? ['0px', h + 'px'] : [h + 'px', '0px'],
-                                        opacity: open ? [0, 1] : [1, 0]}, {duration: 300, easing: 'ease-out'});
-  fold.onfinish = function () {
-    body.style.overflow = '';
-    body._fold = null;
-    if (!open) body.hidden = 'until-found';
-  };
+  if (!_foldMotion()) { body.hidden = open ? false : 'until-found'; return; }
+  _foldTo(body, body, open, function () {
+    body.hidden = false;
+    return open ? body.scrollHeight : 0;
+  }, function () { if (!open) body.hidden = 'until-found'; });
 }
 document.addEventListener('click', function (e) {
   var btn = e.target.closest && e.target.closest('[data-fold-toggle]');
