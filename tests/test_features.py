@@ -1482,3 +1482,76 @@ def test_search_finds_the_sites_own_pages_in_the_menu(admin, client):
         assert 'href="/archive"' not in client.get("/search/results?q=arch", headers={"HX-Request": "true"}).text
     finally:
         settings.set_many(before)
+
+
+# ---- an image's focal point: cropped around it, whoever draws the image
+
+def _focus_image(name, size=(400, 800)):
+    from PIL import Image
+    from soloblog import config
+    os.makedirs(config.UPLOADS_DIR, exist_ok=True)
+    Image.new("RGB", size).save(os.path.join(config.UPLOADS_DIR, name), "WEBP")
+
+
+def test_a_focal_point_is_where_a_cover_and_a_gallery_are_cropped(admin, client):
+    from soloblog import images
+    _focus_image("focus-a.webp")
+    assert 'name="focus_x"' in admin.get("/admin/media/details/focus-a.webp").text
+    r = admin.post("/admin/media/details/focus-a.webp", data={"alt_text": "Sun", "focus_x": "24.4", "focus_y": "15"})
+    assert r.status_code == 200 and images.get_meta("focus-a.webp")["focus"] == "24 15"
+    slug = save_post(admin, title="Focused", cover_image="/uploads/focus-a.webp",
+                     body="![](/uploads/focus-a.webp)\n\n```gallery grid\n/uploads/focus-a.webp\n```")
+    page = client.get(f"/post/{slug}").text
+    import re
+    tags = [t for t in re.findall(r"<img[^>]*>", page) if "focus-a.webp" in t]
+    cropped = [t for t in tags if re.search(r'[ "]object-cover[ "]', t)]
+    assert len(cropped) >= 2 and all("--focus:24% 15%;object-position:var(--focus)" in t for t in cropped)
+    # shown whole in the text: not moved in its box
+    assert all("object-position" not in t for t in tags if t not in cropped)
+    # details saved without it (an older page still open) keep it; the middle is none at all
+    admin.post("/admin/media/details/focus-a.webp", data={"alt_text": "Sun"})
+    assert images.get_meta("focus-a.webp")["focus"] == "24 15"
+    admin.post("/admin/media/details/focus-a.webp", data={"focus_x": "50", "focus_y": "50"})
+    assert images.get_meta("focus-a.webp")["focus"] == "" and "object-position" not in client.get(f"/post/{slug}").text
+
+
+def test_a_focal_point_is_only_ever_two_numbers(admin):
+    from soloblog import images
+    from soloblog.db import get_db
+    for bad in (("a", "b"), ("nan", "1"), ("inf", "1"), ("", ""), (None, "3"), ('1%;}"', "2")):
+        assert images.clean_focus(*bad) == "", bad
+    assert images.clean_focus("-5", "900") == "0 100"
+    # one from a restored backup never reaches a page as it is
+    _focus_image("focus-bad.webp")
+    images.set_meta("focus-bad.webp", "", "", focus='1;background:url(//x)" onload="')
+    assert images.get_meta("focus-bad.webp")["focus"] == ""
+    html = '<img src="/uploads/focus-bad.webp" class="object-cover">'
+    assert images.with_focus(html) == html
+    get_db().execute("DELETE FROM image_meta WHERE filename='focus-bad.webp'")
+    get_db().commit()
+
+
+def test_a_focal_point_follows_a_rotate_and_a_crop(admin):
+    from soloblog import images
+    _focus_image("focus-turn.webp", (400, 800))
+    at = lambda: images.get_meta("focus-turn.webp")["focus"]  # noqa: E731
+    images.set_meta("focus-turn.webp", "", "", focus="25 10")
+    images.edit_image("focus-turn.webp", "left")
+    assert at() == "10 75"
+    images.edit_image("focus-turn.webp", "right")
+    assert at() == "25 10"
+    # the top square of it: what was 80 px down is 80 of 400
+    images.edit_image("focus-turn.webp", "crop", "1:1", "top")
+    assert at() == "25 20"
+    images.restore_original("focus-turn.webp")
+    assert at() == ""
+
+
+def test_each_version_of_an_image_has_its_own_focal_point(admin):
+    from soloblog import images
+    _focus_image("focus-day.webp")
+    _focus_image("focus-night.webp")
+    images.set_meta("focus-day.webp", "", "", dark_version="focus-night.webp")
+    images.set_meta("focus-night.webp", "", "", focus="0 100")
+    tag = images.with_focus('<img class="object-cover" src="/uploads/focus-day.webp" data-dark-src="/uploads/focus-night.webp">')
+    assert 'data-dark-focus="0% 100%"' in tag and 'data-light-focus=""' in tag and "--focus:50% 50%" in tag

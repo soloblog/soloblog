@@ -19,6 +19,8 @@ versions may include breaking changes; they'll always be listed here.
   missing summary, and takes you to each one
 - **End of section** in Insert, or a line that says `Section: End`: ordinary
   writing can follow a section without a heading
+- **Focal point** for an image, in Media: covers, cards and galleries crop
+  around the part you choose
 - **Open source licences**, linked from Help and Site health: every project
   Soloblog is made with, and its licence
 

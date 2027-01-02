@@ -188,6 +188,35 @@ def ImageEditPanel(item, status="", failed=False):
     )
 
 
+def FocusPanel(item, focus):
+    """Where the image is cropped around: a spot selected on it, or the two
+    sliders, which a keyboard moves too - and what that does to a cover, a
+    card and a square (media_picker.js)."""
+    across, down = focus.split() if focus else ("50", "50")
+    at = f"--focus:{across}% {down}%"
+    src = images.thumb(item["url"])
+    shapes = (("Cover", "aspect-[3/1]"), ("Card", "aspect-[3/2]"), ("Square", "aspect-square"))
+    return SettingsPanel(
+        "Focal point",
+        P("Select the part of the image to keep in view wherever the image is cropped, as covers and cards are.",
+          cls="text-xs text-base-content/60 mb-2"),
+        Div(Img(src=src, alt="", draggable="false", cls="block max-h-56 max-w-full rounded-field"),
+            Span(cls="absolute left-(--focus-x) top-(--focus-y) size-6 -translate-x-1/2 -translate-y-1/2 rounded-full "
+                     "border-2 border-base-100 bg-primary/40 ring-2 ring-primary pointer-events-none"),
+            data_focus_pick=True, style=f"--focus-x:{across}%;--focus-y:{down}%",
+            cls="relative w-fit mx-auto cursor-crosshair select-none"),
+        Div(*[Div(Img(src=src, alt="", cls=f"w-full {shape} object-cover object-(--focus) rounded-field"),
+                  P(name, cls="text-xs text-base-content/60 mt-1"), cls="min-w-0") for name, shape in shapes],
+            aria_hidden="true", cls="grid grid-cols-[3fr_2fr_1fr] items-end gap-2 my-3"),
+        FormField("Left to right", Input(type="range", name="focus_x", min="0", max="100", value=across,
+                                         cls="range range-xs pointer-coarse:range-md w-full"), cls=FIELD_GAP),
+        FormField("Top to bottom", Input(type="range", name="focus_y", min="0", max="100", value=down,
+                                         cls="range range-xs pointer-coarse:range-md w-full"), cls=FIELD_GAP),
+        Button("Back to the middle", type="button", cls="btn btn-sm", **on("click", "setFocus", EL, 50, 50)),
+        key="media-focus", open_=bool(focus)
+    ), at
+
+
 def MediaDetailsForm(item, used_in, status="", edit_status="", edit_failed=False):
     """The details drawer for one file: what it is, where it's used and
     its name - and for an image, rotate and crop, and the alt text,
@@ -216,6 +245,7 @@ def MediaDetailsForm(item, used_in, status="", edit_status="", edit_failed=False
                     aria_label=f"Open {item['filename']}", cls="block hover:opacity-80")
     # what a post shows of the file: an image's alt text, caption and
     # credit - a player or a PDF shows none of them
+    focus_panel, focus_at = FocusPanel(item, meta["focus"]) if kind == "image" else (None, "")
     description = Form(
         SettingsPanel(
             "Description",
@@ -245,9 +275,12 @@ def MediaDetailsForm(item, used_in, status="", edit_status="", edit_failed=False
                       help="Another image, shown in place of this one on a phone."),
             key="media-fields"
         ),
+        focus_panel,
         # Discard and Save only while something's changed, as in Settings
         # (data-declare-fields: syncSettingsDirty)
-        Div(SaveBar(status=status), cls="mt-3"),
+        SaveBar(status=status),
+        # the spot as the page has it, for the previews (setFocus)
+        style=focus_at, cls="flex flex-col gap-3",
         hx_post=f"/admin/media/details/{item['filename']}", data_declare_fields=True,
         hx_target="#media-details-content", hx_swap="innerHTML"
     ) if kind == "image" else None
@@ -573,12 +606,15 @@ def media_details(session, filename: str):
 
 @ar.post("/admin/media/details/{filename}")
 def save_media_details(session, filename: str, alt_text: str = "", caption: str = "", credit_name: str = "",
-                       credit_url: str = "", dark_version: str = "", phone_version: str = ""):
+                       credit_url: str = "", dark_version: str = "", phone_version: str = "",
+                       focus_x: str = None, focus_y: str = None):
     item = _find_upload(filename)
     if not item:
         return Response("Not found", status_code=404)
     images.set_meta(filename, alt_text, caption, credit_name=credit_name, credit_url=credit_url,
-                    dark_version=dark_version, phone_version=phone_version)
+                    dark_version=dark_version, phone_version=phone_version,
+                    # not sent: a form from before this had it
+                    focus=None if focus_x is None else images.clean_focus(focus_x, focus_y))
     return MediaDetailsForm(item, images.usage_map().get(filename), status="Saved")
 
 

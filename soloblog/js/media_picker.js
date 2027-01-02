@@ -155,3 +155,41 @@ function uploadToPicker(input) {
     })
     .finally(function () { input.value = ''; });
 }
+
+// An image's focal point (Media's details, FocusPanel): a spot selected on
+// the image, or dragged to with a mouse; the two sliders; or the middle
+// again. All three end here, and the previews follow
+function setFocus(el, x, y) {
+  var form = el.closest('form');
+  var at = [x, y].map(function (n) { return Math.round(Math.min(100, Math.max(0, n))); });
+  ['focus_x', 'focus_y'].forEach(function (name, i) {
+    var field = form.elements[name];
+    if (+field.value === at[i]) return;
+    field.value = at[i];
+    // as if it had been moved by hand: Save shows
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+document.addEventListener('input', function (e) {
+  if (e.target.form && /^focus_[xy]$/.test(e.target.name)) showFocus(e.target.form);
+});
+// Discard puts the sliders back, once this is over
+document.addEventListener('reset', function (e) {
+  if (e.target.elements.focus_x) setTimeout(function () { showFocus(e.target); });
+});
+function showFocus(form) {
+  var x = form.elements.focus_x.value + '%', y = form.elements.focus_y.value + '%';
+  form.style.setProperty('--focus', x + ' ' + y);
+  var pick = form.querySelector('[data-focus-pick]');
+  pick.style.setProperty('--focus-x', x);
+  pick.style.setProperty('--focus-y', y);
+}
+['click', 'pointermove'].forEach(function (type) {
+  document.addEventListener(type, function (e) {
+    var pick = e.target.closest && e.target.closest('[data-focus-pick]');
+    // a finger only selects: dragging scrolls the panel, as anywhere
+    if (!pick || (type === 'pointermove' && (e.pointerType !== 'mouse' || e.buttons !== 1))) return;
+    var r = pick.getBoundingClientRect();
+    setFocus(pick, (e.clientX - r.left) * 100 / r.width, (e.clientY - r.top) * 100 / r.height);
+  });
+});

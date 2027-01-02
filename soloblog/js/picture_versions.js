@@ -20,6 +20,10 @@
     } else if (dark && img.hasAttribute('data-dark-src')) side = 'dark';
     var src = img.getAttribute('data-' + side + '-src'), set = img.getAttribute('data-' + side + '-srcset');
     if (img.getAttribute('src') === src) return;
+    // the focal point of the one shown (images.with_focus)
+    if (img.hasAttribute('data-light-focus')) {
+      img.style.setProperty('--focus', img.getAttribute('data-' + side + '-focus') || '50% 50%');
+    }
     if (set) img.setAttribute('srcset', set); else img.removeAttribute('srcset');
     img.setAttribute('src', src);
   }

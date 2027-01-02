@@ -113,6 +113,10 @@ images with the arrows or by swiping, and zoom in.
 **Save** lists images without any. To find every image without it, open
 **Media** and set **Kind** to **No alt text**.
 
+**A cover cuts off someone's head?** Set the image's
+[focal point](run.md#organise-media): the part to keep in view when it's
+cropped to fit.
+
 **Want to crop or rotate an image?** Select it in **Media**. **Crop to**,
 **Rotate** and **File name** are there, and every post that uses the
 image shows the change.

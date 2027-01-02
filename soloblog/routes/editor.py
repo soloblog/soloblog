@@ -2754,7 +2754,7 @@ def preview(session, body: str = ""):
     html, toc = render_post(posts.MEMBERS_CUT.sub(f"\n{marker}\n", body, count=1))
     html = html.replace(f"<p>{marker}</p>", '<div class="divider text-xs text-base-content/60">'
                                              'Members only from here</div>', 1).replace(marker, "")
-    return Response(pages.link_wiki(html, logged_in=True), media_type="text/html")
+    return Response(images.with_focus(pages.link_wiki(html, logged_in=True)), media_type="text/html")
 
 
 @ar.post("/admin/upload-image")

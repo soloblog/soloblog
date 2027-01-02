@@ -2974,7 +2974,7 @@ _SCROLL_WRAP = ("relative w-fit max-w-full group-data-[active]/frame:pointer-eve
 # (no edge on a phone: a screenshot's own rounded frame showed a second one)
 _SCROLL_PICTURE = ("block h-auto w-auto max-w-full max-h-(--story-h) rounded-box @5xl:border @5xl:border-base-content/10 "
                    "group-data-[fit=cover]/frame:h-full group-data-[fit=cover]/frame:w-full "
-                   "group-data-[fit=cover]/frame:object-cover @5xl:shadow-xl")
+                   "group-data-[fit=cover]/frame:object-cover group-data-[fit=cover]/frame:object-(--focus) @5xl:shadow-xl")
 # a credit over a phone's picture sits at the top: the foot fades into the page
 _SCROLL_CREDIT = CREDIT_OVER.replace("absolute bottom-1.5", "absolute top-1.5 @5xl:top-auto @5xl:bottom-1.5")
 

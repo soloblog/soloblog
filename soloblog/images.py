@@ -439,6 +439,62 @@ def with_sizes(html: str) -> str:
     return _ANY_IMG.sub(add, html) if "<img" in html else html
 
 
+# an image that fills its box (object-cover, not one that only does so in
+# some state: frame:object-cover), which is when a focal point shows
+_FILLS = re.compile(r'\sclass="(?:[^"]*\s)?object-cover[\s"]')
+_STYLE = re.compile(r'\sstyle="([^"]*)"')
+_OTHER_SRC = re.compile(r'\sdata-(dark|phone|phone-dark)-src="/uploads/([^"/?]+)')
+_focus_seen = {}
+
+
+def _focuses() -> dict:
+    """filename -> its focal point as CSS has it ("30% 20%"). Remembered
+    until the next change (cache.generation) - every page asks."""
+    key = cache.generation()
+    if _focus_seen.get("key") != key:
+        found = {r["filename"]: _read_focus(r["focus"]).replace(" ", "% ") + "%" for r in get_db().execute(
+            "SELECT filename, focus FROM image_meta WHERE focus != ''") if _read_focus(r["focus"])}
+        _focus_seen.update(key=key, found=found)
+    return _focus_seen["found"]
+
+
+def with_focus(html: str) -> str:
+    """A page's images of ours cropped around their focal point (Media >
+    an image's details) instead of the middle - one place, whoever drew
+    them. --focus is for an image that fills its box only sometimes (a
+    Story's). Its dark mode and phone versions are other images with a
+    point of their own: data-dark-focus and the like, which the page puts
+    in place as it swaps them (PICTURE_VERSIONS_JS)."""
+    points = _focuses()
+    if not points or "/uploads/" not in html:
+        return html
+    from urllib.parse import unquote
+    from html import unescape
+
+    def add(m):
+        tag = m.group(0)
+        src = _OUR_SRC.search(tag)
+        if not src:
+            return tag
+        at = points.get(unquote(unescape(src.group(1))), "")
+        others = {name: points.get(unquote(unescape(other)), "") for name, other in _OTHER_SRC.findall(tag)}
+        if not at and not any(others.values()):
+            return tag
+        extra = "".join(f' data-{name}-focus="{point}"' for name, point in {"light": at, **others}.items()) if others else ""
+        # set where it's the middle too: a version swapped in may not be
+        rule = f"--focus:{at or '50% 50%'}"
+        if _FILLS.search(tag):
+            rule += ";object-position:var(--focus)"
+        had = _STYLE.search(tag)
+        if had:
+            tag = tag.replace(had.group(0), f' style="{had.group(1).rstrip("; ")};{rule}"', 1)
+        else:
+            extra += f' style="{rule}"'
+        return tag.replace("<img", "<img" + extra, 1)
+
+    return _ANY_IMG.sub(add, html)
+
+
 # the shapes a picture sits in - a link, a figure, a gallery's tile - that
 # are empty once it's gone, with its caption over the foot or beneath
 _WRAPPER_OPEN = re.compile(r"<(a|p|figure|picture|div)\b[^>]*>\s*$")
@@ -641,7 +697,32 @@ def empty_trash() -> int:
 
 
 _EMPTY_META = {"alt_text": "", "caption": "", "credit_name": "", "credit_url": "", "credit_source": "",
-               "dark_version": "", "phone_version": ""}
+               "dark_version": "", "phone_version": "", "focus": ""}
+
+
+def clean_focus(across, down) -> str:
+    """A focal point as it's saved: "30 20", percent from the left and the
+    top. "" for the middle, and for anything that isn't two numbers."""
+    try:
+        at = [min(100, max(0, round(float(n)))) for n in (across, down)]
+    except (TypeError, ValueError, OverflowError):
+        return ""
+    return "" if at == [50, 50] else f"{at[0]} {at[1]}"
+
+
+def _read_focus(saved: str) -> str:
+    """As saved - by this version or not (a restored backup's is anyone's guess)."""
+    return saved if re.fullmatch(r"(?:\d\d?|100) (?:\d\d?|100)", saved or "", re.A) else ""
+
+
+def _move_focus(filename: str, move):
+    """After a rotate or a crop: the same spot of the image, where it is now."""
+    was = get_meta(filename)["focus"]
+    if was:
+        db = get_db()
+        db.execute("UPDATE image_meta SET focus=? WHERE filename=?",
+                   (clean_focus(*move(*map(int, was.split()))) if move else "", filename))
+        db.commit()
 
 # where an imported photo came from, for the "on Pexels" half of a credit
 CREDIT_SOURCES = {"pixabay": "Pixabay", "pexels": "Pexels", "unsplash": "Unsplash"}
@@ -693,6 +774,7 @@ def edit_image(filename: str, action: str, ratio: str = "", keep: str = "center"
                 return False
             im.load()
             if action in ("left", "right"):
+                move = (lambda x, y: (y, 100 - x)) if action == "left" else (lambda x, y: (100 - y, x))
                 out = im.rotate(90 if action == "left" else -90, expand=True)
             elif action == "crop" and ratio in RATIOS:
                 target = RATIOS[ratio][1]
@@ -701,6 +783,9 @@ def edit_image(filename: str, action: str, ratio: str = "", keep: str = "center"
                 x = {"left": 0, "right": w - cw}.get(keep, (w - cw) // 2)
                 y = {"top": 0, "bottom": h - ch}.get(keep, (h - ch) // 2)
                 out = im.crop((x, y, x + cw, y + ch))
+
+                def move(fx, fy, x=x, y=y, w=w, h=h, cw=cw, ch=ch):
+                    return (fx * w / 100 - x) * 100 / cw, (fy * h / 100 - y) * 100 / ch
             else:
                 return False
         if not has_original(filename):
@@ -712,6 +797,7 @@ def edit_image(filename: str, action: str, ratio: str = "", keep: str = "center"
     except Exception as e:  # Pillow decoding a damaged file raises more than IMAGE_ERRORS
         log.warning("couldn't edit %s: %s", filename, e)
         return False
+    _move_focus(filename, move)
     _saved_edit(filename)
     return True
 
@@ -720,6 +806,8 @@ def restore_original(filename: str) -> bool:
     if not plain_name(filename) or not has_original(filename):
         return False
     shutil.move(_original_path(filename), os.path.join(config.uploads_dir(), filename))
+    # a point on the edited image is somewhere else on this one
+    _move_focus(filename, None)
     _saved_edit(filename)
     return True
 
@@ -826,19 +914,19 @@ def get_meta(filename: str) -> dict:
     callers never need a None-check to use these safely."""
     row = get_db().execute(
         "SELECT alt_text, caption, credit_name, credit_url, credit_source, dark_version, "
-        "phone_version FROM image_meta WHERE filename=?",
+        "phone_version, focus FROM image_meta WHERE filename=?",
         (filename,)
     ).fetchone()
-    return dict(row) if row else dict(_EMPTY_META)
+    return {**row, "focus": _read_focus(row["focus"])} if row else dict(_EMPTY_META)
 
 
 def set_meta(filename: str, alt_text: str, caption: str, credit_name: str = None, credit_url: str = None,
-             credit_source: str = None, dark_version: str = None, phone_version: str = None):
+             credit_source: str = None, dark_version: str = None, phone_version: str = None, focus: str = None):
     """None for a credit field keeps whatever's already saved - the
     details drawer edits all of them, a stock import sets all of them,
     nothing else should wipe a credit by accident. dark_version and
     phone_version: another upload's file name, or "" for none - only an
-    image that's there."""
+    image that's there. focus: as clean_focus has it."""
     current = get_meta(filename)
 
     def other(version, column):
@@ -859,12 +947,12 @@ def set_meta(filename: str, alt_text: str, caption: str, credit_name: str = None
     db = get_db()
     db.execute(
         "INSERT INTO image_meta (filename, alt_text, caption, credit_name, credit_url, credit_source, dark_version, "
-        "phone_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(filename) DO UPDATE SET "
+        "phone_version, focus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(filename) DO UPDATE SET "
         "alt_text=excluded.alt_text, caption=excluded.caption, credit_name=excluded.credit_name, "
         "credit_url=excluded.credit_url, credit_source=excluded.credit_source, "
-        "dark_version=excluded.dark_version, phone_version=excluded.phone_version",
+        "dark_version=excluded.dark_version, phone_version=excluded.phone_version, focus=excluded.focus",
         (filename, alt_text.strip(), caption.strip(), credit_name, credit_url, credit_source, dark_version,
-         phone_version)
+         phone_version, current["focus"] if focus is None else focus)
     )
     db.commit()
     cache.bump()

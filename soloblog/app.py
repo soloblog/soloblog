@@ -465,7 +465,7 @@ class PictureSizes:
             body = b"".join(parts)
             try:
                 page = images.without_missing(body.decode("utf-8"), auth.is_logged_in(scope.get("session") or {}))
-                body = images.with_sizes(page).encode("utf-8")
+                body = images.with_focus(images.with_sizes(page)).encode("utf-8")
             except UnicodeDecodeError:
                 pass
             headers = [(k, v) for k, v in start.get("headers", []) if k.lower() != b"content-length"]

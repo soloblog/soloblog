@@ -959,6 +959,7 @@ Select an image in **Media** to open its details.
 - **Credit** and **Credit link** - Who made the image - a photographer, an illustrator, you - shown with it as "Image by …", and their website for the name to link to. A stock photo you add from the picker is credited automatically, as "Photo by … on Pexels".
 - **Dark mode version** - Another image shown in its place while a reader's site is dark: **Pick** one you've uploaded - any image but this one. It switches with each reader's light or dark setting - see [Organise media](run.md#organise-media).
 - **Phone version** - Another image shown in its place on a phone: **Pick** one you've uploaded - any image but this one. A wide screen shows the usual image. The phone image can have a Dark mode version of its own - see [Organise media](run.md#organise-media).
+- **Focal point** - The part of the image to keep in view wherever the image is cropped to fit a shape: covers, cards, galleries and a round photo. Select it on the image, or move the two sliders. The usual point is the middle. An image's Dark mode and Phone versions each have a focal point of their own. Restoring the original image puts the point back to the middle.
 - **File name** - Rename the file. Posts that use it get the new name, and links to the old one keep working. Audio, video and PDFs have this too; the rest of this list is for images.
 
 Every post that uses the image shows a change straight away.

@@ -94,11 +94,23 @@ describe them, and tidy up the ones you no longer need.
    post that uses it. Or choose a **Kind**: images, audio, video, PDFs, or
    **No alt text** for images that still need describing.
 3. Select a file to see which posts use it. From there you can change
-   its alt text, caption, credit, dark mode version, phone version or name,
-   or rotate or crop it.
+   its alt text, caption, credit, dark mode version, phone version, focal
+   point or name, or rotate or crop it.
 
 Every post that uses the file shows the change straight away, and links
 to its old name keep working.
+
+**Does a cover or a card cut off the wrong part of an image?** Covers,
+cards and galleries crop an image to fit their shape, keeping its middle.
+To keep another part, such as a face near the top:
+
+1. Select the image in **Media**, then open **Focal point**.
+2. Select the part to keep in view. The three small images below show how
+   a cover, a card and a square then look. The sliders move the point too.
+3. Select **Save**.
+
+The image is cropped around that point everywhere it's used. The image
+file itself doesn't change, and **Back to the middle** undoes it.
 
 **Want to see only what your posts use?** The **In use** tab lists just
 those files.
