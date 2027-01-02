@@ -185,8 +185,7 @@ def render(style: str, items: list, gallery_id: str, auto: bool = False) -> str:
             names = ('<div class="overflow-x-auto mb-4 [scrollbar-width:none]" data-slider-names>'
                      '<div class="flex gap-2 w-max mx-auto">' + "".join(
                 f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" '
-                f'class="btn btn-sm rounded-full aria-pressed:not-hover:text-(--tx-primary) '
-                f'{"btn-soft btn-primary" if i == 0 else "btn-ghost"}" '
+                f'class="btn btn-sm rounded-full {"btn-soft btn-primary" if i == 0 else "btn-ghost"}" '
                 f'{on_attrs("click", "showSlide", EL, i)}>{escape(re.split(r",| - | — ", c)[0].strip())}</button>'
                 for i, (_, c) in enumerate(items)) + '</div></div>')
         # by its first picture's caption too, so two on a page aren't both "Images"
