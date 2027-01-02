@@ -529,7 +529,11 @@ Insert, the `/` menu, the phone's + sheet, the editor's Help and
 highlighting, the lines left out of excerpts and the page itself all read
 it. Every kind, Key: line and value has one name, written one way:
 another word people might use for a kind is one of its search words,
-never a second name. A new kind needs, in one change:
+never a second name. Renaming one leaves the old name in people's posts,
+so it's added to `OLD_KINDS`, `OLD_KEYS`, `OLD_OPTIONS` or `OLD_VALUES`:
+`sections.with_todays_names` reads it as the new one wherever a post is
+loaded. The file changes the next time the post is saved. A new kind
+needs, in one change:
 
 1. **Its registry entry** in `sections.py`: its one name after
    `Section:`, what it is in one line, a Lucide

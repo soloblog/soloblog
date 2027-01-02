@@ -8,6 +8,7 @@ from datetime import datetime
 from soloblog.tz import utcnow
 
 from soloblog import config
+from soloblog import sections
 from soloblog import settings
 from soloblog import tz
 from soloblog.db import get_db
@@ -1662,7 +1663,7 @@ def load_post_body(slug: str) -> str:
     if not os.path.exists(path):
         return ""
     _, body = _parse_file(path)
-    return body
+    return sections.with_todays_names(body)
 
 
 def _trash_dir() -> str:
