@@ -71,7 +71,7 @@ def test_what_it_says(admin, sent):
         db.commit()
         weekly.send(settings.get_all(), MONDAY)
         _, subject, body, html = sent[0]
-        assert subject == f"Your week on {settings.get('site_title')}"
+        assert subject == f"Your week on {settings.get('site_title') or 'your site'}"
         assert "26 Oct - 1 Nov" in body and "132 views, 32 more than the week before" in body
         assert "- Bread & <b>butter</b> - 42 views\n  " in body and f"/post/{slug}" in body
         assert "A draft now" not in body and "1 new member\n" in body and "0 new subscribers" in body
