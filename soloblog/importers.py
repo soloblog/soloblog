@@ -6,6 +6,7 @@ import threading
 import zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, UTC
+from soloblog import i18n
 from soloblog.tz import utcnow
 
 from bs4 import BeautifulSoup
@@ -522,15 +523,15 @@ def start(items: list, source: str, as_drafts: bool, copy_images: bool) -> bool:
     def run():
         try:
             c = save_all(items, as_drafts, copy_images, progress)
-            parts = [f"{c['posts']} post{'s' if c['posts'] != 1 else ''}"]
+            parts = [i18n.counted(c['posts'], 'post')]
             if c["pages"]:
-                parts.append(f"{c['pages']} page{'s' if c['pages'] != 1 else ''}")
+                parts.append(i18n.counted(c['pages'], 'page'))
             if c["comments"]:
-                parts.append(f"{c['comments']} comment{'s' if c['comments'] != 1 else ''}")
+                parts.append(i18n.counted(c['comments'], 'comment'))
             if c["images"]:
-                parts.append(f"{c['images']} image{'s' if c['images'] != 1 else ''}")
+                parts.append(i18n.counted(c['images'], 'image'))
             if c["subscribers"]:
-                parts.append(f"{c['subscribers']} subscriber{'s' if c['subscribers'] != 1 else ''}")
+                parts.append(i18n.counted(c['subscribers'], 'subscriber'))
             message = f"Imported {', '.join(parts)} from {source}."
             if c["skipped"]:
                 message += f" {c['skipped']} already here, skipped."

@@ -2,6 +2,7 @@ from urllib.parse import quote
 
 from fasthtml.common import *
 
+from soloblog import i18n
 from soloblog import comments
 from soloblog import members
 from soloblog import replymail
@@ -278,7 +279,7 @@ def bulk_mentions(session, action: str = "", ids: list[int] = None, return_to: s
         return _toast_redirect(target, "Select some mentions first", "error")
     for mention_id in ids:
         do(mention_id)
-    n = f"{len(ids)} mention{'s' if len(ids) != 1 else ''}"
+    n = i18n.counted(len(ids), 'mention')
     return _toast_redirect(target, f"Approved {n}" if action == "approve" else f"Deleted {n}")
 
 
@@ -460,7 +461,7 @@ def bulk(session, action: str = "", ids: list[int] = None, return_to: str = "/ad
         do(comment_id)
     if action == "approve":
         replymail.send_for(ids)
-    n = f"{len(ids)} comment{'s' if len(ids) != 1 else ''}"
+    n = i18n.counted(len(ids), 'comment')
     said = {"approve": f"Approved {n}", "trash": f"Moved {n} to trash", "restore": f"Restored {n}",
             "delete": f"Permanently deleted {n}"}[action]
     return _toast_redirect(target, said)
@@ -492,7 +493,7 @@ def restore(session, comment_id: int, return_to: str = ""):
 @ar.post("/admin/comments/empty-trash")
 def empty_trash(session):
     count = comments.empty_trash()
-    return _toast_redirect("/admin/comments?tab=trash", f"Permanently deleted {count} comment(s)")
+    return _toast_redirect("/admin/comments?tab=trash", f"Permanently deleted {i18n.counted(count, 'comment')}")
 
 
 @ar.post("/admin/comments/delete-forever")

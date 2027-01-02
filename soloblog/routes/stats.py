@@ -1,5 +1,6 @@
 from fasthtml.common import *
 
+from soloblog import i18n
 from soloblog import comments
 from soloblog import config
 from soloblog import linkcheck
@@ -56,8 +57,8 @@ def ViewsChart(series, range_key):
         Div(
             Div(cls="w-full bg-primary rounded-t-[4px]",
                 style=f"height: {max(b['views'] / peak * 100, 2) if b['views'] and peak else 0:.1f}%"),
-            data_tip=f"{_bucket_label(b, unit)}: {b['views']:,} view{'s' if b['views'] != 1 else ''}",
-            role="img", aria_label=f"{_bucket_label(b, unit)}: {b['views']} views",
+            data_tip=f"{_bucket_label(b, unit)}: {i18n.counted(b['views'], 'view')}",
+            role="img", aria_label=f"{_bucket_label(b, unit)}: {i18n.counted(b['views'], 'view')}",
             cls="tooltip flex-1 h-full flex items-end hover:bg-base-200 rounded-t-[4px]"
         )
         for b in series

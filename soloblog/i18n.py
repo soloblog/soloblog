@@ -139,6 +139,11 @@ def plural(n: int, one: str, many: str) -> str:
     return t(many, n=n)
 
 
+def counted(n: int, noun: str) -> str:
+    """"1 post", "1,422 posts" - a count in the admin, which is English."""
+    return f"{n:,} {noun}{'' if n == 1 else 's'}"
+
+
 def months(full: bool = False) -> list:
     """Month names, January first - short ones for dates, full ones for
     the archive's headings."""

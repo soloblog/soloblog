@@ -4,6 +4,8 @@ from urllib.parse import quote
 
 from fasthtml.common import *
 
+from soloblog import i18n
+from soloblog import backup
 from soloblog import config
 from soloblog import images
 from soloblog import settings
@@ -131,7 +133,7 @@ def MediaCard(item, mode="gallery", return_to="/admin/media"):
                              **details_attrs)
     dims = item.get("dimensions")
     dims_text = f"{dims[0]}×{dims[1]} px" if dims else None
-    meta_text = " · ".join(b for b in (dims_text, f"{item['size_kb']} KB") if b)
+    meta_text = " · ".join(b for b in (dims_text, backup.size_label(item["size"])) if b)
     meta_span = Div(Span(meta_text, cls="text-xs text-base-content/50"),
                     # the same pills as the lists of posts and comments
                     Span("Unused", cls="badge badge-xs badge-warning badge-soft whitespace-nowrap")
@@ -202,7 +204,7 @@ def MediaDetailsForm(item, used_in, status="", edit_status="", edit_failed=False
     facts = [file_type(item["filename"])]
     if kind == "image" and dims:
         facts.append(f"{dims[0]}×{dims[1]} px")
-    facts.append(f"{item['size_kb']} KB")
+    facts.append(backup.size_label(item["size"]))
     used_in_text = ", ".join(f"“{u['title']}”" for u in used_in) if used_in else "Nothing yet"
     # the drawer's heading names what's open (MediaDetailsDrawer)
     title = H2(f"{KIND_NAMES.get(kind, 'File')} details", id="media-details-title", cls="font-semibold",
@@ -396,9 +398,9 @@ def media_library(session, tab: str = "all", sort: str = "newest", post: str = "
         if sort == "oldest":
             gallery_items = sorted(gallery_items, key=lambda i: i["modified"])
         elif sort == "largest":
-            gallery_items = sorted(gallery_items, key=lambda i: i["size_kb"], reverse=True)
+            gallery_items = sorted(gallery_items, key=lambda i: i["size"], reverse=True)
         elif sort == "smallest":
-            gallery_items = sorted(gallery_items, key=lambda i: i["size_kb"])
+            gallery_items = sorted(gallery_items, key=lambda i: i["size"])
         # "newest" needs no re-sort - list_uploads() already returns that order
 
         total_pages = max(1, -(-len(gallery_items) // per))
@@ -734,7 +736,7 @@ def bulk(session, action: str = "", filenames: list[str] = None, return_to: str 
         done = sum(1 for name in names if (readable := _readable_name(name, usage))
                    and _rename_everywhere(name, readable)[0])
         skipped = len(names) - done
-        said = f"Renamed {done} image{'s' if done != 1 else ''}" + (
+        said = f"Renamed {i18n.counted(done, 'image')}" + (
             f" - {skipped} kept {'their names' if skipped != 1 else 'its name'} (no alt text or post to name "
             f"{'them' if skipped != 1 else 'it'} after, or already named that)" if skipped else "")
         return _toast_redirect(said, "error" if not done else "success", return_to=target)
@@ -745,7 +747,7 @@ def bulk(session, action: str = "", filenames: list[str] = None, return_to: str 
     for name in names:
         do(name)
     said = {"trash": "Moved {n} to trash", "restore": "Restored {n}", "delete": "Permanently deleted {n}"}[action]
-    return _toast_redirect(said.format(n=f"{len(names)} file{'s' if len(names) != 1 else ''}"), return_to=target)
+    return _toast_redirect(said.format(n=i18n.counted(len(names), 'file')), return_to=target)
 
 
 @ar.post("/admin/media/restore")
@@ -763,4 +765,4 @@ def delete_forever(session, filename: str, return_to: str = "/admin/media"):
 @ar.post("/admin/media/empty-trash")
 def empty_trash(session, return_to: str = "/admin/media"):
     count = images.empty_trash()
-    return _toast_redirect(f"Permanently deleted {count} file(s)", return_to=return_to)
+    return _toast_redirect(f"Permanently deleted {i18n.counted(count, 'file')}", return_to=return_to)

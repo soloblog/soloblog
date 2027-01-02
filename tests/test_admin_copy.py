@@ -38,6 +38,20 @@ def test_the_check_sees_the_help_lines(admin):
     assert len(HELP.findall(admin.get("/admin/settings?tab=posts").text)) > 5
 
 
+def test_counts_and_sizes_read_the_same_everywhere(admin):
+    """Commas in a count, a size in its own unit, and nothing said of none."""
+    from soloblog import backup, i18n
+    from soloblog.db import get_db
+    from conftest import save_post
+    assert i18n.counted(1, "post") == "1 post" and i18n.counted(1422, "view") == "1,422 views"
+    assert backup.size_label(1074 * 1024) == "1.0 MB"
+    slug = save_post(admin, title="Counted in the list")
+    get_db().execute("UPDATE posts SET views=1422, likes=0 WHERE slug=?", (slug,))
+    get_db().commit()
+    html = admin.get("/admin/posts?q=Counted+in+the+list").text
+    assert "1,422 views" in html and "0 likes" not in html
+
+
 def test_a_wide_image_shows_whole_in_media():
     from soloblog import images
     assert "object-contain" in images.fit((459, 67)) and "object-contain" in images.fit((300, 1200))

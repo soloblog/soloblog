@@ -857,7 +857,7 @@ def bulk_members(session, action: str = "", ids: list[int] = None, return_to: st
         if not _live_plan(m):
             members.delete(m["id"])
     n = len(rows) - len(paying)
-    said = f"Removed {n} member{'s' if n != 1 else ''}"
+    said = f"Removed {i18n.counted(n, 'member')}"
     if paying:
         said += f" · {len(paying)} with a live plan kept - end it first"
     return status_redirect(target, said, "success" if n else "error")

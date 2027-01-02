@@ -1,5 +1,6 @@
 """An admin list's parts: its header, toolbar, filters, bulk buttons and Save bar."""
 from fasthtml.common import *
+from soloblog import i18n
 from soloblog.actions import on, EL
 from soloblog import settings
 from soloblog.ui.icons import (
@@ -149,7 +150,7 @@ def list_summary(n: int, noun: str, q: str = "", *filters, count: str | None = N
     """"12 posts", or "3 posts matching “coffee” · tagged garden". count:
     the number in words of its own, for a list of two kinds ("12 posts and
     4 pages")."""
-    text = count or f"{n} {noun}{'' if n == 1 else 's'}"
+    text = count or i18n.counted(n, noun)
     parts = ([f"matching “{q}”"] if q else []) + [f for f in filters if f]
     return text + (" " + " · ".join(parts) if parts else "")
 

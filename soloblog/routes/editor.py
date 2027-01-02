@@ -4,6 +4,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, fields
+from soloblog import i18n
 from soloblog.tz import utcnow
 from urllib.parse import quote
 
@@ -1843,7 +1844,7 @@ def PostMeta(p, relative, extra=""):
         when = f"{'Published' if p['published'] else 'Started'} {format_date(p['created_at'], relative)}"
     edited = p["updated_at"] and tz.local_date(p["updated_at"]) != tz.local_date(p["created_at"])
     return Div(" · ".join(x for x in (when, f"edited {format_date(p['updated_at'], relative)}" if edited else "",
-                                      f"{p['views']} views", f"{p['likes']} likes", extra) if x),
+                                      *(i18n.counted(p[k], k[:-1]) for k in ("views", "likes") if p[k]), extra) if x),
                cls="text-xs text-base-content/60 mt-0.5")
 
 
@@ -2322,7 +2323,7 @@ def PostsCalendar(month: str):
             A("»", href=f"/admin/posts?status=calendar&month={next_m}", cls="join-item btn btn-sm",
               aria_label="Next month"), cls="join"),
         A("Today", href="/admin/posts?status=calendar", cls="btn btn-sm") if first != today.replace(day=1) else None,
-        Span(f"{total} post{'s' if total != 1 else ''}" if total else "Nothing this month",
+        Span(i18n.counted(total, 'post') if total else "Nothing this month",
              cls="text-sm text-base-content/60 ml-auto"),
         # on a narrow phone the count goes under the month, not squeezed beside it
         cls="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3"
@@ -2449,7 +2450,7 @@ def trash_bulk(session, action: str = "", slugs: list[str] = None, return_to: st
         return _toast_redirect(target, "Select some posts first", "error")
     for slug in chosen:
         posts.restore_from_trash(slug) if action == "restore" else posts.delete_forever(slug)
-    n = f"{len(chosen)} post{'s' if len(chosen) != 1 else ''}"
+    n = i18n.counted(len(chosen), 'post')
     return _toast_redirect(target, f"Restored {n}" if action == "restore" else f"Permanently deleted {n}")
 
 
@@ -2462,7 +2463,7 @@ def delete_post_forever(session, slug: str):
 @ar.post("/admin/posts/empty-trash")
 def empty_posts_trash(session):
     count = posts.empty_trash()
-    return _toast_redirect("/admin/posts?status=trash", f"Permanently deleted {count} post(s)")
+    return _toast_redirect("/admin/posts?status=trash", f"Permanently deleted {i18n.counted(count, 'post')}")
 
 
 def extras_choice(checked, before, before_page, pin_location):
@@ -2566,7 +2567,7 @@ def save(request, session, form: SentPost, slug: str = None, new_slug: str = "",
     missing = images.missing_alt(body, cover_image)
     history = RevisionsList(new_slug, oob=True)
     if missing:
-        return Span("Saved", Span(f" · {missing} image{'s' if missing != 1 else ''} without alt text "
+        return Span("Saved", Span(f" · {i18n.counted(missing, 'image')} without alt text "
                                   "(Admin > Media, No alt text)", cls="text-warning"),
                     id="save-status", role="status", cls="text-xs text-success"), history
     return SaveStatus("Saved"), history
@@ -2592,13 +2593,13 @@ def TagsManager(q=""):
             Form(Input(type="hidden", name="old", value=tag),
                  Input(name="new", value=tag, aria_label=f"New name for {tag}", required=True,
                        cls="input input-sm flex-1 min-w-0 sm:flex-none sm:w-48"),
-                 Span(f"{n} post{'s' if n != 1 else ''}", cls="text-xs text-base-content/60 whitespace-nowrap"),
+                 Span(i18n.counted(n, 'post'), cls="text-xs text-base-content/60 whitespace-nowrap"),
                  id=f"rename-{i}", action="/admin/tags/rename", method="post",
                  cls="flex items-center gap-2 flex-1 min-w-0"),
             RowActions(IconAction(CHECK_SVG, "Rename", type="submit", form=f"rename-{i}"),
                        Form(Input(type="hidden", name="tag", value=tag),
                             IconAction(TRASH_SVG, "Remove", danger=True,
-                                       confirm=f"Take “{tag}” off {n} post{'s' if n != 1 else ''}? The posts stay."),
+                                       confirm=f"Take “{tag}” off {i18n.counted(n, 'post')}? The posts stay."),
                             action="/admin/tags/remove", method="post", cls="contents"),
                        id=f"tag-acts-{i}"),
             cls="list-col-grow flex items-center gap-2"
@@ -2611,13 +2612,13 @@ def rename_tag(session, old: str = "", new: str = ""):
     if not old.strip() or not new.strip():
         return _toast_redirect("/admin/posts?status=tags", "Give the tag a name", "error")
     n = posts.rename_tag(old, new)
-    return _toast_redirect("/admin/posts?status=tags", f"Renamed on {n} post{'s' if n != 1 else ''}")
+    return _toast_redirect("/admin/posts?status=tags", f"Renamed on {i18n.counted(n, 'post')}")
 
 
 @ar.post("/admin/tags/remove")
 def remove_tag(session, tag: str = ""):
     n = posts.rename_tag(tag, "")
-    return _toast_redirect("/admin/posts?status=tags", f"Removed from {n} post{'s' if n != 1 else ''}")
+    return _toast_redirect("/admin/posts?status=tags", f"Removed from {i18n.counted(n, 'post')}")
 
 
 @ar.post("/admin/posts/duplicate")
@@ -2660,7 +2661,7 @@ def bulk(session, action: str = "", tag: str = "", slugs: list[str] = None, retu
     n, skipped = len(todo), len(rows) - len(todo)
     done = {"publish": "Published", "draft": "Moved to drafts", "tag": "Tagged", "trash": "Moved to trash"}[action]
     already = {"publish": "already were", "draft": "already drafts"}.get(action, "")
-    return _toast_redirect(target, f"{done} · {n} post{'s' if n != 1 else ''}" +
+    return _toast_redirect(target, f"{done} · {i18n.counted(n, 'post')}" +
                            (f" · {skipped} {already}" if skipped else ""), "success" if n else "error")
 
 

@@ -177,7 +177,7 @@ def subscribers_page(session, page: int = 1, q: str = "", state: str = "", sort:
         Button("Send me a test", type="submit", formaction="/admin/newsletter/test", cls="btn btn-sm join-item")
         if s.get("admin_email") else None,
         Button(SEND_SVG, Span(f"Send to {total}", cls="ms-1"), type="button", cls="btn btn-sm btn-primary join-item",
-               data_confirm=f"Email this post to {total} subscriber{'s' if total != 1 else ''} now?")
+               data_confirm=f"Email this post to {i18n.counted(total, 'subscriber')} now?")
         if total else None,
         action="/admin/newsletter/send", method="post", cls="join w-full sm:w-auto"
     ) if recent and (total or s.get("admin_email")) and newsletter.mode(s) == "builtin" else None
@@ -310,4 +310,4 @@ def bulk_subscribers(session, action: str = "", ids: list[int] = None, return_to
                             [(r["email"], r["created_at"], r["confirmed_at"], r["unsubscribed_at"]) for r in rows])
     for r in rows:
         newsletter.remove(r["id"])
-    return status_redirect(target, f"Removed {len(rows)} subscriber{'s' if len(rows) != 1 else ''}")
+    return status_redirect(target, f"Removed {i18n.counted(len(rows), 'subscriber')}")

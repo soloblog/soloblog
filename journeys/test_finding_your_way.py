@@ -217,7 +217,8 @@ def test_a_reader_folds_a_section_by_its_heading(owner, browser, site):
 def _reads(w, title):
     """How many reads the owner's posts list gives a post."""
     w.go(f"/admin/posts?q={title}")
-    return int(re.search(r"(\d+) views", w.page.locator("main").inner_text()).group(1))
+    found = re.search(r"([\d,]+) views?\b", w.page.locator("main").inner_text())
+    return int(found.group(1).replace(",", "")) if found else 0  # none yet: not listed
 
 
 def test_a_post_opens_at_once_and_counts_one_read(owner, browser, site):

@@ -306,7 +306,7 @@ def list_uploads():
         items.append({
             "filename": fn,
             "url": f"/uploads/{fn}",
-            "size_kb": round(stat.st_size / 1024, 1),
+            "size": stat.st_size,
             "kind": kind_of(fn),
             "dimensions": _dimensions(path) if kind_of(fn) == "image" else None,
             "modified": datetime.utcfromtimestamp(stat.st_mtime).isoformat(),
@@ -585,7 +585,7 @@ def list_trash():
             stat = os.stat(path)
             items.append({
                 "filename": fn, "url": f"/admin/media/trash-file/{fn}",
-                "size_kb": round(stat.st_size / 1024, 1),
+                "size": stat.st_size,
                 "dimensions": _dimensions(path),
                 # the card's preview needs it, as a library item's does
                 "mtime": int(stat.st_mtime),

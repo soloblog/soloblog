@@ -339,7 +339,7 @@ def translate_all(session):
     live = posts.list_all_published()
     for p in live:
         translate.queue_post(p["slug"])
-    return Span(f"Translating {len(live)} post{'s' if len(live) != 1 else ''} in the background - reload "
+    return Span(f"Translating {i18n.counted(len(live), 'post')} in the background - reload "
                 "this page to see progress.", cls="text-success")
 
 
