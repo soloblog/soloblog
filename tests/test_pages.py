@@ -368,7 +368,7 @@ def test_contents_and_folding_choices(admin, client):
     try:
         html = client.get(f"/post/{slug}").text
         # contents at the top, sections foldable and open
-        assert "data-toc" in html and "data-side-panel" not in html
+        assert "data-toc" in html and 'data-side-panel="' not in html
         assert 'data-fold-toggle aria-expanded="true"' in html
         # a wide table scrolls, its columns kept readable on a phone
         assert '<div class="overflow-x-auto [&_:is(td,th)]:min-w-28"><table>' in html

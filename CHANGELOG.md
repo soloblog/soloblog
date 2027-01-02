@@ -28,6 +28,7 @@ versions may include breaking changes; they'll always be listed here.
   on, it scrolled all the way down from the top
 - With Sections appear on, what's on the screen as a page opens no longer
   shows, disappears and comes in again
+- A long contents list no longer makes the page jump as it opens
 - Password managers no longer open over the name and email in the contact
   form, comments and the newsletter sign-up
 - Custom CSS's help names the palette's variables correctly in British and

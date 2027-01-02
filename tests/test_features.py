@@ -1392,7 +1392,7 @@ def test_a_wide_section_leaves_nothing_beside_the_post(admin, client):
         slug = save_post(admin, title=f"Roomy {width}", body=body, tags="otters", toc_style="side",
                          sides_tags="left")
         html = client.get(f"/post/{slug}").text
-        assert 'data-side-panel' not in html
+        assert 'data-side-panel="' not in html
         assert 'data-panel="side-tags"' in html and "data-side-fallback" not in html
         assert 'data-toc-top' in html or 'id="toc"' in html or "toc" in html
         assert "w-screen" in html and html.index("w-screen") > html.index("Text.")

@@ -6,6 +6,7 @@ from fasthtml.common import *
 from soloblog import csp
 from soloblog import gallery
 from soloblog import i18n
+from soloblog import js
 from soloblog import newsletter
 from soloblog.actions import on
 from soloblog import posts
@@ -786,6 +787,10 @@ def HeroSection(settings):
     return Div(Breakout(hero_box, width, settings), data_flush="open" if width == "full" else None, cls="mb-8")
 
 
+# beside the column or folded from its first paint (side_panel_early.js)
+SIDE_PANEL_EARLY_JS = js.read("side_panel_early.js")
+
+
 def TableOfContents(toc_html, style="top", fold="auto"):
     """A folding panel like Settings' own sections, remembered open or
     folded per browser. fold - pages.TOC_FOLDS: whether each ## folds
@@ -797,7 +802,7 @@ def TableOfContents(toc_html, style="top", fold="auto"):
         return None
     panel = toc_panel(toc_html, fold)
     if style not in ("side", "right"):
-        return Div(panel, cls="mb-6")
+        return Div(panel, Script(SIDE_PANEL_EARLY_JS, nonce=csp.NONCE), cls="mb-6")
     return Beside(panel, side="right" if style == "right" else "left", cls="mb-6",
                   plain=settings.get("side_plain") == "1")
 
@@ -837,10 +842,7 @@ def Beside(*content, side="left", cls="", width="data-[beside]:w-52", room=None,
             cls=f"flex flex-col gap-6 {SCROLLS} group-data-[beside]/side:sticky group-data-[beside]/side:overflow-y-auto "
                           "group-data-[beside]/side:top-[calc(var(--header-h,0px)+1.5rem)] "
                           "group-data-[beside]/side:max-h-[calc(100vh-var(--header-h,0px)-var(--footer-h,0px)-3rem)]"),
-        # placed as soon as the page is read, before images load, so it
-        # doesn't jump - app.js, which has it, is deferred until then
-        Script("document.addEventListener('DOMContentLoaded', function () { placeSidePanels(); });",
-               nonce=csp.NONCE),
+        Script(SIDE_PANEL_EARLY_JS, nonce=csp.NONCE),
         data_side_panel=side, data_side_room=room, **attrs,
         # pb: the panel stops short of the page's foot, not flush on the footer
         cls=f"group/side print:hidden {cls} data-[beside]:m-0 data-[beside]:absolute data-[beside]:inset-y-0 data-[beside]:pb-6 "

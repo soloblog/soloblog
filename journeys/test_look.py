@@ -421,3 +421,30 @@ def test_a_page_opens_still_and_back_returns_to_the_place(owner, browser, site):
     # at the top until the browser puts it back, then there: nowhere between
     assert not [y for y in trail if 5 < y < place - 5], trail[:60]
     reader.close()
+
+
+# how far the page moved by itself as it opened, added up (a layout shift, 0 is none)
+MOVED = """window.moved = 0;
+new PerformanceObserver(list => list.getEntries().forEach(e => { moved += e.value; }))
+  .observe({type: 'layout-shift', buffered: true});"""
+
+
+def test_a_long_contents_list_is_in_place_as_the_page_opens(owner, browser, site):
+    """It showed in full above the writing, then moved to the margin - or
+    folded, on a phone - and the whole page jumped up."""
+    headings = "".join(f"## Part {n}\n\nA few words.\n\n### More on {n}\n\nAnd more.\n\n" for n in range(1, 16))
+    post = publish(owner, "Many headings", headings)
+    for size in ((1280, 900), (375, 812)):
+        reader = Window(browser, site["base"])
+        reader.page.set_viewport_size({"width": size[0], "height": size[1]})
+        reader.page.add_init_script(MOVED)
+        reader.go(post)
+        reader.page.wait_for_timeout(1000)
+        contents = reader.page.locator("[data-panel=toc] h2 button")
+        assert contents.get_attribute("aria-expanded") == ("true" if size[0] > 1000 else "false")
+        assert reader.page.evaluate("moved") < 0.01, size
+        # and it still opens and folds
+        contents.click()
+        reader.page.wait_for_timeout(600)
+        assert contents.get_attribute("aria-expanded") == ("false" if size[0] > 1000 else "true")
+        reader.close()
