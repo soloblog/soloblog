@@ -178,9 +178,10 @@ Give your site your colours, your face and an About page.
 
 1. **Colours:** open **Settings > Style**. Under **Colours**, pick a
    palette - a set of colours that go together.
-2. **A starting style:** on the same page, choose one of the **Settings
-   presets**. Each one sets the blog layout, what each post shows and
-   the fonts in one go, and keeps the colours you picked.
+2. **A starting style:** on the same page, select **Choose** beside
+   **Settings presets** and pick one. Each one sets the blog layout,
+   what each post shows and the fonts in one go, and keeps the colours
+   you picked.
 3. **Your logo:** open **Settings > Header and footer**. Under **Icons**,
    select **Pick** beside **Header icon** and choose your logo. It's also
    used for the icon in browser tabs and on phones, unless you pick

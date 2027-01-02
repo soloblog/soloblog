@@ -170,6 +170,12 @@ def _folded_states(s) -> dict:
         "integrations-webhooks": count(len(webhooks.listed()), "webhook", "webhooks", "No webhooks"),
     }
 
+def _preset_in_use(s) -> str:
+    from soloblog import presets
+    found = presets.find(s.get("preset")) if s.get("preset") else None
+    return f"Using {found[0]}" if found else ""
+
+
 def Advanced(*panels):
     """The rarely changed ones, at the foot of a page, closed - each with
     how it stands beside its name."""
@@ -318,7 +324,10 @@ def _pages(s):
         "name": general, "url": site, "language": language,
         # Custom colours' dialogs and delete forms sit outside the Style
         # form: forms can't nest, and the list's buttons inside it name them (form=)
-        "style": lambda: Div(PresetsPanel(s), design("style", "style-colours", "style-fonts",
+        # the presets start folded: two screens of cards above the colours and
+        # fonts, for something used once or twice
+        "style": lambda: Div(close_panel(_with_state(PresetsPanel(s), _preset_in_use(s), _open_link("Choose"))),
+                             design("style", "style-colours", "style-fonts",
                                                                advanced=("style-motion",)),
                                   *OwnThemeForms(s), cls="flex flex-col gap-3"),
         "blog": lambda: design("blog", "blog-layout", "blog-side"),

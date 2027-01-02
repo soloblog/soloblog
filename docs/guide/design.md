@@ -32,9 +32,9 @@ site's look in one go - to a personal blog, a magazine, a portfolio or a
 link-in-bio page, for example.
 
 1. Open **Settings > Style**.
-2. Under **Settings presets**, select **Preview** on a preset to see your
-   own site in that style.
-3. Select **Use this** on the one you want.
+2. Beside **Settings presets**, select **Choose**.
+3. Select **Preview** on a preset to see your own site in that style.
+4. Select **Use this** on the one you want.
 
 The preset sets how your posts are listed, what each post shows, the side
 panels, the header and the fonts. Your colours and your writing stay as

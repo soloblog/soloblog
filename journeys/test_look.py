@@ -47,6 +47,8 @@ def test_choose_a_palette_add_your_own_and_undo_a_style(owner, browser, site):
     # a style, used and taken back with Undo it
     owner.go("/admin/settings?tab=style")
     before = reader.go("/") and reader.page.locator("main").inner_html()
+    # the presets start folded, and stay as they were left
+    owner.page.get_by_role("button", name="Settings presets").click()
     card = owner.page.locator("form[action='/admin/presets/apply']:has(input[name=key][value=notebook])")
     card.get_by_role("button", name="Use this").click()
     owner.page.locator("dialog[open]").get_by_role("button", name="Use this").click()

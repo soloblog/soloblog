@@ -21,6 +21,8 @@ versions may include breaking changes; they'll always be listed here.
 
 - The admin, sign-in and setup pages are in Inter, a font made for screens.
   Your site's own fonts are as you set them
+- Settings > Style is less than half as long: Settings presets start folded,
+  with the one you use beside their name
 - A long title wraps in the editor, where its end was cut off
 - On a phone, Members' totals are two by two and each list's search is wider
 - Sections appear in half the time and move less, so a fast scroll no

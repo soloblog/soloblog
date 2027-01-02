@@ -57,3 +57,15 @@ def test_a_wide_image_shows_whole_in_media():
     assert "object-contain" in images.fit((459, 67)) and "object-contain" in images.fit((300, 1200))
     for photo in ((1600, 1200), (1200, 1600), (1920, 1080), None):
         assert images.fit(photo) == "object-cover", photo
+
+
+def test_the_presets_start_folded_with_the_one_in_use_beside_them(admin):
+    from soloblog import settings
+    before = settings.get("preset")
+    try:
+        settings.set_many({"preset": "notebook"})
+        html = admin.get("/admin/settings?tab=style").text
+        panel = html[html.index('data-panel="style-presets"') - 400:][:1600]
+        assert "collapse-close" in panel and "Using Writer's notebook" in panel.replace("&#x27;", "'").replace("&#39;", "'")
+    finally:
+        settings.set_many({"preset": before})
