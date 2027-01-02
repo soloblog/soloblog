@@ -849,21 +849,22 @@ html {
    view - played once as it scrolls in (MOTION_JS marks it data-revealed).
    Hidden until then only while the script runs (html.js-reveal), so
    without it everything shows. Keyframes have no "to": each ends as the
-   section is, so nothing is left transformed once it's in place. */
+   section is, so nothing is left transformed once it's in place. Short
+   and close by: someone scrolling fast waits for every moment of it. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-animate].js-reveal .reveal-item:not([data-revealed]) { opacity: 0; }
   html[data-animate] .reveal-item[data-revealed] {
-    animation: var(--reveal, page-in) 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: var(--reveal, page-in) 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 /* printed, every section shows - one not yet scrolled to stayed blank */
 @media print { .reveal-item { opacity: 1 !important; animation: none !important; } }
-@keyframes reveal-rise { from { opacity: 0; translate: 0 6rem; } }
-@keyframes reveal-zoom { from { opacity: 0; scale: 0.85; } }
-@keyframes reveal-slide { from { opacity: 0; translate: -10rem 0; } }
-@keyframes reveal-slide-right { from { opacity: 0; translate: 10rem 0; } }
-@keyframes reveal-blur { from { opacity: 0; filter: blur(20px); translate: 0 2rem; } }
-@keyframes reveal-tilt { from { opacity: 0; transform: perspective(1200px) rotateX(20deg) translateY(4rem); } }
+@keyframes reveal-rise { from { opacity: 0; translate: 0 2.5rem; } }
+@keyframes reveal-zoom { from { opacity: 0; scale: 0.93; } }
+@keyframes reveal-slide { from { opacity: 0; translate: -4rem 0; } }
+@keyframes reveal-slide-right { from { opacity: 0; translate: 4rem 0; } }
+@keyframes reveal-blur { from { opacity: 0; filter: blur(10px); translate: 0 1rem; } }
+@keyframes reveal-tilt { from { opacity: 0; transform: perspective(1200px) rotateX(12deg) translateY(2rem); } }
 /* The page's way is on <html> and a section's own on its wrapper: the
    nearest one is the one in force, as --reveal is inherited */
 [data-reveal="fade"] { --reveal: page-in; }

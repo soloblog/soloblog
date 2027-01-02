@@ -448,3 +448,29 @@ def test_a_long_contents_list_is_in_place_as_the_page_opens(owner, browser, site
         reader.page.wait_for_timeout(600)
         assert contents.get_attribute("aria-expanded") == ("false" if size[0] > 1000 else "true")
         reader.close()
+
+
+def test_a_number_starts_at_nothing_and_counts_up(owner, browser, site):
+    """It came into view at its figure, dropped to 0 and then counted."""
+    post = publish(owner, "In numbers", "A line.\n\n" * 30 + "## Figures\n\nSection: Numbers\n\n### 41\n\nsections")
+    reader = Window(browser, site["base"])
+    reader.page.set_viewport_size({"width": 1280, "height": 700})
+    reader.go(post)
+    reader.page.wait_for_timeout(600)
+    number = reader.page.locator("[data-count-up]")
+    reader.page.evaluate("""() => { window.figures = []; const n = document.querySelector('[data-count-up]');
+        (function frame() {
+          if (n.getBoundingClientRect().top < innerHeight) figures.push(parseInt((n.querySelector('[aria-hidden]') || n).textContent));
+          requestAnimationFrame(frame);
+        })(); }""")
+    reader.page.mouse.move(600, 300)
+    for _ in range(40):
+        if number.evaluate("n => n.getBoundingClientRect().bottom < innerHeight - 60"):
+            break
+        reader.page.mouse.wheel(0, 100)
+        reader.page.wait_for_timeout(60)
+    reader.page.wait_for_timeout(1800)
+    figures = reader.page.evaluate("figures")
+    assert figures[0] == 0 and figures[-1] == 41 and figures == sorted(figures), figures[:40]
+    assert number.inner_html().strip() == "41"
+    reader.close()

@@ -29,37 +29,68 @@
     box.style.transform = '';
   });
 
-  // "1,000+", "4.9 ★", "28" - the number counts up, what's around it stays
-  function countUp(el) {
+  // "1,000+", "4.9 ★", "28" - the number counts up, what's around it stays.
+  // At 0 from just below the screen, never on it: it showed its figure,
+  // then dropped to 0. A screen reader hears the figure throughout
+  var counting = [];
+  function counter(el) {
     var m = el.textContent.match(/^(\D*)([\d,]*\.?\d+)(.*)$/s);
-    if (!m) return;
+    if (!m) return null;
     var target = parseFloat(m[2].replace(/,/g, '')), places = (m[2].split('.')[1] || '').length;
-    var commas = m[2].indexOf(',') >= 0, start = null, original = el.textContent;
+    var commas = m[2].indexOf(',') >= 0, start = null, own = [].slice.call(el.childNodes), done = false;
+    var said = document.createElement('span'), shown = document.createElement('span');
+    said.className = 'sr-only';
+    said.textContent = el.textContent;
+    shown.setAttribute('aria-hidden', 'true');
     function show(v) {
       var t = v.toFixed(places);
       if (commas) t = Number(t).toLocaleString('en', { minimumFractionDigits: places });
-      el.textContent = m[1] + t + m[3];
+      shown.textContent = m[1] + t + m[3];
+    }
+    function end() {
+      if (done) return;
+      done = true;
+      el.replaceChildren.apply(el, own);
     }
     function step(now) {
+      if (done) return;
       if (start === null) start = now;
-      var p = Math.min((now - start) / 1200, 1);
+      var p = Math.min((now - start) / 1000, 1);
       show(target * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) requestAnimationFrame(step); else el.textContent = original;
+      if (p < 1) requestAnimationFrame(step); else end();
     }
     show(0);
-    requestAnimationFrame(step);
+    el.replaceChildren(said, shown);
+    counting.push(end);
+    return function () { requestAnimationFrame(step); };
   }
   function watch() {
-    var numbers = document.querySelectorAll('[data-count-up]');
+    var numbers = [].filter.call(document.querySelectorAll('[data-count-up]'), function (n) {
+      // on the screen as the page opens, or above it: seen already
+      return n.getBoundingClientRect().top >= innerHeight;
+    });
     if (!numbers.length || still() || !window.IntersectionObserver) return;
+    var ready = new Map();
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        near.unobserve(en.target);
+        // jumped straight onto it: leave it be
+        if (en.boundingClientRect.top < innerHeight) return;
+        var go = counter(en.target);
+        if (go) { ready.set(en.target, go); seen.observe(en.target); }
+      });
+    }, { rootMargin: '0px 0px 50% 0px' });
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         seen.unobserve(en.target);
-        countUp(en.target);
+        ready.get(en.target)();
       });
     }, { threshold: 0.6 });
-    numbers.forEach(function (n) { seen.observe(n); });
+    numbers.forEach(function (n) { near.observe(n); });
+    // on paper, the figures
+    window.addEventListener('beforeprint', function () { counting.forEach(function (end) { end(); }); });
   }
   // What comes into view beyond what pages.py marked: a section whose items
   // sit in a grid (cards, people, prices) gives its place to them, so they
@@ -110,6 +141,11 @@
       mates.set(n, next);
       mates.set(next, n);
     });
+    function there(n) {
+      seen.unobserve(n);
+      n.style.animation = 'none';
+      n.setAttribute('data-revealed', '');
+    }
     function show(n, wait) {
       if (n.hasAttribute('data-revealed')) return;
       seen.unobserve(n);
@@ -121,20 +157,20 @@
       var place = 0;
       entries.forEach(function (en) {
         if (!en.isIntersecting || en.target.hasAttribute('data-revealed')) return;
-        var wait = Math.min(place++, 6) * 90, mate = mates.get(en.target);
+        // scrolled past before it came in (End, a fast flick): there on the way back up
+        if (en.boundingClientRect.bottom < 0) { there(en.target); return; }
+        var wait = Math.min(place++, 4) * 50, mate = mates.get(en.target);
         show(en.target, wait);
         if (mate) show(mate, wait);
       });
-    }, { rootMargin: '0px 0px -12% 0px' });
+    }, { rootMargin: '1000000px 0px -5% 0px' });
     items.forEach(function (n) {
       // "None" has nothing to wait for; nor has what's on the screen by now,
       // or above it - the reader has seen it, and hiding it to bring it in
       // again is a flash
       if (getComputedStyle(n).getPropertyValue('--reveal').trim() === 'none' ||
-          n.getBoundingClientRect().top < innerHeight) {
-        n.style.animation = 'none';
-        n.setAttribute('data-revealed', '');
-      } else seen.observe(n);
+          n.getBoundingClientRect().top < innerHeight) there(n);
+      else seen.observe(n);
     });
   }
   // On a wide screen the story's heading is held with the picture right under it, at the gap
@@ -360,11 +396,12 @@
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         document.documentElement.setAttribute('data-arrived', '');
+        watch();
         reveal();
       });
     });
   }
-  function start() { watch(); stories(); drift(); }
+  function start() { stories(); drift(); }
   if (document.readyState === 'complete') arrive();
   else window.addEventListener('load', arrive);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

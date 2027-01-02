@@ -16,6 +16,8 @@ versions may include breaking changes; they'll always be listed here.
 
 ### Changed
 
+- Sections appear in half the time and move less, so a fast scroll no
+  longer waits for them
 - In a Story, one image goes before the next comes in, instead of the two
   showing through each other
 
@@ -33,6 +35,7 @@ versions may include breaking changes; they'll always be listed here.
   on, it scrolled all the way down from the top
 - With Sections appear on, what's on the screen as a page opens no longer
   shows, disappears and comes in again
+- Numbers that count up start at 0: they showed their figure first
 - A long contents list no longer makes the page jump as it opens
 - Password managers no longer open over the name and email in the contact
   form, comments and the newsletter sign-up

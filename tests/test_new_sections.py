@@ -465,7 +465,7 @@ def test_the_story_script_watches_with_the_browser_never_a_scroll_listener():
     assert "'scroll'" not in block and "getBoundingClientRect" not in block
     # the held picture stays still - it doesn't follow the mouse
     assert "function tilt(" not in script and "pointermove" not in block
-    assert "start() { watch(); stories(); drift(); }" in script
+    assert "start() { stories(); drift(); }" in script
 
 
 def test_the_stories_look_waits_for_the_script():
