@@ -217,11 +217,31 @@ def outbox(site):
 
 # ---- writing, as the owner does it in the editor
 
-def write(w, title, text):
+# what Ctrl+V does: the editor reads the text from the paste itself
+PASTE = """text => {
+    const cm = window._activeEasyMDE.codemirror, data = new DataTransfer();
+    data.setData('text/plain', text);
+    cm.getInputField().dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true}));
+    return cm.getValue();
+}"""
+
+
+def write(w, title, text, pasted=False):
+    """pasted: the text goes in at once, for a long one whose typing isn't
+    what's being checked - a key at a time, it took a minute."""
     w.page.locator("[placeholder=Title], .editor-title, input.text-2xl").first.fill(title)
     w.page.locator(".CodeMirror").first.click()
     w.page.keyboard.press("Control+End")
-    w.page.keyboard.type(text)
+    if pasted:
+        now = w.page.evaluate(PASTE, text)
+        assert now.endswith(text), now[-200:]
+        # the page follows the cursor down a long paste for about a second
+        w.page.wait_for_function("""() => {
+            const was = window._pastedAt; window._pastedAt = scrollY;
+            return was === scrollY;
+        }""", polling=400)
+    else:
+        w.page.keyboard.type(text)
 
 
 def save(w):
@@ -241,10 +261,10 @@ def menu_opened(w, menu):
     }""", arg=menu)
 
 
-def publish(w, title, text):
-    """A new post, written and published: its address."""
+def publish(w, title, text, pasted=False):
+    """A new post, written (or pasted) and published: its address."""
     w.go("/admin/new")
-    write(w, title, text)
+    write(w, title, text, pasted)
     w.page.evaluate("() => togglePostSettings(true)")
     w.page.locator("#post-settings-panel input[name=published]").check()
     save(w)

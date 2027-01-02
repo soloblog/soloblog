@@ -405,7 +405,7 @@ def _lists_open_at_the_end_of_a_long_post(w, tag):
     open beside the cursor, and go once the cursor is scrolled away."""
     assert publish(w, "Rain gauge" + tag, "About rain.")
     w.go("/admin/new")
-    _write(w, "Long" + tag, "\n\n".join(f"Paragraph {n}." for n in range(80)))
+    _write(w, "Long" + tag, "\n\n".join(f"Paragraph {n}." for n in range(80)), pasted=True)
     w.page.evaluate("() => { var cm = window._activeEasyMDE.codemirror; cm.focus(); cm.setCursor(cm.lineCount(), 0); }")
     menu = w.page.locator("#slash-list")
 

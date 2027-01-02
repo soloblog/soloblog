@@ -219,9 +219,9 @@ def test_sections_appear_once_turned_on_and_same_on_every_page_stops_them(owner,
     what's on the screen as it opens is there at once. Same on every page,
     with Sections appear off, stops a section's own Appear: line too."""
     long = "\n\n".join(f"## Part {n}\n\nWords for part {n}, " + "more words " * 20 for n in range(1, 11))
-    plain = publish(owner, "Plain writing that rises", long)
+    plain = publish(owner, "Plain writing that rises", long, pasted=True)
     landing = publish(owner, "A landing page", "## Features\nSection: Features\nAppear: Rise\n\n### One\n\nA.\n\n"
-                      "### Two\n\nB.\n\n" + long)
+                      "### Two\n\nB.\n\n" + long, pasted=True)
     owner.go("/admin/settings?tab=style&panel=style-motion")
     how = owner.page.locator("input[name=section_motion][value=fade]")
     assert not how.is_visible()
@@ -394,7 +394,7 @@ def test_a_page_opens_still_and_back_returns_to_the_place(owner, browser, site):
     long page is there at once, not a glide from the top past every
     section coming in."""
     section = "## Part {n}\n\nSection: Features\nAppear: Rise\n\n### One\n\n" + "A few words.\n\n"
-    long = publish(owner, "A long page of parts", "".join(section.format(n=n) for n in range(1, 31)))
+    long = publish(owner, "A long page of parts", "".join(section.format(n=n) for n in range(1, 31)), pasted=True)
     other = publish(owner, "Somewhere else", "A short post.")
     reader = Window(browser, site["base"])
     reader.page.set_viewport_size({"width": 1280, "height": 900})
@@ -433,7 +433,7 @@ def test_a_long_contents_list_is_in_place_as_the_page_opens(owner, browser, site
     """It showed in full above the writing, then moved to the margin - or
     folded, on a phone - and the whole page jumped up."""
     headings = "".join(f"## Part {n}\n\nA few words.\n\n### More on {n}\n\nAnd more.\n\n" for n in range(1, 16))
-    post = publish(owner, "Many headings", headings)
+    post = publish(owner, "Many headings", headings, pasted=True)
     for size in ((1280, 900), (375, 812)):
         reader = Window(browser, site["base"])
         reader.page.set_viewport_size({"width": size[0], "height": size[1]})
