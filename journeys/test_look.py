@@ -502,6 +502,10 @@ def test_a_page_fades_into_the_next(browser, site, owner):
             w.page.wait_for_load_state("networkidle")
             assert w.page.evaluate("window.fading") is not reduce
             assert w.page.evaluate("getComputedStyle(document.getElementById('page-content')).animationName") == "none"
+            # on to a page that doesn't fade: called off, with no script error (close() checks)
+            w.page.evaluate("() => { const a = document.createElement('a'); a.href = '/login'; document.body.append(a); a.click(); }")
+            w.page.wait_for_url("**/login")
+            w.page.wait_for_load_state("networkidle")
         finally:
             w.close()
 
@@ -513,7 +517,7 @@ def test_rows_slide_into_place(owner):
     w = owner
     for title in ("Row one", "Row two", "Row three"):  # the newest is listed first
         publish(w, title, "Words.")
-    w.go("/admin/posts")
+    w.go("/admin/posts?q=Row")  # these three, whatever else is on the site
     _watch(w)
 
     def trash():
