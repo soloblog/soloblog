@@ -156,24 +156,7 @@ PAGE_FADE_CSS = """@media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
   html[data-faded-in] #page-content { animation: none; }
 }"""
-PAGE_FADE_JS = """(function () {
-  function quiet(fade) {
-    [fade.ready, fade.finished, fade.updateCallbackDone].forEach(function (p) { p.catch(function () {}); });
-  }
-  addEventListener('pagereveal', function (e) {
-    if (!e.viewTransition) return;
-    document.documentElement.setAttribute('data-faded-in', '');
-    quiet(e.viewTransition);
-  });
-  // on the way to a page that doesn't fade, it's called off here: left to
-  // the browser, that page's log gets an error
-  addEventListener('pageswap', function (e) {
-    var to = e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url;
-    if (!to || !/^\\/(admin|login|setup)/.test(new URL(to).pathname)) return;
-    quiet(e.viewTransition);
-    e.viewTransition.skipTransition();
-  });
-})();"""
+PAGE_FADE_JS = js.read("page_fade.js")
 
 
 def analytics_tags(provider: str, site_id: str):
