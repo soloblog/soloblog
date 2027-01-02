@@ -200,7 +200,7 @@ def _states(s) -> dict:
         "bluesky": (s["bluesky_handle"] or "On") if s["crosspost_bluesky"] == "1" else "Off",
         "mastodon": (s["mastodon_instance"].removeprefix("https://") or "On") if s["crosspost_mastodon"] == "1"
         else "Off",
-        "updates": "Set up" if s["update_hook_url"] else "Not set up",
+        "updates": "Set up" if updates.ready(s) else "Not set up",
         "stock": ", ".join(n for n, k in (("Pixabay", "pixabay_api_key"), ("Pexels", "pexels_api_key"),
                                           ("Unsplash", "unsplash_access_key")) if s[k]) or "No keys",
         "paid": ("Not set up" if not s.get("stripe_key") else "Test mode" if "_test_" in s["stripe_key"]
@@ -502,6 +502,6 @@ def SettingsHelpLink(tab):
 
 @ar.post("/admin/update")
 def update_now(session, request):
-    if not updates.trigger(settings.get_all()):
-        return Span("Set up updates first, in Integrations", cls="text-error")
+    if problem := updates.trigger(settings.get_all()):
+        return Span(problem, cls="text-error")
     return Span("Updating - reload in a minute or two", cls="text-success")

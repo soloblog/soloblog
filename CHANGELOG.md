@@ -7,6 +7,11 @@ versions may include breaking changes; they'll always be listed here.
 
 ## [Unreleased]
 
+### Added
+
+- **Update now on Fly.io**: a site on Fly.io can update itself from the
+  admin, once its app has an `UPDATE_TOKEN`
+
 ## [1.0.0-beta.2] - 2027-01-02
 
 Mostly fixes: backups and moving host, phones, keyboards and screen

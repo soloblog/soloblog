@@ -15,6 +15,7 @@ from soloblog import posts
 from soloblog import ads
 from soloblog import pages
 from soloblog import post_templates
+from soloblog import updates
 from soloblog.formservices import FORWARDERS
 from soloblog.render import FORM_PROVIDERS
 from soloblog.ui import EnglishSelect, SetUpFirst, EMAIL_SETUP, PageField, SecretInput
@@ -412,6 +413,7 @@ SITE_ENV_VARS = [
                     "server's log."),
     ("DATA_DIR", "Where your posts, images and database are kept."),
     ("ENV", "\"production\" on a live site."),
+    ("UPDATE_TOKEN", "Gives you the Update now button on Fly.io."),
 ]
 EMAIL_ENV_VARS = [
     ("ADMIN_EMAIL", "Your email, until you set one in Settings."),
@@ -442,8 +444,8 @@ S3_ENV_VARS = [
                           "keep it in a password manager."),
 ]
 ENV_GROUPS = [("Site", SITE_ENV_VARS), ("Email", EMAIL_ENV_VARS), ("Cloud storage and backups", S3_ENV_VARS)]
-SECRET_ENV = {"SESSION_SECRET", "SETUP_TOKEN", "RESEND_API_KEY", "SMTP_PASSWORD", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "BACKUP_PASSPHRASE"}
-OPTIONAL_ENV = {name for name, _ in S3_ENV_VARS} | {"SETUP_TOKEN", "RESEND_API_KEY", "RESEND_FROM", "ADMIN_EMAIL",
+SECRET_ENV = {"SESSION_SECRET", "UPDATE_TOKEN", "SETUP_TOKEN", "RESEND_API_KEY", "SMTP_PASSWORD", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "BACKUP_PASSPHRASE"}
+OPTIONAL_ENV = {name for name, _ in S3_ENV_VARS} | {"SETUP_TOKEN", "UPDATE_TOKEN", "RESEND_API_KEY", "RESEND_FROM", "ADMIN_EMAIL",
                                                    "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM"}
 
 
@@ -567,7 +569,15 @@ def SecretPanels(s):
                 "Updates",
                 P("Gives you an Update now button when a new version is out.",
                   cls=f"text-sm text-base-content/70 {FIELD_GAP}"),
-                FormField("Update hook", Input(name="update_hook_url", value=s["update_hook_url"],
+                P("Update now is set up with your UPDATE_TOKEN on Fly.io." if config.UPDATE_TOKEN else
+                  "On Fly.io, the button needs an UPDATE_TOKEN secret on your app. ",
+                  None if config.UPDATE_TOKEN else
+                  A("How to set up Update now on Fly.io", href="/admin/help?tab=deployment#set-up-the-update-now-button",
+                    cls="link"),
+                  cls="text-sm text-base-content/70")
+                # Fly.io has no deploy hook to paste
+                if updates.on_fly() and not s["update_hook_url"] else
+                (FormField("Update hook", Input(name="update_hook_url", value=s["update_hook_url"],
                                                placeholder="http://watchtower:8080/v1/update",
                                                cls="input input-sm w-full font-mono"),
                           help=Span("Your host's deploy hook, or Watchtower's URL with Docker Compose. ",
@@ -576,7 +586,7 @@ def SecretPanels(s):
                                     "."),
                           cls=FIELD_GAP),
                 FormField("Token", SecretInput("update_hook_token", s["update_hook_token"], cls="input input-sm w-full font-mono"),
-                          help="Watchtower's WATCHTOWER_HTTP_API_TOKEN. Empty for a deploy hook."),
+                          help="Watchtower's WATCHTOWER_HTTP_API_TOKEN. Empty for a deploy hook.")),
                 key="integrations-updates"
             ),
             SettingsPanel(

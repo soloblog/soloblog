@@ -521,6 +521,8 @@ Gives you an **Update now** button when a new version of Soloblog is out. A row 
 - **Update hook** - A link your host gives you that redeploys your site (its deploy hook), or Watchtower's URL if you run Soloblog with Docker Compose. See [Set up the Update now button](../DEPLOYMENT.md#set-up-the-update-now-button).
 - **Token** - Watchtower's `WATCHTOWER_HTTP_API_TOKEN`. Empty for a deploy hook.
 
+On Fly.io there's nothing to fill in here: the button needs an `UPDATE_TOKEN` secret on your app instead. See [Set up the Update now button](../DEPLOYMENT.md#set-up-the-update-now-button).
+
 ### Custom code
 
 Under **Advanced**. For people who write code: your own code and styles, added to every public page of your site. It never applies to the admin, so a mistake can't lock you out.

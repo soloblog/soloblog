@@ -161,6 +161,13 @@ S3_RESTORE_ON_BOOT = (os.getenv("S3_RESTORE_ON_BOOT") or "1") != "0"
 S3_BACKUP_KEEP = int(os.getenv("S3_BACKUP_KEEP") or 30)       # newest N backups kept, older ones deleted
 # UPDATE_CHECK=0: don't ask GitHub whether a newer release is out (updates.py)
 UPDATE_CHECK = (os.getenv("UPDATE_CHECK") or "1") != "0"
+# Update now on a host with an API instead of a deploy hook (Fly.io): a
+# token that manages this one app. Only ever on the host, so that it's
+# never in the database or a backup
+UPDATE_TOKEN = (os.getenv("UPDATE_TOKEN") or "").strip()
+# what Fly.io sets in every machine it runs
+FLY_APP = os.getenv("FLY_APP_NAME") or ""
+FLY_MACHINE = os.getenv("FLY_MACHINE_ID") or ""
 # how much goes in the server's log: WARNING for problems only, DEBUG for everything
 LOG_LEVEL = (os.getenv("LOG_LEVEL") or "INFO").upper()
 # RESET_PASSWORD=1: the server prints a one-time password reset link to

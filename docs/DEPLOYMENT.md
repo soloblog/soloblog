@@ -862,6 +862,25 @@ new deploy.
 3. Make sure the app deploys from `:latest` (or the branch), so it picks
    up the new version.
 
+**On Fly.io.** Fly has no deploy hook, so Soloblog asks Fly itself to
+switch your app to the new version. It needs a token that can manage
+this one app:
+
+1. In the folder with your `fly.toml`, run:
+
+   ```bash
+   fly secrets set UPDATE_TOKEN="$(fly tokens create deploy)"
+   ```
+
+   This makes the token and saves it as a secret on your app, which
+   restarts.
+2. In **Settings > Integrations**, **Updates** now says **Set up**.
+
+**Update now** installs the released version of Soloblog, so don't use
+it if you've changed Soloblog's code. To deploy with `fly deploy` again
+later, run `git pull` in Soloblog's folder first, or Fly goes back to the
+older version.
+
 ## Move to a new server or domain
 
 Move your site to another host, a new server, or your own domain. How
@@ -992,6 +1011,7 @@ Integrations**, under **Advanced**, shows which are set.
 | `SITE_TITLE` | `My Blog` | The first title only; change it later in **Settings > Name and homepage**. |
 | `SESSION_DAYS` | `14` | How long a login lasts unused. |
 | `UPDATE_CHECK` | `1` | `0` stops Soloblog asking GitHub, once a day, whether a newer release is out. |
+| `UPDATE_TOKEN` | none | A Fly.io token for this one app, for the [Update now button](#set-up-the-update-now-button). Only used on Fly.io. |
 | `LOG_LEVEL` | `INFO` | How much goes in the server's log: `WARNING` for problems only, `DEBUG` for everything. Site health's detailed log keeps its own, whatever this says. |
 | `RESET_PASSWORD` | unset | `1` writes a one-time password reset link to the log on start. Remove it again afterwards. |
 | `MAX_MEDIA_MB` | `100` | The largest audio or video upload. |

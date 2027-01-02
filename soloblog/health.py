@@ -508,7 +508,7 @@ def overall(results) -> str:
 def info() -> list:
     """(section, [(label, value)]) for the Info tab and a bug report - no
     secrets, ever: only whether one is set."""
-    from soloblog import mail, storage
+    from soloblog import mail, storage, updates
     from soloblog.db import get_db
     db = get_db()
     count = lambda q: db.execute(q).fetchone()[0]  # noqa: E731
@@ -538,7 +538,7 @@ def info() -> list:
                        if mail.can_send() else "off"),
                       ("Newsletter", s.get("newsletter_mode") or "off"),
                       ("Cloud storage", "on" if storage.enabled() else "off"),
-                      ("Update hook", "set" if s.get("update_hook_url") else "not set"),
+                      ("Update now", "set up" if updates.ready(s) else "not set up"),
                       ("Remote checks", "on" if s.get("health_remote") != "0" else "off")]),
         ("Features in use", features()),
     ]

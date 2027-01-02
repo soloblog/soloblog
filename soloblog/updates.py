@@ -3,9 +3,11 @@ import json
 import re
 import threading
 import time
+import urllib.error
 import urllib.request
 
 from soloblog import config
+from soloblog import netguard
 
 log = logging.getLogger(__name__)
 
@@ -43,31 +45,101 @@ def _fetch():
         _state["running"] = False
 
 
-def trigger(s) -> bool:
-    """Update now: asks whatever runs Soloblog to pull the new version and
-    restart it - Watchtower's /v1/update, or a host's deploy hook - with
-    the update hook from Settings > Integrations. In the background, because
-    the restart may well take this process down mid-request. False if
-    there's no hook set."""
+IMAGE = "ghcr.io/soloblog/soloblog"
+FLY_API = "api.machines.dev"
+
+
+def on_fly() -> bool:
+    return bool(config.FLY_APP and config.FLY_MACHINE)
+
+
+def ready(s) -> bool:
+    """Whether Update now has something to ask: an update hook, or
+    Fly.io's API with a token for it."""
+    return bool(s.get("update_hook_url") or on_fly() and config.UPDATE_TOKEN)
+
+
+def trigger(s) -> str:
+    """Update now: asks whatever runs Soloblog to fetch the new version and
+    restart it. The asking is in the background, because the restart may
+    well take this process down mid-request. Returns what to tell the
+    admin when it can't start, else ""."""
     url = (s.get("update_hook_url") or "").strip()
-    if not url.startswith(("http://", "https://")):
-        return False
+    if url.startswith(("http://", "https://")):
+        threading.Thread(target=_call_hook, args=(url, s.get("update_hook_token")), daemon=True).start()
+        return ""
+    if on_fly() and config.UPDATE_TOKEN:
+        return _update_on_fly()
+    return "Set up updates first, in Integrations"
+
+
+def _call_hook(url: str, token: str | None):
+    """Watchtower's /v1/update, or a host's deploy hook - the update hook
+    from Settings > Integrations."""
+    headers = {"User-Agent": "Soloblog"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    # not netguard: Watchtower is usually on the private Docker
+    # network, and only the admin can set this address
+    req = urllib.request.Request(url, data=b"", method="POST", headers=headers)  # noqa: S310 - the admin's own update hook, often on the private network
+    try:
+        with urllib.request.urlopen(req, timeout=600) as resp:  # noqa: S310 - the admin's own update hook, often on the private network
+            log.info("update hook answered %s", resp.status)
+    except Exception as e:
+        log.warning("update hook: %s", e)
+
+
+def _fly(data: dict | None = None, timeout: float = 15) -> dict:
+    """This machine, from Fly.io's Machines API - or changed to data."""
+    req = urllib.request.Request(  # noqa: S310 - a fixed https address, through netguard
+        f"https://{FLY_API}/v1/apps/{config.FLY_APP}/machines/{config.FLY_MACHINE}",
+        data=None if data is None else json.dumps(data).encode(), method="GET" if data is None else "POST",
+        headers={"User-Agent": "Soloblog", "Content-Type": "application/json",
+                 "Authorization": f"Bearer {config.UPDATE_TOKEN}"})
+    with netguard.open_url(req, timeout=timeout, hosts={FLY_API}) as resp:
+        return json.loads(resp.read())
+
+
+def _update_on_fly() -> str:
+    """Fly.io has no deploy hook: its API replaces a machine's whole
+    config, so this sends back the one it has - volume, services, size,
+    checks - with only the image changed, to the newest release's.
+    Reading the config first also finds a token that doesn't work while
+    there's still someone to tell."""
+    release = newer()
+    if not release:
+        return "No newer version found"
+    try:
+        machine = _fly()
+        # the volume is in here: sent back without it, the site would
+        # start on an empty disk
+        if not machine["config"]["mounts"]:
+            raise KeyError("mounts")
+    except urllib.error.HTTPError as e:
+        log.warning("update on Fly.io: %s", e)
+        if e.code in (401, 403, 404):
+            return "Fly.io didn't accept UPDATE_TOKEN. Make a new token"
+        return "Couldn't reach Fly.io. Try again in a minute"
+    except (OSError, ValueError) as e:  # netguard.Blocked is a ValueError
+        log.warning("update on Fly.io: %s", e)
+        return "Couldn't reach Fly.io. Try again in a minute"
+    except (KeyError, TypeError) as e:
+        log.warning("update on Fly.io: no %s in the machine's config", e)
+        return "Couldn't find this site's volume on Fly.io. Update with fly deploy instead"
+    change = {"config": {**machine["config"], "image": f"{IMAGE}:{release[0]}"}}
+    # refused if something else has changed the machine since it was read
+    if machine.get("instance_id"):
+        change["current_version"] = machine["instance_id"]
 
     def call():
-        headers = {"User-Agent": "Soloblog"}
-        if s.get("update_hook_token"):
-            headers["Authorization"] = f"Bearer {s['update_hook_token']}"
-        # not netguard: Watchtower is usually on the private Docker
-        # network, and only the admin can set this address
-        req = urllib.request.Request(url, data=b"", method="POST", headers=headers)  # noqa: S310 - the admin's own update hook, often on the private network
         try:
-            with urllib.request.urlopen(req, timeout=600) as resp:  # noqa: S310 - the admin's own update hook, often on the private network
-                log.info("update hook answered %s", resp.status)
+            _fly(change, timeout=600)
+            log.info("Fly.io is updating this site to %s", release[0])
         except Exception as e:
-            log.warning("update hook: %s", e)
+            log.warning("update on Fly.io: %s", e)
 
     threading.Thread(target=call, daemon=True).start()
-    return True
+    return ""
 
 
 def is_security_release() -> bool:

@@ -58,12 +58,12 @@ def AdminFooter(s):
     return P(f"Soloblog {config.VERSION} · ",
              *([A(f"{newer[0]} is out", href=newer[1], target="_blank", rel="noopener",
                   cls="link link-hover text-primary font-medium"), " · ",
-                # with an update hook set up (Integrations > Updates), one click
+                # with updates set up (Integrations > Updates), one click
                 Button("Update now", type="button", cls="link link-hover font-medium",
                        hx_post="/admin/update", hx_target="this", hx_swap="outerHTML",
                        data_confirm="Update to the new version now? The blog restarts, and is back in a minute or "
                                     "two. A backup first is a good idea while Soloblog is in beta.")
-                if s.get("update_hook_url") else
+                if updates.ready(s) else
                 A("How to update", href="/admin/help?tab=run#update-soloblog", cls="link link-hover"), " · "]
                if (newer := updates.newer()) else []),
              A("Help", href="/admin/help", cls="link link-hover"), " · ",
