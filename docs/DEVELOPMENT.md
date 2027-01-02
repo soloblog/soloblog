@@ -156,6 +156,7 @@ soloblog/             the app itself, one package
   seo.py              titles, meta tags, article structured data
   cards.py            share cards: a post's title on the palette, drawn with Pillow
   fonts/              Noto Sans (SIL Open Font License) for the share cards
+  licences/           generated: the licence of everything Soloblog uses (tools/licences.py)
   comments.py         comments, threading, confirmation tokens
   images.py           uploads (WebP, audio, video), size copies, trash, alt text and credits
   settings.py         key/value settings with DEFAULTS, cached

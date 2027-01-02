@@ -1,0 +1,542 @@
+[
+ {
+  "title": "In your pages and the editor",
+  "items": [
+   {
+    "name": "htmx",
+    "what": "Updates parts of a page without loading it again",
+    "licence": "0BSD",
+    "url": "https://htmx.org",
+    "key": "htmx"
+   },
+   {
+    "name": "daisyUI",
+    "what": "The look of buttons, menus and forms, and the colour palettes",
+    "licence": "MIT",
+    "url": "https://daisyui.com",
+    "key": "daisyui"
+   },
+   {
+    "name": "Tailwind CSS",
+    "what": "Styles and spacing",
+    "licence": "MIT",
+    "url": "https://tailwindcss.com",
+    "key": "tailwind-css"
+   },
+   {
+    "name": "Tailwind CSS Typography",
+    "what": "The look of a post's text",
+    "licence": "MIT",
+    "url": "https://github.com/tailwindlabs/tailwindcss-typography",
+    "key": "tailwind-css-typography"
+   },
+   {
+    "name": "EasyMDE",
+    "what": "The editor",
+    "licence": "MIT",
+    "url": "https://github.com/Ionaru/easy-markdown-editor",
+    "key": "easymde"
+   },
+   {
+    "name": "CodeMirror",
+    "what": "The writing area in the editor",
+    "licence": "MIT",
+    "url": "https://codemirror.net/5/",
+    "key": "codemirror"
+   },
+   {
+    "name": "CodeMirror Spell Checker",
+    "what": "Part of EasyMDE",
+    "licence": "MIT",
+    "url": "https://github.com/sparksuite/codemirror-spell-checker",
+    "key": "codemirror-spell-checker"
+   },
+   {
+    "name": "Marked",
+    "what": "Part of EasyMDE",
+    "licence": "MIT",
+    "url": "https://marked.js.org",
+    "key": "marked"
+   },
+   {
+    "name": "theme-change",
+    "what": "Switches colour palettes",
+    "licence": "MIT",
+    "url": "https://github.com/saadeghi/theme-change",
+    "key": "theme-change"
+   },
+   {
+    "name": "Mermaid",
+    "what": "Diagrams, on posts that have one",
+    "licence": "MIT",
+    "url": "https://mermaid.js.org",
+    "key": "mermaid"
+   },
+   {
+    "name": "KaTeX",
+    "what": "Maths, on posts that have some",
+    "licence": "MIT",
+    "url": "https://katex.org",
+    "key": "katex"
+   }
+  ]
+ },
+ {
+  "title": "Icons and fonts",
+  "items": [
+   {
+    "name": "Lucide",
+    "what": "Icons",
+    "licence": "ISC",
+    "url": "https://lucide.dev",
+    "key": "lucide"
+   },
+   {
+    "name": "Simple Icons",
+    "what": "The social links' icons",
+    "licence": "CC0-1.0",
+    "url": "https://simpleicons.org",
+    "key": "simple-icons"
+   },
+   {
+    "name": "Noto Sans",
+    "what": "The text on share images",
+    "licence": "OFL-1.1",
+    "url": "https://fonts.google.com/noto/specimen/Noto+Sans",
+    "key": "noto-sans"
+   }
+  ]
+ },
+ {
+  "title": "On your server",
+  "items": [
+   {
+    "name": "annotated-doc",
+    "what": "Document parameters, class attributes, return types, and variables inline, with Annotated",
+    "licence": "MIT",
+    "url": "https://github.com/fastapi/annotated-doc",
+    "key": "annotated-doc"
+   },
+   {
+    "name": "anyio",
+    "what": "High-level concurrency and networking framework on top of asyncio or Trio",
+    "licence": "MIT",
+    "url": "https://github.com/agronholm/anyio",
+    "key": "anyio"
+   },
+   {
+    "name": "argon2-cffi",
+    "what": "Argon2 for Python",
+    "licence": "MIT",
+    "url": "https://github.com/hynek/argon2-cffi",
+    "key": "argon2-cffi"
+   },
+   {
+    "name": "argon2-cffi-bindings",
+    "what": "Low-level CFFI bindings for Argon2",
+    "licence": "MIT",
+    "url": "https://github.com/hynek/argon2-cffi-bindings",
+    "key": "argon2-cffi-bindings"
+   },
+   {
+    "name": "beautifulsoup4",
+    "what": "Screen-scraping library",
+    "licence": "MIT",
+    "url": "https://www.crummy.com/software/BeautifulSoup/bs4/",
+    "key": "beautifulsoup4"
+   },
+   {
+    "name": "cbor2",
+    "what": "CBOR (de)serializer with extensive tag support",
+    "licence": "MIT",
+    "url": "https://github.com/agronholm/cbor2",
+    "key": "cbor2"
+   },
+   {
+    "name": "certifi",
+    "what": "Python package for providing Mozilla's CA Bundle",
+    "licence": "MPL-2.0",
+    "url": "https://github.com/certifi/python-certifi",
+    "key": "certifi"
+   },
+   {
+    "name": "cffi",
+    "what": "Foreign Function Interface for Python calling C code",
+    "licence": "MIT-0",
+    "url": "https://github.com/python-cffi/cffi",
+    "key": "cffi"
+   },
+   {
+    "name": "charset-normalizer",
+    "what": "The Real First Universal Charset Detector. Open, modern and actively maintained alternative to Chardet",
+    "licence": "MIT",
+    "url": "https://charset-normalizer.readthedocs.io/",
+    "key": "charset-normalizer"
+   },
+   {
+    "name": "click",
+    "what": "Composable command line interface toolkit",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/pallets/click/",
+    "key": "click"
+   },
+   {
+    "name": "cryptography",
+    "what": "cryptography is a package which provides cryptographic recipes and primitives to Python developers",
+    "licence": "Apache-2.0 OR BSD-3-Clause",
+    "url": "https://github.com/pyca/cryptography",
+    "key": "cryptography"
+   },
+   {
+    "name": "daisyft",
+    "what": "DaisyUI/Tailwind cli for FastHTML projects",
+    "licence": "MIT",
+    "url": "https://daisyft.com",
+    "key": "daisyft"
+   },
+   {
+    "name": "fastcore",
+    "what": "Python supercharged for fastai development",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/AnswerDotAI/fastcore/",
+    "key": "fastcore"
+   },
+   {
+    "name": "h11",
+    "what": "A pure-Python, bring-your-own-I/O implementation of HTTP/1.1",
+    "licence": "MIT",
+    "url": "https://github.com/python-hyper/h11",
+    "key": "h11"
+   },
+   {
+    "name": "httpcore2",
+    "what": "A minimal low-level HTTP client",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/pydantic/httpx2",
+    "key": "httpcore2"
+   },
+   {
+    "name": "httptools",
+    "what": "A collection of framework independent HTTP protocol utils",
+    "licence": "MIT",
+    "url": "https://github.com/MagicStack/httptools",
+    "key": "httptools"
+   },
+   {
+    "name": "httpx2",
+    "what": "The next generation HTTP client",
+    "licence": "BSD-3-Clause AND MIT",
+    "url": "https://github.com/pydantic/httpx2",
+    "key": "httpx2"
+   },
+   {
+    "name": "idna",
+    "what": "Internationalized Domain Names in Applications (IDNA)",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/kjd/idna",
+    "key": "idna"
+   },
+   {
+    "name": "itsdangerous",
+    "what": "Safely pass data to untrusted environments and back",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/pallets/itsdangerous/",
+    "key": "itsdangerous"
+   },
+   {
+    "name": "Jinja2",
+    "what": "A very fast and expressive template engine",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/pallets/jinja/",
+    "key": "jinja2"
+   },
+   {
+    "name": "Markdown",
+    "what": "Python implementation of John Gruber's Markdown",
+    "licence": "BSD-3-Clause",
+    "url": "https://Python-Markdown.github.io/",
+    "key": "markdown"
+   },
+   {
+    "name": "markdown-it-py",
+    "what": "Python port of markdown-it. Markdown parsing, done right!",
+    "licence": "MIT",
+    "url": "https://github.com/executablebooks/markdown-it-py",
+    "key": "markdown-it-py"
+   },
+   {
+    "name": "markdownify",
+    "what": "Convert HTML to markdown",
+    "licence": "MIT",
+    "url": "http://github.com/matthewwithanm/python-markdownify",
+    "key": "markdownify"
+   },
+   {
+    "name": "MarkupSafe",
+    "what": "Safely add untrusted strings to HTML/XML markup",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/pallets/markupsafe/",
+    "key": "markupsafe"
+   },
+   {
+    "name": "mdurl",
+    "what": "Markdown URL utilities",
+    "licence": "MIT",
+    "url": "https://github.com/executablebooks/mdurl",
+    "key": "mdurl"
+   },
+   {
+    "name": "nh3",
+    "what": "Python binding to Ammonia HTML sanitizer Rust crate",
+    "licence": "MIT",
+    "url": "https://github.com/messense/nh3",
+    "key": "nh3"
+   },
+   {
+    "name": "oauthlib",
+    "what": "A generic, spec-compliant, thorough implementation of the OAuth request-signing logic",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/oauthlib/oauthlib",
+    "key": "oauthlib"
+   },
+   {
+    "name": "pillow",
+    "what": "Python Imaging Library (fork)",
+    "licence": "MIT-CMU",
+    "url": "https://python-pillow.org",
+    "key": "pillow"
+   },
+   {
+    "name": "prompt_toolkit",
+    "what": "Library for building powerful interactive command lines in Python",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/prompt-toolkit/python-prompt-toolkit",
+    "key": "prompt-toolkit"
+   },
+   {
+    "name": "pyasn1",
+    "what": "Pure-Python implementation of ASN.1 types and DER/BER/CER codecs (X.208)",
+    "licence": "BSD-2-Clause",
+    "url": "https://github.com/pyasn1/pyasn1",
+    "key": "pyasn1"
+   },
+   {
+    "name": "pyasn1_modules",
+    "what": "A collection of ASN.1-based protocols modules",
+    "licence": "BSD-2-Clause",
+    "url": "https://github.com/pyasn1/pyasn1-modules",
+    "key": "pyasn1-modules"
+   },
+   {
+    "name": "pycparser",
+    "what": "C parser in Python",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/eliben/pycparser",
+    "key": "pycparser"
+   },
+   {
+    "name": "Pygments",
+    "what": "Pygments is a syntax highlighting package written in Python",
+    "licence": "BSD-2-Clause",
+    "url": "https://pygments.org",
+    "key": "pygments"
+   },
+   {
+    "name": "pymdown-extensions",
+    "what": "Extension pack for Python Markdown",
+    "licence": "MIT",
+    "url": "https://github.com/facelessuser/pymdown-extensions",
+    "key": "pymdown-extensions"
+   },
+   {
+    "name": "pyOpenSSL",
+    "what": "Python wrapper module around the OpenSSL library",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/pyca/pyopenssl",
+    "key": "pyopenssl"
+   },
+   {
+    "name": "python-dateutil",
+    "what": "Extensions to the standard Python datetime module",
+    "licence": "Apache-2.0 OR BSD-3-Clause",
+    "url": "https://github.com/dateutil/dateutil",
+    "key": "python-dateutil"
+   },
+   {
+    "name": "python-dotenv",
+    "what": "Read key-value pairs from a .env file and set them as environment variables",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/theskumar/python-dotenv",
+    "key": "python-dotenv"
+   },
+   {
+    "name": "python-fasthtml",
+    "what": "The fastest way to create an HTML app",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/AnswerDotAI/fasthtml",
+    "key": "python-fasthtml"
+   },
+   {
+    "name": "python-multipart",
+    "what": "A streaming multipart parser for Python",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/Kludex/python-multipart",
+    "key": "python-multipart"
+   },
+   {
+    "name": "PyYAML",
+    "what": "YAML parser and emitter for Python",
+    "licence": "MIT",
+    "url": "https://github.com/yaml/pyyaml",
+    "key": "pyyaml"
+   },
+   {
+    "name": "qrcode",
+    "what": "QR Code image generator",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/lincolnloop/python-qrcode",
+    "key": "qrcode"
+   },
+   {
+    "name": "questionary",
+    "what": "Python library to build pretty command line user prompts ⭐️",
+    "licence": "MIT",
+    "url": "https://github.com/tmbo/questionary",
+    "key": "questionary"
+   },
+   {
+    "name": "requests",
+    "what": "Python HTTP for Humans",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/psf/requests",
+    "key": "requests"
+   },
+   {
+    "name": "rich",
+    "what": "Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal",
+    "licence": "MIT",
+    "url": "https://github.com/Textualize/rich",
+    "key": "rich"
+   },
+   {
+    "name": "shellingham",
+    "what": "Tool to Detect Surrounding Shell",
+    "licence": "ISC",
+    "url": "https://github.com/sarugaku/shellingham",
+    "key": "shellingham"
+   },
+   {
+    "name": "six",
+    "what": "Python 2 and 3 compatibility utilities",
+    "licence": "MIT",
+    "url": "https://github.com/benjaminp/six",
+    "key": "six"
+   },
+   {
+    "name": "soupsieve",
+    "what": "A modern CSS selector implementation for Beautiful Soup",
+    "licence": "MIT",
+    "url": "https://github.com/facelessuser/soupsieve",
+    "key": "soupsieve"
+   },
+   {
+    "name": "starlette",
+    "what": "The little ASGI library that shines",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/Kludex/starlette",
+    "key": "starlette"
+   },
+   {
+    "name": "tomli",
+    "what": "A lil' TOML parser",
+    "licence": "MIT",
+    "url": "https://github.com/hukkin/tomli",
+    "key": "tomli"
+   },
+   {
+    "name": "tomli_w",
+    "what": "A lil' TOML writer",
+    "licence": "MIT",
+    "url": "https://github.com/hukkin/tomli-w",
+    "key": "tomli-w"
+   },
+   {
+    "name": "truststore",
+    "what": "Verify certificates using native system trust stores",
+    "licence": "MIT",
+    "url": "https://github.com/sethmlarson/truststore",
+    "key": "truststore"
+   },
+   {
+    "name": "typer",
+    "what": "Typer, build great CLIs. Easy to code. Based on Python type hints",
+    "licence": "MIT",
+    "url": "https://github.com/fastapi/typer",
+    "key": "typer"
+   },
+   {
+    "name": "typing_extensions",
+    "what": "Backported and Experimental Type Hints for Python 3.9+",
+    "licence": "PSF-2.0",
+    "url": "https://github.com/python/typing_extensions",
+    "key": "typing-extensions"
+   },
+   {
+    "name": "tzdata",
+    "what": "Provider of IANA time zone data",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/python/tzdata",
+    "key": "tzdata"
+   },
+   {
+    "name": "urllib3",
+    "what": "HTTP library with thread-safe connection pooling, file post, and more",
+    "licence": "MIT",
+    "url": "https://urllib3.readthedocs.io",
+    "key": "urllib3"
+   },
+   {
+    "name": "uvicorn",
+    "what": "The lightning-fast ASGI server",
+    "licence": "BSD-3-Clause",
+    "url": "https://uvicorn.dev/",
+    "key": "uvicorn"
+   },
+   {
+    "name": "uvloop",
+    "what": "Fast implementation of asyncio event loop on top of libuv",
+    "licence": "MIT OR Apache-2.0",
+    "url": "https://github.com/MagicStack/uvloop",
+    "key": "uvloop"
+   },
+   {
+    "name": "watchfiles",
+    "what": "Simple, modern and high performance file watching and code reload in python",
+    "licence": "MIT",
+    "url": "https://github.com/samuelcolvin/watchfiles",
+    "key": "watchfiles"
+   },
+   {
+    "name": "wcwidth",
+    "what": "Measures the displayed width of unicode strings in a terminal",
+    "licence": "MIT",
+    "url": "https://github.com/jquast/wcwidth",
+    "key": "wcwidth"
+   },
+   {
+    "name": "webauthn",
+    "what": "Pythonic WebAuthn",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/duo-labs/py_webauthn",
+    "key": "webauthn"
+   },
+   {
+    "name": "websockets",
+    "what": "An implementation of the WebSocket Protocol (RFC 6455 & 7692)",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/python-websockets/websockets",
+    "key": "websockets"
+   }
+  ]
+ }
+]

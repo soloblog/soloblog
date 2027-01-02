@@ -237,3 +237,17 @@ def test_a_post_opens_at_once_and_counts_one_read(owner, browser, site):
     reader.page.wait_for_timeout(500)
     assert _reads(owner, "Fetched ahead") == before + 1
     reader.close()
+
+
+def test_the_open_source_licences_are_a_link_away_from_help(owner):
+    w = owner
+    w.go("/admin/help")
+    w.page.get_by_role("link", name="Open source licences").click()
+    w.page.wait_for_url("**/admin/licences")
+    row = w.page.locator("details", has_text="python-fasthtml")
+    text = row.locator("pre")
+    assert not text.is_visible()
+    row.locator("summary").click()
+    text.filter(has_text="Apache License").wait_for(state="visible")
+    # a long one scrolls in its box, and fades where there's more
+    w.page.wait_for_function("e => e.hasAttribute('data-more')", arg=text.element_handle())

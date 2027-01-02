@@ -1,6 +1,8 @@
 """Admin > Help: the user guide, FAQ, what's new and the hosting guide, from docs/ - the same files GitHub shows - and a search over them."""
+import json
 import os
 import re
+from functools import lru_cache
 
 from fasthtml.common import *
 
@@ -9,7 +11,8 @@ from soloblog import settings
 from soloblog import posts
 from soloblog import i18n
 from soloblog.ui import HELP_GROUPS, PageNav
-from soloblog.ui import (Layout, PageHeader, TableOfContents)
+from soloblog.ui import (Layout, PageHeader, SettingsPanel, TableOfContents)
+from soloblog.ui.base import SCROLLS
 
 from soloblog.routes.admin_settings import _cached
 
@@ -113,6 +116,8 @@ ADMIN_PAGES = [
      "logs errors problems debug download"),
     ("Site health info", "Version, disk space and how your site is set up.", "/admin/health?tab=info",
      "version disk storage system details"),
+    ("Open source licences", "The projects Soloblog is made with, and their licences.", "/admin/licences",
+     "license credits acknowledgements legal copyright about third party"),
     ("Run setup again", "Your site's name, about you, look and style, one screen at a time.", "/admin/welcome",
      "welcome wizard setup start again onboarding"),
     ("Getting started", "What's left to do: email, a passkey, backups, your first post.",
@@ -205,6 +210,56 @@ def help_page(session, tab: str = "getting-started", q: str = ""):
             PageNav(HELP_GROUPS, tab, "/admin/help", "help-nav", "Help pages"),
             # the contents on the right - the admin sidebar is on the left
             Div(TableOfContents(toc, "right", settings.get("toc_fold")), pages._prose(html), cls="relative"),
+            P(A("Open source licences", href="/admin/licences", cls="link link-hover"),
+              cls="mt-10 text-sm text-base-content/70 print:hidden"),
             id="help-body"),
         settings=settings.get_all(), logged_in=True, pinned_tree=posts.list_pinned_tree(), admin_page=True
     )
+
+
+# made by tools/licences.py: index.json and a text for each
+LICENCES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "licences")
+
+
+@lru_cache(maxsize=1)
+def licences():
+    """What Soloblog is made with: [{title, items: [{name, what, licence, url, key}]}]."""
+    with open(os.path.join(LICENCES_DIR, "index.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _licence(item):
+    return Details(
+        Summary(Span(Span(item["name"], cls="font-semibold"),
+                     Span(item["what"], cls="block text-xs text-base-content/70"), cls="min-w-0 flex-1 break-words"),
+                Span(item["licence"], cls="text-xs text-base-content/70 shrink-0 max-w-[40%] text-end"),
+                cls="flex items-center gap-3 py-2 min-h-11 cursor-pointer text-sm"),
+        A("Visit the website", href=item["url"], target="_blank", rel="noopener", aria_label=f"Visit {item['name']}'s website",
+          cls="link text-sm inline-flex items-center pointer-coarse:min-h-11"),
+        # some run to many pages, so each comes when it's opened
+        Pre("Loading…", cls=f"text-xs whitespace-pre-wrap break-words bg-base-200 rounded-box p-3 my-2 max-h-96 overflow-y-auto {SCROLLS}",
+            data_scroll_hint=True, tabindex="0", role="region", aria_label=f"{item['name']}'s licence"),
+        hx_get=f"/admin/licences/{item['key']}", hx_trigger="toggle once", hx_target="find pre",
+        cls="border-b border-base-300 last:border-0")
+
+
+@ar.get("/admin/licences")
+def licences_page(session):
+    return Layout(
+        PageHeader("Open source licences"),
+        P("Soloblog is open source under the ",
+          A("MIT licence", href=f"{config.PROJECT_URL}/blob/master/LICENSE", target="_blank", rel="noopener", cls="link"),
+          ", and made with the projects below. Open one to read its licence.", cls="text-sm text-base-content/70 mb-4"),
+        Div(*[SettingsPanel(group["title"], *[_licence(i) for i in group["items"]], key=f"licences-{n}")
+              for n, group in enumerate(licences())], cls="flex flex-col gap-3"),
+        settings=settings.get_all(), logged_in=True, pinned_tree=posts.list_pinned_tree(), admin_page=True
+    )
+
+
+@ar.get("/admin/licences/{key}")
+def licence_text(session, key: str):
+    # only one the index names is ever opened
+    if key not in {i["key"] for g in licences() for i in g["items"]}:
+        return Response("Not found", status_code=404)
+    with open(os.path.join(LICENCES_DIR, f"{key}.txt"), encoding="utf-8") as f:
+        return f.read()

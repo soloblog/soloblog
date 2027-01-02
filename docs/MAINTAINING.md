@@ -266,7 +266,9 @@ version of a package's own dependency can arrive unasked and break the
 app.) When a
 pin changes by hand, check the whole set still installs: a fresh
 `pip install -r requirements-dev.txt` in a clean environment - the
-app's pins have to suit the test tools too. **Dependabot** (`.github/dependabot.yml`) opens pull requests
+app's pins have to suit the test tools too. A package that comes or goes
+needs `python tools/licences.py`, which the admin's Open source licences
+page is made from (a test fails until it's run). **Dependabot** (`.github/dependabot.yml`) opens pull requests
 once a month for Python packages, GitHub Actions and the Docker base
 image; CI runs the full test suite and boots the image on each. Merge
 when green, and check the app in a browser for anything touching FastHTML,

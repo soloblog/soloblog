@@ -153,6 +153,7 @@ def InfoTab(host=""):
                         cls="text-xs text-base-content/60 mb-2"),
                       Pre(recent, cls="text-xs whitespace-pre-wrap break-words bg-base-200 rounded-box p-3"),
                       key="health-info-problems") if recent else None,
+        P(A("Open source licences", href="/admin/licences", cls="link link-hover"), cls="text-sm text-base-content/70"),
         cls="flex flex-col gap-3"
     )
 

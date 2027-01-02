@@ -66,7 +66,8 @@ PUBLIC = ["/", "/tags", "/archive", "/links", "/contact", "/search?q=bread", "/p
 ADMIN = ["/admin/posts", "/admin/posts?status=pinned", "/admin/posts?status=trash", "/admin/posts?status=tags",
          "/admin/posts?status=calendar", "/admin/new", "/admin/edit/emergency-focaccia", "/admin/media",
          "/admin/comments", "/admin/comments?tab=approved", "/admin/comments?tab=mentions", "/admin/messages",
-         "/admin/newsletter", "/admin/members", "/admin/stats", "/admin/health", "/admin/health?tab=log", "/admin/health?tab=info"]
+         "/admin/newsletter", "/admin/members", "/admin/stats", "/admin/health", "/admin/health?tab=log", "/admin/health?tab=info",
+         "/admin/licences"]
 
 
 

@@ -389,6 +389,10 @@ each one does.
 report**. It copies what they need to know about your site, without any
 password, key or email address.
 
+**What is Soloblog made with?** Select **Open source licences** at the end of
+the **Info** tab, or of any Help page. It lists every open source project
+Soloblog uses. Open one to read its licence.
+
 **How do I know if my site goes down?** A site can't tell you that itself
 while it's down. Use a free uptime monitor like UptimeRobot, and point it
 at your site's URL with `/healthz` on the end - for example

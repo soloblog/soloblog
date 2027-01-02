@@ -323,4 +323,5 @@ about it.
 
 ## License
 
-[MIT](LICENSE) © 2026 ZRPlus Studio
+[MIT](LICENSE) © 2026 ZRPlus Studio. The open source projects Soloblog is
+made with, and their licences, are in [soloblog/licences](soloblog/licences).

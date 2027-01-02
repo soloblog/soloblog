@@ -12,7 +12,8 @@ and nothing to fetch on a self-hosted box without internet access.
 
 To update one: download the new version from npm, replace the file, put the
 new version in its name, and update the references in `app.py`,
-`routes/editor.py`, `routes/admin_settings.py` and `routes/welcome.py`.
+`routes/editor.py`, `routes/admin_settings.py` and `routes/welcome.py`. Put
+the version in `tools/licences.py` too, and run it.
 
 The editor's icons are Lucide's (ISC), copied into `soloblog/editor_icons.py`
 as SVG markup by `tools/editor_icons.py`, with the licence at its top.
