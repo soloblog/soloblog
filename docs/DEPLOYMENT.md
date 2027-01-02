@@ -943,9 +943,8 @@ your new handle.
 ## Run a public demo
 
 Run Soloblog as a public demo: a sample blog (Mira Castell's - every
-layout, pages, comments, stats) that anyone can browse and log into,
-one click away. It's what the project's own demo
-runs.
+layout, pages, comments, stats) that anyone can browse, with its admin one
+click away. It's what the project's own demo runs.
 
 ```bash
 docker run -d --name soloblog-demo --restart unless-stopped -p 8080:8080 \
