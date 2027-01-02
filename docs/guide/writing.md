@@ -427,6 +427,9 @@ it asks first.
 **Looking for a post you moved to the trash?** It's in
 **Posts and pages > Trash**, where you can restore it.
 
+**Want to change a word in every post?** See
+[Find and replace words in every post](run.md#find-and-replace-words-in-every-post).
+
 ## Write on a phone
 
 Write and publish from your phone, with the same editor.

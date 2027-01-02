@@ -1213,7 +1213,7 @@ def test_posts_tabs_are_states_and_a_row_keeps_two_buttons(admin):
         assert list(dict.fromkeys(tabs)) == ["all", "published", "scheduled", "draft", "trash"]
         # Pinned, Tags and Calendar are other pages: links beside the title
         views = html[html.index('id="posts-views"'):][:1500]
-        assert all(f"status={v}" in views for v in ("pinned", "tags", "calendar"))
+        assert all(f"status={v}" in views for v in ("pinned", "tags", "calendar", "replace"))
         # Edit and View beside the row, the rest under its More
         acts = html[html.index(f'id="acts-{slug}"'):]
         more = acts.index(f'id="acts-{slug}-more"')

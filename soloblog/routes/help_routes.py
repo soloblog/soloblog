@@ -100,6 +100,8 @@ ADMIN_PAGES = [
     ("Trash", "Posts and pages moved to the trash.", "/admin/posts?status=trash", "deleted restore bin"),
     ("Calendar", "Your posts by the day they were published.", "/admin/posts?status=calendar", "dates month"),
     ("Tags", "Rename and tidy your tags.", "/admin/posts?status=tags", "categories labels"),
+    ("Find and replace", "Change the same words in every post and page at once.", "/admin/posts?status=replace",
+     "search bulk edit text rename words"),
     ("Media", "Images, audio, video and PDFs: upload, describe, crop.", "/admin/media",
      "pictures photos files uploads library"),
     ("Comments", "Comments waiting for you, approved ones and mentions.", "/admin/comments",

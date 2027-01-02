@@ -4,6 +4,7 @@ Keep your site safe, backed up and up to date, and keep it tidy as it
 grows.
 
 **Contents:** [Manage posts in bulk](#manage-posts-in-bulk) ·
+[Find and replace words in every post](#find-and-replace-words-in-every-post) ·
 [Organise media](#organise-media) ·
 [Back up and restore](#back-up-and-restore) ·
 [Move a blog to Soloblog](#move-a-blog-to-soloblog) ·
@@ -83,6 +84,41 @@ name of another tag to merge the two into one.
 place. It shows a month at a time, with each post on the day it was
 published, and scheduled posts on the day they will be. **Pinned**,
 beside it, shows your menu pages and the posts pinned to the homepage.
+
+## Find and replace words in every post
+
+Changed your business's name, a phone number or how you spell something?
+Change it in every post and page at once, after checking each place it's
+used.
+
+1. Open **Posts and pages**, then select **Find and replace** beside the
+   page's title. On a phone, it's under the **⋯** button there.
+2. In **Find**, type the words to look for. In **Replace with**, type the
+   new ones, or leave it empty to remove the words.
+3. Select **Find**. Each match is shown in its sentence, with the old words
+   crossed out and the new ones beside them.
+4. Unselect any match to leave as it is, then select **Replace selected**.
+
+Soloblog looks in titles, summaries, SEO titles and the text of your posts
+and pages, drafts too. The posts don't count as updated, and followers
+aren't told about them again.
+
+**Made a mistake?** Select **Undo** straight away to put every post back.
+Later, open a post's [History](writing.md#restore-an-earlier-version) for
+its earlier title and text.
+
+**Getting matches you don't want?** **Match capitals** finds "Rose" but not
+"rose". **Whole words only** finds "rose" but not "roses".
+
+**Why do some matches start unselected?** They're inside a URL, code or a
+section's setting, where new words could break a link or change how the
+page looks. Each one says which. Select it if you do want to change it.
+
+**Want to change a URL?** Type it in **Find**, such as
+`old-site.com/shop`. Matches in links then start selected.
+
+**Did a post's URL stay the same?** Yes. Changing the words in a title
+doesn't change the post's URL, so links to the post keep working.
 
 ## Organise media
 

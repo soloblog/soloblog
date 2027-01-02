@@ -728,17 +728,18 @@ MAX_REVISIONS = 50
 def _keep_revision(slug, new_body, new_title):
     """Before a post's file is overwritten, the version on disk becomes a
     revision - but only when the words actually change, so toggling a
-    setting doesn't fill the history with identical copies."""
+    setting doesn't fill the history with identical copies. Its id, or None."""
     meta, old_body = _parse_file(_path(slug))
     old_title = str(meta.get("title", ""))
     if old_body.strip() == (new_body or "").strip() and old_title == new_title:
         return
     db = get_db()
-    db.execute("INSERT INTO post_revisions (slug, title, body, saved_at) VALUES (?, ?, ?, ?)",
-               (slug, old_title, old_body, utcnow().isoformat()))
+    kept = db.execute("INSERT INTO post_revisions (slug, title, body, saved_at) VALUES (?, ?, ?, ?)",
+                      (slug, old_title, old_body, utcnow().isoformat())).lastrowid
     db.execute("DELETE FROM post_revisions WHERE slug=? AND id NOT IN "
                "(SELECT id FROM post_revisions WHERE slug=? ORDER BY id DESC LIMIT ?)",
                (slug, slug, MAX_REVISIONS))
+    return kept
 
 
 # words as the editor counts them (updateStatus): runs of letters and
@@ -1781,6 +1782,36 @@ def replace_upload_url(old: str, new: str) -> int:
             get_db().commit()
         changed += 1
     return changed
+
+
+def change_words(slug: str, words: dict, undoes: int = None):
+    """Changes a post's title, summary, SEO title and text without saving
+    it as an update: its date of change stays, and followers and linked
+    pages who have heard of it aren't told again (published_log). The
+    earlier version goes in History, and its id comes back. undoes: the
+    version such a change kept - putting its words back takes it out of
+    History again, as if neither had happened."""
+    from soloblog import publishing, translate
+    db, row = get_db(), get_post(slug)
+    told = publishing._hash(row)
+    kept = None if undoes else _keep_revision(slug, words["body"], words["title"])
+    if undoes:
+        db.execute("DELETE FROM post_revisions WHERE id=? AND slug=?", (undoes, slug))
+    author = _parse_file(_path(slug))[0].get("author", "")
+    db.execute("UPDATE posts SET title=?, summary=?, seo_title=? WHERE slug=?",
+               (words["title"], words["summary"], words["seo_title"], slug))
+    row = get_post(slug)
+    _write_file(slug, PostFields.of(row, words["body"]), author=author, pin_order=row["pin_order"],
+                preview_token=row["preview_token"], created_at=row["created_at"])
+    _sync_fts(slug, row["title"], "" if is_protected(row) else public_part(words["body"], row["visibility"]), row["tags"])
+    _index_wiki_links(slug, words["body"])
+    # only where they had the words as they were: an edit still to be sent goes out
+    db.execute("UPDATE published_log SET content_hash=? WHERE slug=? AND content_hash=?",
+               (publishing._hash(row), slug, told))
+    db.commit()
+    if is_live(row):
+        translate.queue_post(slug)
+    return kept
 
 
 def _first_out_on_its_date():

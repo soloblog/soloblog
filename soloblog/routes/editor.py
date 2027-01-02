@@ -28,7 +28,7 @@ from soloblog import members
 from soloblog.render import format_date, render_post
 from soloblog.actions import on, EL, VALUE
 from soloblog.ui import Tabs, TABS_CLS, LinkPickerButton, IDENTIFIER
-from soloblog.ui import IconAction, FOCUS_SVG, DOTS_SVG, ALERT_SVG, PLUS_SVG, CHEVRON_DOWN_SVG, EYE_SVG, EYE_OFF_SVG, SITE_ROW_WORDS, SITE_LABEL_MAX
+from soloblog.ui import IconAction, SEARCH_BTN_SVG, FOCUS_SVG, DOTS_SVG, ALERT_SVG, PLUS_SVG, CHEVRON_DOWN_SVG, EYE_SVG, EYE_OFF_SVG, SITE_ROW_WORDS, SITE_LABEL_MAX
 from soloblog.ui import DEFAULT_TAG, SCROLLS_X, RowActions, MenuLabel, SearchBox, DRAWER_W, TEMPLATE_SVG, SCROLLS, SEARCH_DIALOG_BOX, SEARCH_DIALOG_ACTION
 from soloblog.ui import (ListHeader, BulkButton, SearchField, FilterSelect, list_summary, RowCheck, TICK_ROW, TICK_ROW_CLS, DUPLICATE_SVG, Layout, EmptyState, FIELD_GAP, FormField, ToggleField, MediaPickerDialog, MediaPickerButton,
                  LinkPickerDialog, SettingsPanel, TagList, SaveStatus, EDIT_SVG, TRASH_SVG, RESTORE_SVG, VIEW_SVG, MOVE_SVG, CHECK_SVG, GEAR_SVG, X_SVG, COPY_SVG,
@@ -1750,7 +1750,7 @@ def edit_post(session, slug: str):
 # (KIND_OPTIONS), and the other pages about posts are the head's links
 STATUS_TABS = [("all", "All"), ("published", "Published"), ("scheduled", "Scheduled"), ("draft", "Drafts"),
                ("trash", "Trash")]
-POSTS_VIEWS = [("pinned", "Pinned"), ("tags", "Tags"), ("calendar", "Calendar")]
+POSTS_VIEWS = [("pinned", "Pinned"), ("tags", "Tags"), ("calendar", "Calendar"), ("replace", "Find and replace")]
 KIND_OPTIONS = [("", "All"), ("posts", "Posts"), ("pages", "Pages"), ("series", "In a series")]
 SORT_OPTIONS = [("newest", "Newest"), ("oldest", "Oldest"), ("title", "Title A-Z"), ("views", "Most viewed"),
                 ("edited", "Last edited")]
@@ -2133,10 +2133,10 @@ def _no_posts(status, q, filtered):
 
 def PostsActions(view=""):
     """The head of Posts and pages: its other pages (the order of what's
-    pinned, the tags, the calendar) and New post."""
+    pinned, the tags, the calendar, find and replace) and New post."""
     views = RowActions(*[A(label, href=f"/admin/posts?status={key}", aria_current="page" if key == view else None,
                            cls=f"btn btn-sm join-item{' btn-active' if key == view else ''}")
-                         for key, label in POSTS_VIEWS], id="posts-views")
+                         for key, label in POSTS_VIEWS], id="posts-views", fold=False)
     # a wide screen has New post at the top of the admin's rail
     return Div(views, A(PLUS_SVG, Span("New post", cls="ml-1"), href="/admin/new", cls="btn btn-primary btn-sm lg:hidden"),
                cls="flex items-center gap-2")
@@ -2168,7 +2168,8 @@ def admin_home(session):
 
 @ar.get("/admin/posts")
 def manage_posts(session, status: str = "all", sort: str = "newest", tag: str = "", page: int = 1, q: str = "",
-                 month: str = "", access: str = "", kind: str = ""):
+                 month: str = "", access: str = "", kind: str = "", find: str = "", new: str = "", case: str = "",
+                 whole: str = ""):
     access = access if access in dict(ACCESS_OPTIONS) else ""
     if status in ("posts", "series"):
         # these were tabs once: the same list, by its filter
@@ -2179,11 +2180,12 @@ def manage_posts(session, status: str = "all", sort: str = "newest", tag: str = 
     if sort not in dict(SORT_OPTIONS):
         sort = "newest"
     page = max(1, page)
-    if status in ("tags", "calendar"):
+    if status in ("tags", "calendar", "replace"):
         return Layout(
             PageHeader("Posts and pages", PostsActions(status)),
             _posts_tabs(status),
-            TagsManager(q) if status == "tags" else PostsCalendar(month),
+            TagsManager(q) if status == "tags" else PostsCalendar(month) if status == "calendar"
+            else FindReplace(find, new, case == "1", whole == "1"),
             settings=settings.get_all(), logged_in=True, pinned_tree=posts.list_pinned_tree(), admin_page=True,
             live=True
         )
@@ -2672,6 +2674,106 @@ def TagsManager(q=""):
             cls="list-col-grow flex items-center gap-2"
         ), cls="list-row") for i, (tag, n) in enumerate(rows)], cls="list")
     )
+
+
+_FIND_FIELDS = {"title": "Title", "summary": "Summary", "seo_title": "SEO title"}
+
+
+def _FoundMatch(m, new, form):
+    """One match in its sentence, as it will read: the old words struck
+    out, the new ones beside them."""
+    where = m["why"] or _FIND_FIELDS.get(m["field"], "")
+    return Li(Label(
+        Input(type="checkbox", name="picks", value=m["pick"], checked=m["picked"], form=form,
+              cls="checkbox checkbox-sm shrink-0 mt-0.5"),
+        Span(Span(where, cls="badge badge-sm badge-ghost me-2") if where else None,
+             m["before"], Del(m["match"], cls="text-error"), Ins(new, cls="font-semibold no-underline text-success ms-1") if new else None,
+             m["after"], cls="min-w-0 wrap-anywhere text-sm"),
+        cls="flex items-start gap-3 px-4 py-2 cursor-pointer hover:bg-base-200 rounded-field pointer-coarse:min-h-11"))
+
+
+def FindReplace(find="", new="", case=False, whole=False):
+    """Admin > Posts and pages > Find and replace: the words to find and
+    what to put there, then every match to check before anything changes."""
+    from soloblog import find_replace
+    find = find[:find_replace.LONGEST]
+    found, total, in_posts = find_replace.search(find, case, whole)
+    form = "replace-form"
+    ask = Form(
+        Input(type="hidden", name="status", value="replace"),
+        Div(FormField("Find", Input(name="find", value=find, required=True, maxlength=find_replace.LONGEST,
+                                    autocomplete="off", cls="input input-sm w-full")),
+            FormField("Replace with", Input(name="new", value=new, autocomplete="off", cls="input input-sm w-full"),
+                      help="Leave this empty to remove the words."),
+            cls="grid sm:grid-cols-2 gap-x-3 gap-y-2"),
+        Div(*[Label(Input(type="checkbox", name=name, value="1", checked=on_, cls="checkbox checkbox-sm"), label,
+                    cls="inline-flex items-center gap-2 text-sm cursor-pointer pointer-coarse:min-h-11")
+              for name, label, on_ in (("case", "Match capitals", case), ("whole", "Whole words only", whole))],
+            Button(SEARCH_BTN_SVG, Span("Find", cls="ms-1"), type="submit", cls="btn btn-sm ms-auto"),
+            cls="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3"),
+        action="/admin/posts", method="get", cls="mb-6")
+    intro = P("Change the same words in every post and page at once. You see each match before anything changes.",
+              cls="text-sm text-base-content/60 mb-3")
+    if not find:
+        return Div(intro, ask)
+    if not found:
+        return Div(intro, ask, EmptyState(f"Nothing matches “{find}”.", "🔍"))
+    shown = sum(len(f["matches"]) for f in found)
+    count = f"{total:,} match{'' if total == 1 else 'es'} in {i18n.counted(in_posts, 'post')}"
+    return Div(
+        intro, ask,
+        Form(
+            *[Input(type="hidden", name=k, value=v) for k, v in
+              (("find", find), ("new", new), ("case", "1" if case else ""), ("whole", "1" if whole else ""))],
+            *[Input(type="hidden", name="seen", value=f"{f['row']['slug']}|{f['seen']}") for f in found],
+            Label(Input(type="checkbox", aria_label="Select all", data_select_all=True,
+                        checked=all(m["picked"] for f in found for m in f["matches"]),
+                        cls="checkbox checkbox-sm", **on("change", "selectAllRows", EL)),
+                  Span(count, cls="text-sm text-base-content/70"),
+                  cls="flex items-center gap-3 flex-1 basis-44 cursor-pointer pointer-coarse:min-h-11"),
+            Button(CHECK_SVG, Span("Replace selected" if new else "Remove selected", cls="ms-1"), type="submit",
+                   cls="btn btn-primary btn-sm ms-auto"),
+            id=form, action="/admin/posts/replace", method="post",
+            cls="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sticky top-(--header-h,0px) z-10 bg-base-200"),
+        P(f"These are the first {shown}. Replace them, then find the rest.",
+          cls="text-sm text-base-content/60 px-4 mb-2") if shown < total else None,
+        *[Section(H2(A(f["row"]["title"], href=f"/admin/edit/{f['row']['slug']}", cls="link-hover"),
+                     Span(posts.post_status(f["row"]), cls="badge badge-sm badge-ghost ms-2")
+                     if not posts.is_live(f["row"]) else None,
+                     cls="font-semibold px-4 mb-1"),
+                  Ul(*[_FoundMatch(m, new, form) for m in f["matches"]]), cls="mt-4") for f in found])
+
+
+@ar.post("/admin/posts/replace")
+def replace_in_posts(session, find: str = "", new: str = "", case: str = "", whole: str = "",
+                     picks: list[str] = None, seen: list[str] = None):
+    from urllib.parse import urlencode
+    from soloblog import find_replace
+    page = "/admin/posts?status=replace"
+    again = f"{page}&{urlencode({'find': find, 'new': new, 'case': case, 'whole': whole})}"
+    if not find or not picks:
+        return _toast_redirect(again if find else page, "Select what to replace first", "error")
+    done = find_replace.replace(find, new, picks, seen or [], case == "1", whole == "1")
+    missed = f"{i18n.counted(done['changed'], 'post')} changed since you searched" if done["changed"] else ""
+    if not done["posts"]:
+        return _toast_redirect(again, f"{missed} - check again" if missed else "Nothing to replace", "error")
+    said = f"{'Replaced' if new else 'Removed'} {done['replaced']:,} in {i18n.counted(done['posts'], 'post')}"
+    # not back to the same search: the new words may have the old in them
+    return _toast_redirect(page, f"{said}, {missed}" if missed else said,
+                           undo=undo_url("/admin/replaced/restore", key=done["undo"]))
+
+
+@ar.post("/admin/replaced/restore")
+def undo_replace(session, key: str = ""):
+    from soloblog import find_replace
+    page, result = "/admin/posts?status=replace", find_replace.undo(key)
+    if result is None:
+        return _toast_redirect(page, "Too late to undo - each post's History has the earlier version", "error")
+    back, left = result
+    kept = f"{i18n.counted(left, 'post')} changed since and stayed as they are" if left else ""
+    if not back:
+        return _toast_redirect(page, kept, "error")
+    return _toast_redirect(page, f"{i18n.counted(back, 'post')} put back" + (f", {kept}" if kept else ""))
 
 
 @ar.post("/admin/tags/rename")

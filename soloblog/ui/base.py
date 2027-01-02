@@ -189,7 +189,7 @@ MORE_MENU_CLS = ("max-sm:contents m-0 inset-auto p-1 w-max whitespace-nowrap bg-
                  "[&_.tooltip]:before:hidden [&_.tooltip]:after:hidden")
 
 
-def RowActions(*actions, id):
+def RowActions(*actions, id, fold=True):
     """A list row's buttons (Posts, Pinned, Trash, Comments, Messages,
     Mentions): in a row beside it where there's room, behind a ⋯ menu
     on a phone - five buttons beside a title left it one word per line.
@@ -197,10 +197,11 @@ def RowActions(*actions, id):
     rest are under a ⋯ at their end, at any width - so the two used most
     go first. The same buttons either way, so their forms, Undo and
     are-you-sure dialogs work as they are. An icon-only button needs a
-    MenuLabel for the menu."""
+    MenuLabel for the menu. fold=False: all of them stay beside it on a
+    wide screen - a page's own links, not a row's."""
     actions = [a for a in actions if a is not None]
-    more = actions[2:] if len(actions) > 3 else []
-    fold = Div(
+    more = actions[2:] if fold and len(actions) > 3 else []
+    rest = Div(
         Button(DOTS_SVG, type="button", popovertarget=f"{id}-more", aria_label="More", data_tip="More",
                cls="btn btn-xs join-item tooltip max-sm:hidden"),
         Div(*more, id=f"{id}-more", popover="auto", data_more_menu=True,
@@ -209,7 +210,7 @@ def RowActions(*actions, id):
     return Div(
         Button(DOTS_SVG, type="button", popovertarget=id, aria_label="Actions",
                cls="btn btn-ghost btn-sm btn-square sm:hidden"),
-        Div(*(actions[:2] if more else actions), fold, id=id, popover="auto", data_row_menu=True,
+        Div(*(actions[:2] if more else actions), rest, id=id, popover="auto", data_row_menu=True,
             cls=f"{ROW_MENU_CLS} {glass_fill(settings.get_all())}"),
         cls="shrink-0"
     )

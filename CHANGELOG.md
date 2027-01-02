@@ -19,6 +19,8 @@ versions may include breaking changes; they'll always be listed here.
   missing summary, and takes you to each one
 - **End of section** in Insert, or a line that says `Section: End`: ordinary
   writing can follow a section without a heading
+- **Find and replace** in Posts and pages: change the same words in every
+  post at once, after checking each match, with Undo
 - **Focal point** for an image, in Media: covers, cards and galleries crop
   around the part you choose
 - **Open source licences**, linked from Help and Site health: every project

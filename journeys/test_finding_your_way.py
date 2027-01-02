@@ -3,7 +3,7 @@ Back after following the contents, and the editor showing marks as they
 are until they're closed."""
 import re
 
-from conftest import Window, publish
+from conftest import Window, publish, save, sign_in, write
 
 
 def test_a_post_links_back_to_posts_and_pages(owner):
@@ -297,3 +297,30 @@ def test_a_long_title_wraps_as_its_typed(owner):
     assert owner.page.evaluate("() => window._activeEasyMDE.value()") == "The writing."
     title.fill("Short")
     owner.page.wait_for_function("([el, was]) => el.offsetHeight === was", arg=[title.element_handle(), one_line])
+
+
+def test_words_are_replaced_in_every_post_and_put_back(browser, site, set_up):
+    w = Window(browser, site["base"], 1400, 900)
+    try:
+        sign_in(w)
+        for title, text in (("Journey tea", "We serve Marblewick tea."), ("Journey cake", "Marblewick cake, by Marblewick.")):
+            w.go("/admin/new")
+            write(w, title, text)
+            save(w)
+        w.go("/admin/posts")
+        w.page.get_by_role("link", name="Find and replace").click()
+        w.page.get_by_label("Find", exact=True).fill("marblewick")
+        w.page.get_by_label("Replace with").fill("Thistledown")
+        w.page.get_by_role("button", name="Find", exact=True).click()
+        w.page.get_by_text("3 matches in 2 posts").wait_for()
+        # one of them stays as it is
+        w.page.get_by_role("checkbox", name="We serve").uncheck()
+        w.page.get_by_role("button", name="Replace selected").click()
+        w.page.get_by_text("Replaced 2 in 1 post").wait_for()
+        w.page.get_by_role("button", name="Undo").click()
+        w.page.get_by_text("1 post put back").wait_for()
+        w.page.get_by_label("Find", exact=True).fill("Thistledown")
+        w.page.get_by_role("button", name="Find", exact=True).click()
+        w.page.get_by_text("Nothing matches").wait_for()
+    finally:
+        w.close()
