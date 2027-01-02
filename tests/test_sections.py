@@ -1245,3 +1245,14 @@ def test_a_translation_keeps_the_end_where_it_was(admin, client, monkeypatch):
         assert 'data-section="faq"' in page and "After the questions." in page
     finally:
         settings.set_many({"translate_provider": "", "translate_languages": ""})
+
+
+def test_small_buttons_change_colour_when_they_fill_in():
+    # text-primary wins over any hover colour (input.css), so the words
+    # stayed the fill's own colour and vanished
+    import inspect
+    from soloblog import gallery, pages
+    for source in (inspect.getsource(pages), inspect.getsource(gallery)):
+        for line in source.splitlines():
+            assert not ("btn-soft" in line and " text-primary" in line), line
+    assert "hover:text-primary-content" in inspect.getsource(pages)

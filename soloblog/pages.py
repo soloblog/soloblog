@@ -2639,8 +2639,11 @@ def _steps(ol_inner):
         button = None
         if link:
             button = A(NotStr(link.group(2)), href=link.group(1), cls="btn btn-sm btn-soft btn-primary "
-                       # the palette's readable primary: a pale one was mint words on mint
-                       "text-primary hover:text-primary-content self-start mt-auto")
+                       # the palette's readable primary, until the button fills in: a
+                       # pale one was mint words on mint. Not text-primary, which would
+                       # keep its colour on the fill
+                       "text-(--tx-primary) hover:text-primary-content focus-visible:text-primary-content "
+                       "active:text-primary-content self-start mt-auto")
             item = item[:link.start()]
         cards.append(Li(
             Span(str(n), cls="size-9 rounded-full bg-primary text-primary-content grid place-items-center font-bold"),
