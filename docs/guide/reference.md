@@ -172,7 +172,7 @@ Under **Advanced**. Readers who've set their device to reduce motion never see a
 - **Cover position** - With List: the image right or left of the text.
 - **Placeholder for posts without a cover** - With Cards and Magazine: posts without a cover image get a tile in your colours, so the cards line up.
 - **Cards in a row** - With Cards: three, two, or one. With one, each post is shown large, as a wide card.
-- **Title and summary** - With Cards one in a row: under each post's picture, or on the picture in a box in your site's colours, as Magazine shows the newest post. On the picture suits calm photos that leave room for the words.
+- **Title and summary** - With Cards one in a row: under each post's image, or on the image in a box in your site's colours, as Magazine shows the newest post. On the image suits calm photos that leave room for the words.
 - **Posts per page** - 6, 9, 12, 18, 24 or 48.
 
 ### Side panels
@@ -535,7 +535,7 @@ Under **Advanced**. For people who write code: your own code and styles, added t
 
 ### Two-factor authentication (2FA)
 
-After your password, a 6-digit code from an authenticator app on your phone (1Password, Google Authenticator, Aegis…). **Turn on** shows a QR code to scan with the app, and ten recovery codes to keep in case you lose your phone.
+After your password, a 6-digit code from an authenticator app on your phone, such as 1Password or Google Authenticator. **Turn on** shows a QR code to scan with the app, and ten recovery codes to keep in case you lose your phone.
 
 ### Passkeys
 

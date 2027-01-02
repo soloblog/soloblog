@@ -254,7 +254,7 @@ def stats_page(session, range: str = "30d"):
         ),
         Div(ViewsChart(series, range_key), TopPosts(recent, range_label), SourcesCard(series[0]["start"], range_label, range_key),
             LinksCard(), cls="flex flex-col gap-3"),
-        P("Your own visits while logged in aren't counted. Views are counted per day from the version that "
-          "added this page; anything earlier only shows in all-time views.", cls="text-xs text-base-content/50 mt-3"),
+        P("Your own visits while logged in aren't counted. Views from before your site counted them by day are "
+          "only in All-time views.", cls="text-xs text-base-content/50 mt-3"),
         settings=settings.get_all(), logged_in=True, pinned_tree=posts.list_pinned_tree(), admin_page=True
     )

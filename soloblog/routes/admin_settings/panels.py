@@ -114,8 +114,8 @@ def GeneralPanels(s):
                 Div(
                 Div(RadioGroupField(
                     "Comments use", "comments_system",
-                    [("", "Soloblog's own — you approve them in Comments")]
-                    + [(k, f"{label} — {what}") for k, (label, what, _, _) in extcomments.SYSTEMS.items()],
+                    [("", "Soloblog's own - you approve them in Comments")]
+                    + [(k, f"{label} - {what}") for k, (label, what, _, _) in extcomments.SYSTEMS.items()],
                     selected=s["comments_system"] if s["comments_system"] in extcomments.SYSTEMS else "",
                     cls="mt-3"
                 ),
@@ -146,8 +146,8 @@ def GeneralPanels(s):
                 FormField("Blocked words", Textarea(s["comment_blocklist"], name="comment_blocklist", rows="3",
                                                     placeholder="casino\nspam@example.com\nspammy-domain.com",
                                                     cls="textarea textarea-sm w-full font-mono"),
-                          help="One word, phrase, email address or domain a line. Comments and messages "
-                               "with any of them go straight to the trash."),
+                          help="Put each word, phrase, email address or domain on its own line. Comments and "
+                               "messages that contain one go straight to the trash."),
                 key="messages-blocked"
             ),
             cls=f"flex flex-col gap-3 {SECTION_GAP}"
@@ -173,9 +173,9 @@ def NewsletterPanel(s):
         "Newsletter",
         RadioGroupField(
             "Readers subscribe with", "newsletter_mode",
-            [("", "Nothing — no newsletter"),
-             ("builtin", "Soloblog's own — your new posts, emailed to subscribers")]
-            + [(k, f"{v[0]} — your account there sends the emails") for k, v in newsletter.SERVICES.items()],
+            [("", "Nothing - no newsletter"),
+             ("builtin", "Soloblog's own - your new posts, emailed to subscribers")]
+            + [(k, f"{v[0]} - your account there sends the emails") for k, v in newsletter.SERVICES.items()],
             selected=m if m in ("builtin", *newsletter.SERVICES) else "", cls=FIELD_GAP
         ),
         Div(
@@ -238,8 +238,8 @@ def ReaderPanels(s):
                 RadioGroupField(
                     "Provider", "analytics_provider",
                     [("", "None"),
-                     ("cloudflare", "Cloudflare Web Analytics — free, no cookies"),
-                     ("plausible", "Plausible — privacy-friendly, paid"),
+                     ("cloudflare", "Cloudflare Web Analytics - free, no cookies"),
+                     ("plausible", "Plausible - privacy-friendly, paid"),
                      ("google", "Google Analytics")],
                     selected=s["analytics_provider"] if s["analytics_provider"] in ANALYTICS_PROVIDERS else "",
                     cls=FIELD_GAP
@@ -317,8 +317,8 @@ def ReaderPanels(s):
                           help="A line above the form. Empty: the placeholder text.", cls=FIELD_GAP),
                 RadioGroupField(
                     "Which form", "contact_mode",
-                    [("builtin", "Soloblog's own — messages arrive in Contact messages"),
-                     ("embed", "One you made elsewhere — " + ", ".join(FORM_PROVIDERS))],
+                    [("builtin", "Soloblog's own - messages arrive in Contact messages"),
+                     ("embed", "One you made elsewhere - " + ", ".join(FORM_PROVIDERS))],
                     selected="embed" if s["contact_mode"] == "embed" else "builtin", cls=FIELD_GAP
                 ),
                 Div(
@@ -351,8 +351,8 @@ def ReaderPanels(s):
                 RadioGroupField(
                     "Extra check", "captcha_provider",
                     [("", "None"),
-                     ("turnstile", "Cloudflare Turnstile — free, usually invisible"),
-                     ("hcaptcha", "hCaptcha — free")],
+                     ("turnstile", "Cloudflare Turnstile - free, usually invisible"),
+                     ("hcaptcha", "hCaptcha - free")],
                     selected=s["captcha_provider"] if s["captcha_provider"] in captcha.PROVIDERS else "",
                     help="On comments, the contact form, newsletter sign-ups and members signing in.",
                     cls=FIELD_GAP
@@ -605,9 +605,9 @@ def SecretPanels(s):
                 "Sending email",
                 RadioGroupField(
                     "Send email with", "email_provider",
-                    [("api", "Resend — works on every host (Recommended)"),
+                    [("api", "Resend - works on every host (Recommended)"),
                      ("smtp", "An email account you have (SMTP)"),
-                     ("", "Nothing — no emails")],
+                     ("", "Nothing - no emails")],
                     selected=provider, default=None,
                     help="For sign-ins, comment confirmations, the newsletter and messages to you."
                 ),
@@ -889,8 +889,8 @@ def SitePanels(s):
                           Textarea(s["redirects"], name="redirects", rows="4", spellcheck="false",
                                    placeholder="/old-page /new-page\n/2019/* /archive\n/shop https://shop.example.com",
                                    cls="textarea textarea-sm w-full font-mono text-xs"),
-                          help="One a line: the old URL, a space, and the new one. End the old one with * "
-                               "for everything under it."),
+                          help="Put each redirect on its own line: the old URL, a space, then the new URL. End an "
+                               "old URL with * to redirect everything under it."),
                 key="url-redirects"
             ),
             cls=f"flex flex-col gap-3 {SECTION_GAP}"
@@ -1120,7 +1120,7 @@ def ProfileTab(s):
                     Textarea(s["extra_social_links"], name="extra_social_links", rows="3",
                              placeholder="TikTok|https://tiktok.com/@you|star\nThreads|https://threads.net/@you",
                              cls="textarea textarea-sm w-full font-mono text-xs"),
-                    help="Any others, one a line: Name|URL. Add |icon to choose one: "
+                    help="Any other links, each on its own line: Name|URL. Add |icon to choose one: "
                          f"{', '.join(EXTRA_LINK_ICONS)}."
                 ),
                 key="profile-links"
@@ -1153,7 +1153,7 @@ def ProfileTab(s):
                     Textarea(s["links_items"], name="links_items", rows="4",
                              placeholder="My newsletter|https://example.com/newsletter\nPodcast|https://example.com/podcast",
                              cls="textarea textarea-sm w-full font-mono text-xs"),
-                    help="One a line: Name|URL.", cls=FIELD_GAP
+                    help="Put each link on its own line: Name|URL.", cls=FIELD_GAP
                 ),
                 FormField(
                     "Also show",

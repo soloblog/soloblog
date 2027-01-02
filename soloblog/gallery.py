@@ -19,11 +19,11 @@ from soloblog import config
 # lightbox (LightboxDialog in ui, LIGHTBOX_JS in app.py).
 
 STYLES = {
-    "grid": "Grid — even squares",
-    "masonry": "Masonry — columns, each image at its own height",
-    "justified": "Justified — rows of equal height, edge to edge",
-    "slider": "Slider — one image at a time, with arrows",
-    "filmstrip": "Filmstrip — a row you scroll sideways",
+    "grid": "Grid - even squares",
+    "masonry": "Masonry - columns, each image at its own height",
+    "justified": "Justified - rows of equal height, edge to edge",
+    "slider": "Slider - one image at a time, with arrows",
+    "filmstrip": "Filmstrip - a row you scroll sideways",
 }
 
 # /uploads/ files, or an outside https image - nothing else is an image here

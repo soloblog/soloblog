@@ -293,7 +293,7 @@ def _views(current=""):
     """The line on Mira's Work page, and on each copy of it, going to her
     projects in every arrangement - the one shown in bold."""
     from soloblog import pages
-    names = [(key, label.split(" — ")[0]) for key, label in pages.PORTFOLIO_STYLES.items()]
+    names = [(key, label.split(" - ", 1)[0]) for key, label in pages.PORTFOLIO_STYLES.items()]
     return "See it as: " + " · ".join(f"**{name}**" if key == current else f"[{name}](/post/projects-{key})"
                                       for key, name in names)
 
@@ -2756,7 +2756,7 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
     from soloblog import pages
     projects = posts.load_post_body("projects")
     for key, label in pages.PORTFOLIO_STYLES.items():
-        name = label.split(" — ")[0]
+        name = label.split(" - ", 1)[0]
         # its own Show as line, among the rest in their order
         body = sections.write_out_options(re.sub(r"^Show as: .*$", f"Show as: {name}", projects, count=1, flags=re.M)
                                           .replace(_views(), _views(key)))

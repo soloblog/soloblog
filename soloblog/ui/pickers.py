@@ -169,7 +169,7 @@ def MediaPickerDialog(settings):
                 # several images, choose a style, insert them as one block
                 Div(
                     Select(Option("Site default style", value=""),
-                           *[Option(label.split(" — ")[0], value=key) for key, label in gallery.STYLES.items()],
+                           *[Option(label.split(" - ", 1)[0], value=key) for key, label in gallery.STYLES.items()],
                            id="gallery-picker-style", aria_label="Gallery style", cls="select select-sm w-44"),
                     Span(id="gallery-picker-count", cls="text-xs text-base-content/60"),
                     cls="gallery-mode-only hidden flex items-center gap-2 mr-auto"

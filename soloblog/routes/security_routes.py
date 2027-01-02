@@ -44,8 +44,8 @@ def TwoFactorBody(state=None, secret="", codes=None, error=""):
     if state == "off":
         return Div(
             P(Span("Off", cls="badge badge-sm badge-ghost mr-2"),
-              "After your password, logging in asks for a 6-digit code from an authenticator app on your phone "
-              "(1Password, Google Authenticator, Aegis...).", cls="text-sm text-base-content/70"),
+              "After your password, logging in asks for a 6-digit code from an authenticator app on your phone, "
+              "such as 1Password or Google Authenticator.", cls="text-sm text-base-content/70"),
             _action_row(Button(KEY_SVG, Span("Set up", cls="ml-1"), type="button", cls="btn btn-sm",
                                **_twofactor_swap(hx_get="/admin/2fa/setup")), status=error),
         )

@@ -277,7 +277,7 @@ def block_options(settings: dict | None = None) -> dict:
     tags = [t for t, _ in sorted(posts.tag_counts(), key=lambda tc: -tc[1])[:10]]
     return {
         **data,
-        "gallery": [(key, label.split(" — ")[0], label.split(" — ")[1].capitalize(),
+        "gallery": [(key, label.split(" - ", 1)[0], label.split(" - ", 1)[1].capitalize(),
                      icon({"grid": "grid-2x2", "masonry": "layout-dashboard", "justified": "layout-grid",
                            "slider": "images", "filmstrip": "panels-top-left"}[key]))
                     for key, label in gallery.STYLES.items()],

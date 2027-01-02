@@ -237,7 +237,7 @@ posts get a tile in your site's colours instead.
 With one, each post is a wide card, its title and summary under its
 cover image. To put them on the image instead, in a box in your site's
 colours as Magazine's newest post has, set **Title and summary** to
-**On the picture**.
+**On the image**.
 
 **Want your posts grouped by year?** Choose **Minimal**, then choose how
 to **Group posts by**.

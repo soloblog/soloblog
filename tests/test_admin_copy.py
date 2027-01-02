@@ -69,3 +69,11 @@ def test_the_presets_start_folded_with_the_one_in_use_beside_them(admin):
         assert "collapse-close" in panel and "Using Writer's notebook" in panel.replace("&#x27;", "'").replace("&#39;", "'")
     finally:
         settings.set_many({"preset": before})
+
+
+def test_choices_are_written_with_one_kind_of_dash(admin):
+    """A choice and what it means: "Wide - the text fills the box"."""
+    import re
+    for tab in ("style", "blog", "posts", "header", "comments", "newsletter", "editor", "security", "integrations"):
+        html = admin.get(f"/admin/settings?tab={tab}").text
+        assert not re.findall(r"<option[^>]*>[^<]* — [^<]*|<span[^>]*>[A-Z][^<]* — [^<]*", html), tab

@@ -35,7 +35,7 @@ from soloblog.ui import (
 from soloblog.routes.admin_settings.base import ANALYTICS_ID_RE, ANALYTICS_PROVIDERS, VERIFICATION_RE, ar
 
 CARDS_PER_ROW = {"3": "Three", "2": "Two", "1": "One - each post large"}
-SINGLE_CARD_WORDS = {"under": "Under the picture", "on": "On the picture"}
+SINGLE_CARD_WORDS = {"under": "Under the image", "on": "On the image"}
 
 
 def _register_saves():

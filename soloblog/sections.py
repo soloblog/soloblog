@@ -49,7 +49,7 @@ def _show_as_values():
     from soloblog.pages import PORTFOLIO_STYLES
     icons = {"grid": "grid-2x2", "masonry": "layout-dashboard", "rows": "layout-grid",
              "screen": "maximize-2", "sideways": "panels-top-left"}
-    return tuple((key, label.split(" — ")[0], label.split(" — ")[1].capitalize(), icons[key])
+    return tuple((key, label.split(" - ", 1)[0], label.split(" - ", 1)[1].capitalize(), icons[key])
                  for key, label in PORTFOLIO_STYLES.items())
 
 

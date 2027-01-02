@@ -353,9 +353,9 @@ def ArchiveLinks(months, limit=None, narrow=False):
 
 # where a timeline's line runs (daisyUI's timeline) - the Timeline
 # homepage style and the Milestones section each have their own setting
-TIMELINE_ALIGNS = {"left": "Left — the line on the left, entries beside it",
-                   "center": "Centred — entries either side of the line",
-                   "right": "Right — the line on the right, entries beside it"}
+TIMELINE_ALIGNS = {"left": "Left - the line on the left, entries beside it",
+                   "center": "Centred - entries either side of the line",
+                   "right": "Right - the line on the right, entries beside it"}
 
 
 def timeline_cls(align, extra=""):
@@ -383,9 +383,9 @@ def timeline_side(align, index):
 
 
 # Settings > Appearance > Blog layout > What each post shows (routes.public.roll_shows)
-MINIMAL_GROUPS = {"none": "None — the full date on every post",
-                  "year": "Year — a heading for each year; dates show the day and month",
-                  "month": "Month — a heading for each month; dates show the day"}
+MINIMAL_GROUPS = {"none": "None - the full date on every post",
+                  "year": "Year - a heading for each year; dates show the day and month",
+                  "month": "Month - a heading for each month; dates show the day"}
 LIST_COVER_SIDES = {"left": "Left of the text", "right": "Right of the text"}
 ROLL_PARTS = {"cover": "Cover image", "date": "Date", "reading": "Reading time", "summary": "Summary", "tags": "Tags"}
 
@@ -1003,9 +1003,9 @@ def PinnedLinksRow(pinned_tree, s):
 FOOTER_PIECES = {"bio": "Author bio", "socials": "Social links", "links": "Pinned pages",
                  "note": "Footer note / copyright", "small": "Small print"}
 # Settings > Appearance > Footer > Layout
-FOOTER_LAYOUTS = {"center": "Centered — one column", "left": "Left-aligned — one column",
-                  "split": "Split — some on the left, some on the right",
-                  "columns": "Columns — each footer page with the pages under it"}
+FOOTER_LAYOUTS = {"center": "Centered - one column", "left": "Left-aligned - one column",
+                  "split": "Split - some on the left, some on the right",
+                  "columns": "Columns - each footer page with the pages under it"}
 # in footer_order: where a split footer's right side starts
 FOOTER_SPLIT = "|"
 

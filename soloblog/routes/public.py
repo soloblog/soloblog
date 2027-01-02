@@ -1334,7 +1334,7 @@ def view_post(req, session, hdrs, slug: str, preview: str = "", lang: str = ""):
 
     if not is_live:
         why = "Draft" if not row["published"] else f"Scheduled for {row['scheduled_at'][:10]}"
-        draft_notice = Alert(f"{why} — only visible to you or via a preview link.", "warning")
+        draft_notice = Alert(f"{why} - only visible to you or via a preview link.", "warning")
     else:
         draft_notice = None
 

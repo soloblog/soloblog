@@ -35,10 +35,10 @@ PRESET_PICTURES = {"default": "preset-default", "custom": "preset-custom", "pers
 
 ROLL_STYLES = {"list": "List", "cards": "Cards", "magazine": "Magazine", "minimal": "Minimal - dates and titles",
                "timeline": "Timeline"}
-BODY_COLUMNS = {"standard": "Standard", "narrow": "Narrow — a tighter column for reading"}
-HEADER_POSITIONS = {"inline": "Inline — scrolls with the page",
-                    "fixed": "Fixed — stays visible at the top, full width",
-                    "floating": "Floating — stays visible, inset as its own bar"}
+BODY_COLUMNS = {"standard": "Standard", "narrow": "Narrow - a tighter column for reading"}
+HEADER_POSITIONS = {"inline": "Inline - scrolls with the page",
+                    "fixed": "Fixed - stays visible at the top, full width",
+                    "floating": "Floating - stays visible, inset as its own bar"}
 
 
 def _extras_of(value: str) -> set:
@@ -51,9 +51,9 @@ def _extras_of(value: str) -> set:
 # Settings > Posts > Breadcrumbs and Header and footer > Footer position
 BREADCRUMBS = {"auto": "Home › series or first tag › post", "tag": "Home › first tag › post",
                "home": "Home › post", "off": "Off"}
-FOOTER_POSITIONS = {"inline": "Inline — scrolls with the page",
-                    "fixed": "Fixed — stays visible at the bottom, full width",
-                    "floating": "Floating — stays visible, inset as its own bar"}
+FOOTER_POSITIONS = {"inline": "Inline - scrolls with the page",
+                    "fixed": "Fixed - stays visible at the bottom, full width",
+                    "floating": "Floating - stays visible, inset as its own bar"}
 
 
 def preset_changes(values: dict, s, every=False) -> list:
@@ -62,7 +62,7 @@ def preset_changes(values: dict, s, every=False) -> list:
     that differ: "Posts are shown as: Cards → Minimal". every: each one
     it sets, as (line, changes) - "Posts are shown as: List" where the
     site has that already."""
-    short = lambda text: re.split(r" — | - ", text, maxsplit=1)[0]  # noqa: E731
+    short = lambda text: text.split(" - ", 1)[0]  # noqa: E731
     font = lambda v: short(fonts.STACKS[v][0]) if v in fonts.STACKS else "Default"  # noqa: E731
     on_off = {"1": "On", "0": "Off"}
     palette = lambda v: v.capitalize() if v else "-"  # noqa: E731
@@ -581,7 +581,7 @@ def _blog_panels(s) -> list:
                 # one in a row: where its words go
                 Div(RadioGroupField("Title and summary", "single_card_words", list(SINGLE_CARD_WORDS.items()),
                                     s["single_card_words"] if s["single_card_words"] in SINGLE_CARD_WORDS else "under",
-                                    help="On the picture suits calm photos that leave room for the words.",
+                                    help="On the image suits calm photos that leave room for the words.",
                                     cls=FIELD_GAP),
                     data_shown_for="cards_per_row=1", hidden=s["cards_per_row"] != "1"),
                 data_shown_for="roll_style=cards", hidden=s["roll_style"] != "cards"),
