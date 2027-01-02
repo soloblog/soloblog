@@ -73,6 +73,36 @@ def admin(app, admin_account):
     return c
 
 
+@pytest.fixture(scope="session")
+def new_site(admin, tmp_path_factory):
+    """The site as setup left it: its database, its posts' files and the
+    admin's sign-in."""
+    import sqlite3
+    from soloblog.db import get_db
+    kept = sqlite3.connect(":memory:")
+    get_db().backup(kept)
+    files = shutil.copytree(os.path.join(_DATA, "posts"), tmp_path_factory.mktemp("new-site") / "posts")
+    return kept, files, list(admin.cookies.jar)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def each_file_starts_on_a_new_site(admin, new_site):
+    """What one file's tests leave behind - posts, settings, visits - never
+    reaches the next file's. Side by side, which files share a database
+    changes from run to run, so a test that leaned on it failed now and then."""
+    from soloblog import cache
+    from soloblog.db import get_db
+    kept, files, cookies = new_site
+    get_db().rollback()
+    kept.backup(get_db())
+    shutil.rmtree(os.path.join(_DATA, "posts"))
+    shutil.copytree(files, os.path.join(_DATA, "posts"))
+    admin.cookies.jar.clear()
+    for cookie in cookies:
+        admin.cookies.jar.set_cookie(cookie)
+    cache.bump()
+
+
 def editor_script(admin, html):
     """The editor's scripts, as the page loads them (/admin/editor.js) -
     a file the browser keeps, not inline in the page."""

@@ -1137,8 +1137,8 @@ python tools/phone_check.py           # every page on a phone
 own: fewer on a computer with less memory, since each journey opens a
 browser, and none at all (leave both options out) to follow one failing
 test. `--dist loadfile` keeps a file's tests together and in order, which
-some of them need. A test can't count on another file having run first,
-nor on being alone in the database.
+some of them need. Each file starts on a new site, just set up: nothing an
+earlier file left behind reaches it (`tests/conftest.py`).
 
 Tests run against a throwaway `DATA_DIR` (see `tests/conftest.py`), with
 one admin account created through the real `/setup` flow. Background
