@@ -52,7 +52,7 @@ pricing page for today's price.
 | If you want… | Use | What it costs |
 |---|---|---|
 | Someone to do it for you | [An AI agent](#set-it-up-with-an-ai-agent), from one prompt you copy | Whatever the place it chooses with you costs - it asks before anything that does |
-| The fewest steps | [Render](#render) (one button) or [Fly.io](#flyio) | A paid plan, monthly |
+| The fewest steps | [Render](#render) or [Koyeb](#koyeb), each with one button | A paid plan, monthly |
 | The cheapest | A small server of your own ([Get a server](#get-a-server)) with [Docker Compose](#with-docker-compose) | A small monthly fee - or nothing, on an always-free server |
 | Your own hardware | [Run it at home](#run-it-at-home), reached through a [Cloudflare Tunnel](#cloudflare-tunnel) | Nothing more than the computer and its electricity |
 | A self-hosted platform | [Coolify](#coolify), [CapRover](#caprover) or [Dokku](#dokku) | The software is free; the server it runs on isn't |
@@ -211,15 +211,15 @@ pricing page before you start.
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/soloblog/soloblog)
 
 **What it costs:** a paid **Starter** instance and a 1 GB disk, billed
-monthly. Render's free plan has no disk: every update would start your
-site empty.
+monthly. Render's free plan won't do: it has no disk, so every update
+would start your site empty.
 
 1. Select the button above and sign in to Render.
 2. Approve the setup Render shows you.
 
-The button sets up the rest: a paid **Starter** instance (Render's free
-plan has no disk), a 1 GB disk at `/data`, a `SESSION_SECRET` (the key
-that keeps your login safe), a setup token and a health check.
+The button sets up the rest: the instance, its disk at `/data`, a
+`SESSION_SECRET` (the key that keeps your login safe), a setup token and a
+health check.
 
 **Where's the setup token?** In the service's **Environment**: copy the
 value of `SETUP_TOKEN`, which the button made for you.
@@ -994,11 +994,11 @@ a copy that doesn't reset, with the password `demo`.
 
 ## Settings on the host
 
-Almost all of Soloblog's settings are in the admin. These few are set
-on your host instead, as environment variables - named settings you add
-in your host's dashboard, or in the `.env` file with Docker Compose.
-None of these settings is required. In the admin, **Settings >
-Integrations**, under **Advanced**, shows which are set.
+Almost all of Soloblog's settings are in the admin. These few are set on
+your host instead, as environment variables - named settings you add in
+your host's dashboard, or in the `.env` file with Docker Compose. None of
+these settings is required. In the admin, **Site health > Environment**
+shows which are set.
 
 | Variable | Default | What it's for |
 |---|---|---|

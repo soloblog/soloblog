@@ -42,7 +42,8 @@ write. It stays simple because it's one person's site.
 Not to write and run your site: everything is in the admin, the part of
 your site only you can open, in plain words. Getting it online the first
 time is the technical part, and a hosting service with a one-click button
-does most of it for you in a few minutes. See [Put it on a hosting service](DEPLOYMENT.md#put-it-on-a-hosting-service).
+does most of it for you in a few minutes. See [Put it on a hosting
+service](DEPLOYMENT.md#put-it-on-a-hosting-service).
 
 ### Can I add a feature of my own?
 
@@ -63,9 +64,9 @@ is a step away, under **+**.
 
 ### What's the easiest way to put it online?
 
-A hosting service with a one-click button - Render, Railway, Fly.io and
-others, listed in
-[Put it on a hosting service](DEPLOYMENT.md#put-it-on-a-hosting-service).
+A hosting service with a one-click button, such as Render or Koyeb.
+Railway and Fly.io take a few more steps. Each one's steps and costs are
+in [Put it on a hosting service](DEPLOYMENT.md#put-it-on-a-hosting-service).
 Pick a plan with lasting storage (a disk that's kept between updates), or
 your posts are lost when the site updates. Or connect
 [cloud storage](DEPLOYMENT.md#keep-files-in-cloud-storage), which
@@ -335,9 +336,10 @@ Much of it is built in, with nothing to set up:
 - **Your login.** After a few wrong passwords, Soloblog makes whoever's
   trying wait before they can try again. If wrong passwords pour in from
   many places at once, only a browser that has logged in before can use
-  the password until it stops, and your site emails you. A passkey or
-  two-factor authentication
-  adds a second step - see [Keep the login safe](guide/run.md#keep-the-login-safe).
+  the password until it stops, and your site emails you. You can also add a
+  passkey, to log in with your fingerprint or face instead of the
+  password, or two-factor authentication, which asks for a code after
+  the password - see [Keep the login safe](guide/run.md#keep-the-login-safe).
 - **Your readers.** Members sign in with a link or a code sent to their
   email, so they have no password to forget. Their details stay on your
   site, and Soloblog never sends them to us - see
@@ -349,11 +351,11 @@ Much of it is built in, with nothing to set up:
   storage, and emails you if something needs your attention - see
   [Check Site health](guide/run.md#check-site-health).
 
-The code is open for anyone to read, and every version is checked
-against [well-known standards](STANDARDS.md) before it's released. The
-whole image is in
-[How your site is kept safe](guide/how-it-works.md#how-your-site-is-kept-safe).
-Found a problem? [Tell us about it privately](../SECURITY.md).
+The code is open for anyone to read, and every version is checked against
+[well-known standards](STANDARDS.md) before it's released. The full
+explanation is in [How your site is kept
+safe](guide/how-it-works.md#how-your-site-is-kept-safe). Found a problem?
+[Tell us about it privately](../SECURITY.md).
 
 ### How do I back up?
 

@@ -28,11 +28,12 @@ browser you've logged in with before can use the password until it
 stops. With email set up, you get an email about that, and one
 whenever a browser your site hasn't seen before logs in, so you know
 straight away if it wasn't you. It's the switch **Email me when a new
-device signs in**, on to start with. A passkey (your fingerprint, face or device
-PIN) or two-factor authentication (a code from an app on your phone) adds a second
-step, and a recovery key lets you back in if you forget your password.
+device signs in**, on to start with. You can log in with a passkey - your
+fingerprint, face or device PIN - instead of your password. Two-factor
+authentication asks for a code from an app on your phone after the
+password. A recovery key lets you back in if you forget your password.
 You stay logged in for 14 days on each browser, or until you close it if
-you untick **Keep me signed in**, and **Log out other devices** ends the
+you unselect **Keep me signed in**, and **Log out other devices** ends the
 rest. **Site health** tells you when you have only a password, or no
 recovery key. See [Keep the login safe](run.md#keep-the-login-safe).
 
