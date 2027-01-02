@@ -2705,7 +2705,7 @@ def build(password: str = "demo", cache: str = None):  # noqa: S107 - the demo's
         "links_enabled": "1", "toc_style": "side", "relative_dates": "0",
         # the wiki is in the menu as Notes, after the repair café's page
         "nav_wiki_on": "1", "nav_wiki_order": "4", "nav_wiki_label": "Notes",
-        "footer_note": "© 2026 Mira Castell · Baked fresh daily",
+        "footer_note": "© {year} Mira Castell · Baked fresh daily",
         # a short footer: her links, Privacy and the small print - her bio
         # is beside every post already, and Notes and the menu have the rest
         "footer_show_bio": "0", "footer_show_browse": "0",

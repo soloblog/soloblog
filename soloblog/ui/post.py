@@ -1,6 +1,7 @@
 """What a visitor's page is made of: a post's parts, lists of posts, the side
 panels and the footer."""
 import contextvars
+from datetime import UTC
 
 from fasthtml.common import *
 from soloblog import csp
@@ -11,6 +12,7 @@ from soloblog import newsletter
 from soloblog.actions import on
 from soloblog import posts
 from soloblog import settings
+from soloblog import tz
 from soloblog.render import format_date
 from soloblog.ui.icons import (
     CHECK_SVG, EXTRA_LINK_ICONS, HEART_OUTLINE_SVG, HEART_SVG, LINK_SVG, PAUSE_SVG, SPEAKER_SVG, X_SVG,
@@ -1020,6 +1022,13 @@ def footer_order(settings) -> list:
     return order
 
 
+def footer_note(settings):
+    """The owner's copyright line, {year} in it being this year where the
+    site is - a year typed by hand is out of date every January."""
+    year = tz.utcnow().replace(tzinfo=UTC).astimezone(tz.site_zone()).year
+    return (settings.get("footer_note") or "").replace("{year}", str(year))
+
+
 def SiteFooter(settings, logged_in=False, admin_page=False):
     """The footer's pieces in the admin's order, each one a settings
     toggle: one column, centered or left-aligned, or split - the pieces
@@ -1047,7 +1056,7 @@ def SiteFooter(settings, logged_in=False, admin_page=False):
     # ft('nav', ...) here, not Nav(...) - Nav is already this module's
     # own nav-building function, calling it directly would collide.
     links = ft("nav", PinnedLinksRow(footer_pins, settings), aria_label=i18n.t("Footer")) if footer_pins else None
-    disclaimer = P(settings.get("footer_note") or f"© {settings['site_title']}",
+    disclaimer = P(footer_note(settings) or f"© {settings['site_title']}",
                    cls="text-xs pointer-coarse:text-sm text-base-content/50") if settings.get("footer_show_note") == "1" else None
 
     # small print under everything else: the visitor's cookie choices

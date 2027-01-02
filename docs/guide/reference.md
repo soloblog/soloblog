@@ -245,7 +245,7 @@ Under **Advanced**. For Milestones sections, which show events along a line.
 - **Footer position** - The footer is the area at the bottom of every page. It can scroll with the page, stay at the bottom of the screen, or float. On a phone, it's at the end of the page.
 - **Layout** - One column, centred or left-aligned; split left and right; or columns, where each footer page with pages under it is a column with its title on top, as product sites have.
 - **What to show** - Your bio, social links, pages, the copyright line and the small print, each on or off. Drag to reorder; with the split layout, what's above **Right side** goes on the left.
-- **Footer note** - The copyright line. Empty: "© your site's name".
+- **Footer note** - The copyright line. `{year}` in the note shows the current year. Empty: "© your site's name".
 
 ### Icons
 

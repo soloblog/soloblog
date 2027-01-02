@@ -793,7 +793,7 @@ def _footer_panel(s):
             "Footer note",
             Input(name="footer_note", value=s["footer_note"], placeholder=f"© {s['site_title']}",
                   cls="input input-sm w-full"),
-            help=f"Empty: “© {s['site_title']}”."
+            help=f"{{year}} shows the current year, as in “© {{year}} {s['site_title']}”. Empty: “© {s['site_title']}”."
         ),
         key="header-footer"
     )

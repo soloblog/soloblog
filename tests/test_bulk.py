@@ -91,6 +91,21 @@ def test_footer_and_social_order(admin, client):
         settings.set_many(before)
 
 
+def test_the_footer_note_keeps_up_with_the_year(client, monkeypatch):
+    """{year} is this year where the site is: on New Year's Day in
+    Auckland, UTC is still a year behind."""
+    from datetime import datetime
+    from soloblog import settings, tz
+    before = {k: settings.get(k) for k in ("footer_note", "footer_show_note", "timezone")}
+    monkeypatch.setattr(tz, "utcnow", lambda: datetime(2030, 12, 31, 20, 0))
+    try:
+        for zone, year in (("UTC", "2030"), ("Pacific/Auckland", "2031")):
+            settings.set_many({"footer_note": "© {year} Ana <b>{name}", "footer_show_note": "1", "timezone": zone})
+            assert f"© {year} Ana &lt;b&gt;{{name}}" in client.get("/").text.split("<footer")[1]
+    finally:
+        settings.set_many(before)
+
+
 def test_media_search(admin):
     _upload("search-sunset.webp")
     _upload("search-other.webp")

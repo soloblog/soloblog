@@ -204,8 +204,10 @@ section can say otherwise with its own `Heading:` line - see
 **Too many links to fit in the header?** Set **Header width** to reach
 out to the side panels. Links that still don't fit go under **More**.
 
-**Want your own copyright line?** Type it in **Footer note**. Left empty,
-it says "© your site's name".
+**Want your own copyright line?** Type it in **Footer note**. Write
+`{year}` where the year goes, as in `© {year} Ana Silva`, and the note
+always shows the current year. Left empty, the note says "© your site's
+name".
 
 **Want to change what's in the menu?** The menu is made of your pages -
 see [Make a page for the menu or footer](pages.md#make-a-page-for-the-menu-or-footer).

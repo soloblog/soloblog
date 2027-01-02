@@ -13,6 +13,7 @@ versions may include breaking changes; they'll always be listed here.
   admin, once its app has an `UPDATE_TOKEN`
 - **Update now** is in Settings > Integrations > Updates and in Site
   health too, with the version your site runs
+- `{year}` in the Footer note shows the current year
 
 ### Changed
 
