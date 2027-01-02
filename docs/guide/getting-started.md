@@ -106,11 +106,11 @@ Put your first post on your blog for readers to see.
 Your post is now on your blog. To see it as readers do, select **View** -
 the eye icon beside **Save**.
 
-**What's the draft called "Welcome to your new site"?** A short note
-that comes with every new site: where things are, and a pointer to
-**Getting started**. It's a draft, so only you can see it, and it doesn't
-count as your first post. You'll find it in **Posts and pages**. Read it,
-then move it to the trash.
+**What's the post called "Welcome to your new site"?** Every new site
+comes with this post: what to set up first, how to write a post and where
+to find everything. The post is published, so anyone who visits your site
+can read it, but search engines are asked not to list it. When you've
+finished with the post, move it to the trash from **Posts and pages**.
 
 **Want your writing to look a certain way?** The toolbar above the text
 has headings, lists, links and images. **Insert**, at the right of the

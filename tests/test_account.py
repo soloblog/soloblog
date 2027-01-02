@@ -259,16 +259,23 @@ def test_test_email_and_next_steps(admin):
         settings.set_many(before)
 
 
-def test_a_new_site_starts_with_a_welcome_draft(admin, client):
-    """Made once at setup (conftest's admin_account), a draft: the owner
-    sees it, readers never do."""
+def test_a_new_site_starts_with_a_welcome_post(admin, client):
+    """Made once at setup (conftest's admin_account): on the homepage of an
+    empty site, but never offered to search engines."""
     from soloblog import posts
     row = posts.get_post("welcome-to-your-new-site")
-    assert row and not row["published"]
+    assert row and row["published"] and row["noindex"] and not row["unlisted"]
     body = posts.load_post_body("welcome-to-your-new-site")
     assert "/admin/help?tab=sponsor" in body and "/discussions" in body and "trash" in body
-    assert client.get("/post/welcome-to-your-new-site").status_code == 404
-    assert "Welcome to your new site" not in client.get("/").text
+    page = client.get("/post/welcome-to-your-new-site")
+    assert page.status_code == 200 and '<meta name="robots" content="noindex' in page.text
+    assert "welcome-to-your-new-site" in client.get("/archive").text
+    assert "welcome-to-your-new-site" not in client.get("/sitemap.xml").text
+    # every admin page it sends the owner to opens
+    links = set(re.findall(r"\]\((/admin[^)]*)\)", body))
+    assert len(links) > 8
+    for link in links:
+        assert admin.get(link).status_code == 200, link
 
 
 def _without_admin():

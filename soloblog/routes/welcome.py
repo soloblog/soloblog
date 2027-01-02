@@ -130,7 +130,7 @@ def next_steps(s):
          bool((s.get("meta_description") or s.get("tagline") or "").strip())),
         (LINK_SVG, "Use a custom domain", "A domain like yourname.com instead of your host's.",
          "/admin/help?tab=deployment#use-a-custom-domain", has_own_domain()),
-        # the welcome draft every site starts with doesn't count
+        # the welcome post every site starts with doesn't count
         (EDIT_SVG, "Write your first post", "Markdown, with a live preview.", "/admin/new",
          get_db().execute("SELECT 1 FROM posts WHERE slug != ? LIMIT 1", (WELCOME_SLUG,)).fetchone() is not None),
     ]
@@ -463,42 +463,103 @@ def save_style(session, preset: str = ""):
     return _onwards("style")
 
 
-# The draft a new site starts with (do_setup): where things are, and how
-# to be rid of it. A draft, so only the owner ever sees it - nothing on a
-# new site for its readers but what its owner writes.
+# The post a new site starts with (do_setup), so its homepage isn't empty
+# and its owner has somewhere to begin. Published, but never offered to
+# search engines; the owner moves it to the trash once it's read.
 WELCOME_SLUG = "welcome-to-your-new-site"
 WELCOME_TITLE = "Welcome to your new site"
-WELCOME_POST = f"""This post is a draft, so only you can see it. When you've read it, move it to the trash from
-**Posts and pages**.
+WELCOME_SUMMARY = "What to set up first, how to write a post, and where to find everything."
+WELCOME_POST = f"""This is the first post on your new site. It's here to help you get started, and it shows you what a post
+looks like to your readers.
+
+Anyone who visits your site can read this post, but search engines are asked not to list it. When you've
+finished with it, move it to the trash from [Posts and pages](/admin/posts).
 
 ## What to do first
 
-**Getting started**, at the bottom of the admin menu, lists the jobs that make your site safe and ready to
-share: email, a passkey, backups, a description for search results, your own domain and your first post. Each
-one is ticked off as you do it.
+Section: Steps
 
-## Where things are
+1. **Name your site.** A name, a tagline and an icon.
+   [Name your site](/admin/settings?tab=name)
+2. **Choose how it looks.** A ready-made style to start from, then your own colours and fonts.
+   [Choose a style](/admin/settings?tab=style)
+3. **Protect your login.** A passkey signs you in with your fingerprint, face or device PIN.
+   [Add a passkey](/admin/settings?tab=security&panel=security-passkeys)
+4. **Plan your backups.** Download one now, or connect cloud storage to have them made for you.
+   [Plan backups](/admin/settings?tab=backup&panel=backup-download)
+5. **Set up email.** Your site needs an email service to send you notifications and your readers a newsletter.
+   [Set up email](/admin/settings?tab=email)
+6. **Describe your site.** A sentence for search results and link previews.
+   [Write a description](/admin/settings?tab=url&panel=url-search&setting=Description)
 
-- **New post** is at the top of the admin menu. Type **/** on an empty line for headings, images, galleries and
-  more.
-- **Settings** has everything about your site, from its name and colours to comments, the newsletter and
-  members.
-- **Site health** checks your site every day and tells you if something needs fixing.
-- **Help** is the whole guide, arranged by what you want to do. [Writing posts](/admin/help?tab=writing) is a
-  good place to start.
+Section: End
 
-## About Soloblog
+**Getting started**, at the bottom of the admin menu, keeps track of these jobs for you, and ticks each one off.
+
+## Write a post
+
+Select **New post** at the top of the admin menu, then give the post a title and write. When it's ready, open
+**Settings** (the gear icon beside **Save**), switch **Published** on and select **Save**. Until then, the post is
+a draft only you can see.
+
+The toolbar has buttons for headings, links and images. You can also type the formatting yourself:
+
+| Type this | To get this |
+|---|---|
+| `**bold**` | **bold** |
+| `*italic*` | *italic* |
+| `==highlight==` | ==highlight== |
+| `[a link](https://example.com)` | [a link](https://example.com) |
+| `## A heading` | A heading, listed in the post's contents |
+| `- A list item` | A bullet point |
+
+!!! tip
+    Type **/** on an empty line to add an image, a gallery, a table, a video and more.
+
+## Build a page
+
+Section: Features
+
+### Templates
+
+Icon: layout-template
+
+Start an About page, a portfolio, a menu or a CV from a ready-made copy, then change the words.
+
+### Sections
+
+Icon: puzzle
+
+Add parts such as steps, prices, questions or a photo gallery to any post or page. These three are a section.
+
+### Your site's menu
+
+Icon: globe
+
+Put any page in your menu or footer with **Where it appears**, in the page's settings.
+
+## Find help
+
+- [Help](/admin/help) is the whole guide, arranged by what you want to do.
+  [Writing posts](/admin/help?tab=writing) is a good place to start.
+- [Site health](/admin/health) checks your site every day and tells you if something needs fixing.
+- [The discussions]({config.PROJECT_URL}/discussions) are for questions and ideas.
 
 Soloblog is free and open source, made by ZRPlus Studio. If it's useful to you, you can
-[support it](/admin/help?tab=sponsor). Questions and ideas are welcome in
-[the discussions]({config.PROJECT_URL}/discussions).
+[support it](/admin/help?tab=sponsor).
 
-Happy writing.
-"""
+## Your turn
+
+Section: Call to action
+
+Your first post can be short: who you are, and what you'll write about.
+
+[Write your first post](/admin/new)
+"""  # noqa: S608 - a post's words, not a query
 
 
 def make_welcome_post():
-    """The welcome draft, once - on a brand new site."""
+    """The welcome post, once - on a brand new site."""
     from soloblog import posts
-    posts.save_post(WELCOME_SLUG, WELCOME_TITLE, settings.get("author_name") or "", WELCOME_POST, "", "",
-                    published=False, pinned=False)
+    posts.save_post(WELCOME_SLUG, WELCOME_TITLE, settings.get("author_name") or "", WELCOME_POST, "", WELCOME_SUMMARY,
+                    published=True, pinned=False, noindex=True, comments_enabled=False)

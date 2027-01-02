@@ -1238,7 +1238,7 @@ def test_getting_started_knows_a_domain_and_a_real_first_post(admin, monkeypatch
                          ("https://blog.miracastell.com", True)):
         monkeypatch.setattr(config, "BASE_URL", address)
         assert welcome.has_own_domain() is own, address
-    # the welcome draft every site starts with isn't a first post
+    # the welcome post every site starts with isn't a first post
     rows = posts.list_posts(include_drafts=True)
     keep = [r["slug"] for r in rows if r["slug"] != welcome.WELCOME_SLUG]
     first = lambda: dict((title, done) for _, title, _, _, done in welcome.next_steps(settings.get_all()))[  # noqa: E731

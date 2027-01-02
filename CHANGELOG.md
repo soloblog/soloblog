@@ -7,6 +7,12 @@ versions may include breaking changes; they'll always be listed here.
 
 ## [Unreleased]
 
+### Changed
+
+- **A new site starts with a published welcome post**: what to set up
+  first, how to write and where things are. Search engines are asked not
+  to list it
+
 ### Fixed
 
 - The place a search result takes you to is marked without bending the
