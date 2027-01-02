@@ -2638,7 +2638,9 @@ def _steps(ol_inner):
         link = re.search(r'\s*<a href="([^"]+)"[^>]*>(.*?)</a>\s*\.?\s*$', item, re.S)
         button = None
         if link:
-            button = A(NotStr(link.group(2)), href=link.group(1), cls="btn btn-sm btn-soft btn-primary self-start mt-auto")
+            button = A(NotStr(link.group(2)), href=link.group(1), cls="btn btn-sm btn-soft btn-primary "
+                       # the palette's readable primary: a pale one was mint words on mint
+                       "text-primary hover:text-primary-content self-start mt-auto")
             item = item[:link.start()]
         cards.append(Li(
             Span(str(n), cls="size-9 rounded-full bg-primary text-primary-content grid place-items-center font-bold"),

@@ -7,6 +7,13 @@ versions may include breaking changes; they'll always be listed here.
 
 ## [Unreleased]
 
+### Fixed
+
+- The small buttons in a page's steps and cards are easy to read in every
+  palette, where a pale one had mint words on mint
+- A search result's highlight sits behind what it marks, so the palettes
+  in Settings > Style keep their own colours
+
 ## [1.0.0-beta.2] - 2027-01-02
 
 New tools for writing and images, a weekly summary by email, updates from
